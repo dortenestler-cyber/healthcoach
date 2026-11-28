@@ -3,7 +3,7 @@
 
 import type { Activity } from "@/lib/garmin";
 import { baselineFor } from "@/lib/baseline";
-import { loadToPct, readLoadDay } from "@/lib/alltagslast";
+import { alltagLast, loadToPct, readLoadDay } from "@/lib/alltagslast";
 import { sportOf, type Sport } from "@/lib/training";
 import type { Data, DoneSession } from "@/lib/insights";
 import { RATIO_HI, RATIO_LO } from "@/lib/trainingLoad";
@@ -67,7 +67,7 @@ export function cardioPerDay(data: Data, alltag: boolean): { perDay: Map<string,
       continue;
     }
     if (!raw.get(r.day) && ld.last_training) raw.set(r.day, ld.last_training);
-    if (alltag && ld.last_alltag) raw.set(r.day, (raw.get(r.day) ?? 0) + ld.last_alltag);
+    if (alltag && ld.last_alltag) raw.set(r.day, (raw.get(r.day) ?? 0) + alltagLast(ld.last_alltag));
   }
   const perDay = new Map([...raw].map(([d, v]) => [d, loadToPct(v)]));
   return { perDay, first: [...perDay.keys()].sort()[0] ?? null };
