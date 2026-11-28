@@ -3,7 +3,7 @@
 import type { MetricName } from "@/lib/heuteDetails";
 
 import { supabase } from "@/lib/supabase";
-import { loadToPct, readLoadDay } from "@/lib/alltagslast";
+import { alltagLast, loadToPct, readLoadDay } from "@/lib/alltagslast";
 
 export type Daily = {
   day: string;
@@ -95,11 +95,11 @@ function minutes(v: number): string {
   return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
 }
 
-// Belastung in % (abflachende Skala, 150 Garmin-Last = 100 %) aus Training und Alltag des Tages
+// Belastung in % (abflachende Skala, 200 Garmin-Last = 100 %) aus Training und Alltag des Tages
 function dayLoadPct(d: Daily): number | null {
   const ld = readLoadDay(d.load_daily_min);
   if (!ld) return null;
-  return loadToPct((ld.last_training ?? 0) + Math.max(0, ld.last_alltag ?? 0));
+  return loadToPct((ld.last_training ?? 0) + alltagLast(ld.last_alltag));
 }
 
 // higherIsBetter steuert, ob "unter dem Schnitt" als Hinweis gilt

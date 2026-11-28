@@ -25,3 +25,10 @@ Anlass: Bevel zeigte 11 % Belastung, Health Coach 0 % bei 5.832 Schritten außer
 - Bremse: Last der letzten 7 Tage über 130 % der 4 Wochen davor, dann nicht über der üblichen Belastung.
 - Unter 14 Tagen Daten gelten die festen Stufen.
 - `lib/insights.ts` `usualLoad`, `targetBand`; Uhr: `watch/target.ts`.
+
+## Änderung 28.11.2026 (Nutzerin: Werte zu hoch an einem ruhigen Tag, 42 % nach Einkaufen und Haushalt)
+- 100 % ist jetzt ein **sehr intensives Training: 200 Garmin-Last**, die Skala endet bei 100 %, nichts darüber (Zielbereich höchstens 100 %).
+- Kurve flacher: Prozent = 100 × ln(1 + Last ÷ 200) ÷ ln 2. 25 Last ≈ 17 %, 50 ≈ 32 %, 100 ≈ 58 %, 150 ≈ 81 %, 200 = 100 %.
+- Alltag zählt zu 60 % (`ALLTAG_WEIGHT`), Training voll. 47 Last Alltag (bisher 42 %) ergeben so etwa 19 %.
+- Harter Tag weiter ab 105 Last (jetzt 61 %), mittlerer ab 60 Last (jetzt 38 %). Persönliches Ziel (übliche Belastung × Readiness) rechnet mit der neuen Skala und sinkt von selbst.
+- Coach-Anweisung: ruhiger Ton, kein Druck, Ruhetage sind gut.

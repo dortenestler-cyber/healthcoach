@@ -5,7 +5,7 @@ import type { Activity, Daily } from "@/lib/garmin";
 import { INFLUENCES } from "@/lib/catalog";
 import { illnessRule, type Illness } from "@/lib/health";
 import { sportOf, type Sport } from "@/lib/training";
-import { alltagMinutes, FULL_DAY_LOAD, loadToPct, readLoadDay } from "@/lib/alltagslast";
+import { alltagLast, alltagMinutes, FULL_DAY_LOAD, loadToPct, readLoadDay } from "@/lib/alltagslast";
 import { baselineFor, RANGE_PHASE_NAMES, type Baseline, type Range } from "@/lib/baseline";
 import { sleepScore } from "@/lib/schlaf";
 import { sleepScores } from "@/lib/schlaf";
@@ -41,15 +41,15 @@ const sd = (v: number[]) => {
 
 // ---------- Belastung
 
-// Skala (abflachend, 150 Last = 100 %): loadToPct in lib/alltagslast.ts
+// Skala (abflachend, 200 Last = 100 %, nie darüber): loadToPct in lib/alltagslast.ts
 export { FULL_DAY_LOAD, loadToPct };
-export const HARD_DAY_PCT = Math.round(loadToPct(105)); // harter Tag ab 105 Last (früher 70 % der geraden Skala) = 78 %
-export const MID_DAY_PCT = Math.round(loadToPct(60)); // mittlerer Tag ab 60 Last (früher 40 %) = 51 %
+export const HARD_DAY_PCT = Math.round(loadToPct(105)); // harter Tag ab 105 Last = 61 %
+export const MID_DAY_PCT = Math.round(loadToPct(60)); // mittlerer Tag ab 60 Last = 38 %
 
 export type DayLoad = {
   training: number; // Garmin-Last der Trainings
   alltag: number; // Alltag in derselben Einheit (0 ohne Daten)
-  pct: number; // Belastung gesamt in %, 150 Last = 100 %, kann darüber liegen
+  pct: number; // Belastung gesamt in %, 200 Last = 100 %, höchstens 100
   pctTraining: number; // davon Training
   pctAlltag: number; // davon Alltag
   quelle: "puls" | "schritte" | null; // null: Tag ohne Alltagsdaten (alte Berechnung)
@@ -66,11 +66,11 @@ export function dayLoad(day: string, daily: Daily[], acts: Activity[]): DayLoad 
   const ld = readLoadDay(d?.load_daily_min);
   if (!ld) {
     const im = d?.intensity_minutes ?? 0;
-    const pct = Math.round(loadToPct(Math.max((im / 60) * FULL_DAY_LOAD, tl)));
+    const pct = Math.round(loadToPct(Math.max((im / 60) * 150, tl)));
     return { training: tl, alltag: 0, pct, pctTraining: pct, pctAlltag: 0, quelle: null, alltagMin: null, steps: d?.steps_outside_acts ?? null };
   }
   const training = tl || ld.last_training || 0;
-  const alltag = Math.max(0, ld.last_alltag ?? 0);
+  const alltag = alltagLast(ld.last_alltag);
   const total = training + alltag;
   const pct = Math.round(loadToPct(total));
   const pctTraining = total > 0 ? Math.round((pct * training) / total) : 0;
@@ -235,12 +235,12 @@ export function usualLoad(day: string, data: Data): { usual: number | null; brak
   return { usual: mean(pcts), brake: chronic > 0 && acute / chronic > TARGET_BRAKE };
 }
 
-// Zielbereich aus Readiness und üblicher Belastung, Grenzen 10 bis 140 %
+// Zielbereich aus Readiness und üblicher Belastung, Grenzen 10 bis 100 %
 export function targetBand(score: number, usual: number, brake: boolean): { lo: number; hi: number } {
   let mid = usual * readinessFactor(score);
   if (brake) mid = Math.min(mid, usual);
   const lo = Math.max(10, Math.round(mid - TARGET_HALF));
-  const hi = Math.min(140, Math.max(lo + 2 * TARGET_HALF, Math.round(mid + TARGET_HALF)));
+  const hi = Math.min(100, Math.max(lo + 2 * TARGET_HALF, Math.round(mid + TARGET_HALF)));
   return { lo: Math.min(lo, hi - 2 * TARGET_HALF), hi };
 }
 

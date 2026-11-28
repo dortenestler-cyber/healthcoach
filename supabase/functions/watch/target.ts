@@ -161,12 +161,14 @@ function rangeEffect(v: number | null, range: Range | null, higherIsBetter: bool
 }
 
 // ---------- Belastung wie dayLoad und usualLoad in der App (lib/insights.ts, lib/alltagslast.ts)
-// Skala flacht nach oben ab: 150 Last = 100 %, darüber langsam weiter (Konzept docs/konzept-belastung-skala.md)
-export const FULL_DAY_LOAD = 150;
-const LOAD_CURVE = 100;
+// Skala flacht leicht ab: 200 Last = 100 %, nie darüber (Konzept docs/konzept-belastung-skala.md, 28.11.)
+export const FULL_DAY_LOAD = 200;
+const LOAD_CURVE = 200;
 export function loadToPct(load: number): number {
-  return load > 0 ? (100 * Math.log(1 + load / LOAD_CURVE)) / Math.log(1 + FULL_DAY_LOAD / LOAD_CURVE) : 0;
+  return load > 0 ? Math.min(100, (100 * Math.log(1 + load / LOAD_CURVE)) / Math.log(1 + FULL_DAY_LOAD / LOAD_CURVE)) : 0;
 }
+// Alltag zählt nur zu 60 % (ALLTAG_WEIGHT in lib/alltagslast.ts)
+const ALLTAG_WEIGHT = 0.6;
 const okLoad = (ld: Any) => ld && typeof ld === "object" && [1, 2, 3].includes(ld.v) && Array.isArray(ld.training) && Array.isArray(ld.alltag);
 // Last eines Tages (Training + Alltag, Garmin-Einheit). Ohne Alltagsdaten: 60 Intensitätsminuten wie 150 Last.
 // Sportart wie sportOf in lib/training.ts; Kraft mit Anstrengung zählt mindestens Minuten × Anstrengung ÷ 10 × Gewicht × 2 (actLoad in lib/insights.ts)
@@ -193,8 +195,8 @@ export function actLoad(a: Any): number {
 export function dayLoadRaw(day: string, g: Any, acts: Any[]): number {
   const tl = acts.filter((a) => String(a.start_local ?? "").slice(0, 10) === day).reduce((s, a) => s + actLoad(a), 0);
   const ld = g?.load_daily_min;
-  if (!okLoad(ld)) return Math.max(((g?.intensity_minutes ?? 0) / 60) * FULL_DAY_LOAD, tl);
-  return (tl || ld.last_training || 0) + Math.max(0, ld.last_alltag ?? 0);
+  if (!okLoad(ld)) return Math.max(((g?.intensity_minutes ?? 0) / 60) * 150, tl);
+  return (tl || ld.last_training || 0) + Math.max(0, ld.last_alltag ?? 0) * ALLTAG_WEIGHT;
 }
 export const dayLoadPct = (day: string, g: Any, acts: Any[]) => Math.round(loadToPct(dayLoadRaw(day, g, acts)));
 
@@ -283,7 +285,7 @@ function targetBand(score: number, usual: number, brake: boolean): { lo: number;
   let mid = usual * readinessFactor(score);
   if (brake) mid = Math.min(mid, usual);
   const lo = Math.max(10, Math.round(mid - 10));
-  const hi = Math.min(140, Math.max(lo + 20, Math.round(mid + 10)));
+  const hi = Math.min(100, Math.max(lo + 20, Math.round(mid + 10)));
   return { lo: Math.min(lo, hi - 20), hi };
 }
 

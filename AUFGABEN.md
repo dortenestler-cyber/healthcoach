@@ -6,6 +6,7 @@ Projekt in Supabase: `fkvhuxjsdvssmupewwgl` (Region EU, Irland `eu-west-1`).
 Migrationen laufen ab jetzt automatisch: Nach dem Merge eines Pull Requests führt GitHub neue Dateien aus `supabase/migrations` in der Datenbank aus (Workflow „Supabase-Migrationen ausführen“). Pull Requests mit Migrationen merged du selbst, dein Merge ist die Freigabe.
 
 ## Jetzt
+- [ ] Belastungsskala neu (100 % = 200 Last, Alltag 60 %): PR nach deiner Freigabe mergen, danach Lauf „Supabase-Funktionen hochladen“ prüfen (Coach, Uhr, Nachrichten)
 
 ### Getränke im Zifferblatt und neue Uhr-App-Kennung (28.11.)
 Ändert die Funktion `watch` (Kurzübersicht um `water`, `waterGoal`), Zifferblatt und Uhr-App, keine Migration. Dein Merge ist die Freigabe. Die Uhr-App hat eine neue Kennung und heißt „Health Coach Uhr“, weil Garmin die alte nach dem Löschen nicht freigibt.

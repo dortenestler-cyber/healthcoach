@@ -35,15 +35,19 @@ export type LoadDay = {
   last_alltag: number | null;
 };
 
-/** 100 % entspricht grob einem harten Trainingstag: 150 Garmin-Last */
-export const FULL_DAY_LOAD = 150;
+/** 100 % ist ein sehr intensives Training: 200 Garmin-Last. Mehr als 100 % gibt es nicht. */
+export const FULL_DAY_LOAD = 200;
 
-// Skala wie bei Bevel (Konzept docs/konzept-belastung-skala.md, Nutzerin 24.11.): Die Belastung flacht nach oben ab.
-// Prozent = 100 × ln(1 + Last ÷ 100) ÷ ln(1 + 150 ÷ 100). 150 Last bleibt 100 %, darüber geht es langsam weiter.
-// Gleiche Rechnung in supabase/functions/watch/index.ts (loadToPct).
-const LOAD_CURVE = 100;
+/** Alltag (Einkaufen, Haushalt, Gehen) zählt nur zu diesem Anteil, Training zählt voll (Nutzerin 28.11.) */
+export const ALLTAG_WEIGHT = 0.6;
+export const alltagLast = (v: number | null | undefined) => Math.max(0, v ?? 0) * ALLTAG_WEIGHT;
+
+// Skala (Konzept docs/konzept-belastung-skala.md, überarbeitet 28.11.): leicht abflachend, bei 200 Last Schluss mit 100 %.
+// Prozent = 100 × ln(1 + Last ÷ 200) ÷ ln(2), höchstens 100. 25 Last ≈ 17 %, 50 ≈ 32 %, 100 ≈ 58 %, 150 ≈ 81 %.
+// Gleiche Rechnung in supabase/functions/watch/target.ts (loadToPct).
+const LOAD_CURVE = 200;
 export function loadToPct(load: number): number {
-  return load > 0 ? (100 * Math.log(1 + load / LOAD_CURVE)) / Math.log(1 + FULL_DAY_LOAD / LOAD_CURVE) : 0;
+  return load > 0 ? Math.min(100, (100 * Math.log(1 + load / LOAD_CURVE)) / Math.log(1 + FULL_DAY_LOAD / LOAD_CURVE)) : 0;
 }
 
 /** Zonen für Anzeige und Einstellungen: Anteil zwischen Ruhepuls und Maximalpuls */

@@ -8,7 +8,7 @@ import type { Activity } from "@/lib/garmin";
 import { METRICS } from "@/lib/garmin";
 import { readLoadDay, LOAD_ZONES } from "@/lib/alltagslast";
 import { metricBaseline, positionIn, type Position } from "@/lib/baseline";
-import { computeTarget, FULL_DAY_LOAD, type Data, type Pattern } from "@/lib/insights";
+import { computeTarget, type Data, type Pattern } from "@/lib/insights";
 import { cycleToday, groupOf, PHASES, PHASE_GROUP_LABEL, readinessFrom, type PhaseGroup } from "@/lib/cycle";
 import { shiftDay } from "@/lib/dates";
 import { SPORTS, sportOf, type Sport } from "@/lib/training";
@@ -383,7 +383,7 @@ function eveningSleepPattern(data: Data): Pattern {
 // Ruhetage zwischen harten Tagen und die Readiness am Morgen des nächsten harten Tages.
 // Harter Tag: Garmin-Belastung der Trainings ab 70 % eines vollen Tages (wie „Harter Trainingstag“, hier nur Training).
 // Ruhetag: kein Sport, gleiche Regel wie im Tagebuch (keine Garmin-Aktivität ab 20 Minuten).
-export const HARD_DAY_LOAD = FULL_DAY_LOAD * 0.7;
+export const HARD_DAY_LOAD = 105; // Garmin-Last, wie HARD_DAY_PCT
 const SPORT_MIN_S = 20 * 60;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
 

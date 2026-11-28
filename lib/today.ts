@@ -6,7 +6,7 @@ import { baselineFor, metricBaseline, positionIn, metricRangeSeries, middleHalf,
 import { badStreak } from "@/lib/korridor";
 import { METRICS, type Activity, type Daily, type MetricKey } from "@/lib/garmin";
 import { actLoad, HARD_DAY_PCT, loadPercent, MID_DAY_PCT, type Data } from "@/lib/insights";
-import { readLoadDay } from "@/lib/alltagslast";
+import { alltagLast, readLoadDay } from "@/lib/alltagslast";
 import { sleepScore } from "@/lib/schlaf";
 
 const addDays = (iso: string, n: number) => {
@@ -84,7 +84,7 @@ export function loadByDay(acts: Activity[], daily?: Daily[]): Map<string, number
     const ld = readLoadDay(r.load_daily_min);
     if (!ld) continue;
     if (!m.has(r.day) && ld.last_training) m.set(r.day, ld.last_training);
-    if (ld.last_alltag) m.set(r.day, (m.get(r.day) ?? 0) + ld.last_alltag);
+    if (ld.last_alltag) m.set(r.day, (m.get(r.day) ?? 0) + alltagLast(ld.last_alltag));
   }
   return m;
 }
