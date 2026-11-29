@@ -6,6 +6,7 @@ Projekt in Supabase: `fkvhuxjsdvssmupewwgl` (Region EU, Irland `eu-west-1`).
 Migrationen laufen ab jetzt automatisch: Nach dem Merge eines Pull Requests führt GitHub neue Dateien aus `supabase/migrations` in der Datenbank aus (Workflow „Supabase-Migrationen ausführen“). Pull Requests mit Migrationen merged du selbst, dein Merge ist die Freigabe.
 
 ## Jetzt
+- [ ] Coach-Bewertung nach dem Training (29.11., keine Migration): PR mergen, danach Lauf „Supabase-Funktionen hochladen“ prüfen (Funktion `push`). Beim nächsten Training sollte die Mitteilung Zonen, Nutzen, Fitness und Form nennen
 - [ ] Belastungsskala neu (100 % = 200 Last, Alltag 60 %): PR nach deiner Freigabe mergen, danach Lauf „Supabase-Funktionen hochladen“ prüfen (Coach, Uhr, Nachrichten)
 
 ### Getränke im Zifferblatt und neue Uhr-App-Kennung (28.11.)

@@ -3,6 +3,12 @@ Belegt: frei
 Zuletzt aktualisiert: 2026-11-28 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
 
+## Coach-Bewertung nach dem Training (29.11., Entwurf-PR, wartet auf Freigabe)
+- Mitteilung nach der Einheit (`push` `training`, schon vorhanden, einmal je Einheit über `notified_at`) nennt jetzt statt „Wie anstrengend war's?“: Belastung auf der ruhigen Skala, Hauptzone und Nutzen (Basis/Tempo/Sprint/Erholung), Fitness vorher → nachher und Form, einen ruhigen Satz. Ohne KI, keine Migration.
+- Rechnung `_shared/bewertung.ts` spiegelt `lib/formAuswertung.ts` (Fitness 42 Tage, Ermüdung 7, Form-Stufen, `nutzenOf`); Tageswerte wie `dayLoadRaw` (`watch/target.ts`). Ändert der andere Zweig Grenzen dort, hier mitziehen. Fitness/Form erst ab 28 Tagen Verlauf. Scheitert die Bewertung, geht die Mitteilung ohne sie raus.
+- Geprüft: Rechnung an Beispieldaten (Node), `tsc`. Ungeprüft: `deno check` (Deno fehlt), echte Mitteilung.
+- Wartet auf: Freigabe/Merge der Nutzerin, dann Lauf „Supabase-Funktionen hochladen“.
+
 ## Kaffee und Tee zählen zum Wasserziel (28.11., Wunsch der Nutzerin, ohne Migration)
 - Tasse oder Glas = 0,2 L, Anrechnung Kaffee 80 %, Tee 90 %, Alkohol 0 % (Schätzungen ohne Quelle, änderbar unter Einstellungen, `settings.data.drinkFactors` 0–1). `watch` liefert `drinks.fluid` (Wasser plus angerechnet), die Uhr zeichnet das Glas damit (ohne `fluid` nur Wasser). „Wenig getrunken“ bleibt Handeintrag.
 - Uhr-App geändert (`Icons.fluid`): neues Paket `upload-uhr-app` nötig, Funktion `watch` hochladen.

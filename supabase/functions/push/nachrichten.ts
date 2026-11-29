@@ -2,7 +2,8 @@
 // Gerechnet wird ohne KI: Readiness wie auf der Uhr (watch/today.ts), Abschnitte wie in der App (_shared/abschnitte.ts).
 
 import { today } from "../watch/today.ts";
-import { loadToPct } from "../watch/target.ts";
+import { actLoad, dayLoadRaw, loadToPct } from "../watch/target.ts";
+import { bewertung } from "../_shared/bewertung.ts";
 import { countWord, detect, learnScale, SEGMENT_RULES, type Example } from "../_shared/abschnitte.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -158,7 +159,7 @@ function pulseOf(daily: Any[], day: string, maxHr: number | null): { rest: numbe
 export async function trainingMessages(sb: Any): Promise<{ user_id: string; full: Msg; quiet: Msg }[]> {
   const { data, error } = await sb
     .from("garmin_activities")
-    .select("user_id, activity_id, type_key, sport_override, sport_label, name, start_local, duration_s, avg_hr, max_hr, training_load, hr_fine, garmin_sets")
+    .select("user_id, activity_id, type_key, sport_override, sport_label, name, start_local, duration_s, avg_hr, max_hr, training_load, hr_zones, hr_fine, garmin_sets")
     .is("notified_at", null)
     .order("start_local", { ascending: true })
     .limit(10);
@@ -203,10 +204,38 @@ export async function trainingMessages(sb: Any): Promise<{ user_id: string; full
     if (typeof a.training_load === "number" && a.training_load > 0) parts.push(`Belastung ${Math.round(loadToPct(a.training_load))} %`);
     if (a.avg_hr) parts.push(`Puls Ø ${a.avg_hr}`);
 
+    // Coach-Bewertung: Pulszonen, Nutzen, Beitrag zur Fitness und Form (ohne KI, Regeln wie in der App)
+    let coach: string[] = [];
+    try {
+      const from = new Date(localMs(day + " 00:00:00") - 150 * 864e5).toISOString().slice(0, 10);
+      const [{ data: daily }, { data: acts }] = await Promise.all([
+        sb.from("garmin_daily").select("*").eq("user_id", a.user_id).gte("day", from).lte("day", day),
+        sb.from("garmin_activities").select("*").eq("user_id", a.user_id).gte("start_local", from).neq("sport_override", "ignorieren"),
+      ]);
+      const rows = (daily ?? []) as Any[];
+      const list = (acts ?? []) as Any[];
+      const withUnit = new Map<string, number>();
+      const withoutUnit = new Map<string, number>();
+      const mine = list.find((x) => x.activity_id === a.activity_id) ?? a;
+      for (const r of rows) {
+        const raw = dayLoadRaw(r.day, r, list);
+        withUnit.set(r.day, loadToPct(raw));
+        withoutUnit.set(r.day, r.day === day ? loadToPct(Math.max(0, raw - actLoad(mine))) : loadToPct(raw));
+      }
+      if (!withUnit.has(day)) {
+        const raw = dayLoadRaw(day, null, list);
+        withUnit.set(day, loadToPct(raw));
+        withoutUnit.set(day, loadToPct(Math.max(0, raw - actLoad(mine))));
+      }
+      coach = bewertung({ day, zones: a.hr_zones, load: typeof a.training_load === "number" ? a.training_load : null, withUnit, withoutUnit });
+    } catch {
+      coach = []; // Bewertung ist Zugabe: scheitert sie, geht die Mitteilung trotzdem raus
+    }
+
     const url = `/training/einheit/${a.activity_id}`;
     out.push({
       user_id: a.user_id,
-      full: { title: `${label} · ${durText(a.duration_s ?? 0)}`, body: [parts.join(" · "), "Wie anstrengend war's?"].filter(Boolean).join("\n"), url },
+      full: { title: `${label} · ${durText(a.duration_s ?? 0)}`, body: [parts.join(" · "), ...coach].filter(Boolean).join("\n"), url },
       quiet: { title: "Training ausgewertet", body: "Tippen für die Zusammenfassung.", url },
     });
   }
