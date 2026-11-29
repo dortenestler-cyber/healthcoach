@@ -3,6 +3,11 @@ Belegt: frei
 Zuletzt aktualisiert: 2026-11-28 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
 
+## Samstags-Saunahinweis (29.11., im PR #205, Wunsch der Nutzerin)
+- Migration `20261204090000_saunahinweis`: `push_subscriptions.sauna_push` (an), `sauna_sent_on`. `push` `due` (alle 15 Min.) sendet samstags 10–14 Uhr Ortszeit einmal; ohne die Spalte sendet er nichts.
+- Text `push/sauna.ts` (ohne KI): Wirkung, 1–2 Gläser Wasser mit Tagesziel, Tipp je Zyklusphase, bei HRV unter Bereich „lieber kurz“, bei Krankheit/Infekt „besser keine Sauna“. Kein Schwangerschaftshinweis (Entscheidung der Nutzerin). Schalter in Einstellungen › Mitteilungen.
+- Ungeprüft: `deno check`, echte Mitteilung. Wartet auf: Merge, Läufe Migrationen und Funktionen.
+
 ## Coach-Bewertung nach dem Training (29.11., Entwurf-PR, wartet auf Freigabe)
 - Mitteilung nach der Einheit (`push` `training`, schon vorhanden, einmal je Einheit über `notified_at`) nennt jetzt statt „Wie anstrengend war's?“: Belastung auf der ruhigen Skala, Hauptzone und Nutzen (Basis/Tempo/Sprint/Erholung), Fitness vorher → nachher und Form, einen ruhigen Satz. Ohne KI, keine Migration.
 - Rechnung `_shared/bewertung.ts` spiegelt `lib/formAuswertung.ts` (Fitness 42 Tage, Ermüdung 7, Form-Stufen, `nutzenOf`); Tageswerte wie `dayLoadRaw` (`watch/target.ts`). Ändert der andere Zweig Grenzen dort, hier mitziehen. Fitness/Form erst ab 28 Tagen Verlauf. Scheitert die Bewertung, geht die Mitteilung ohne sie raus.
