@@ -12,10 +12,12 @@
 //   { action: "key" }   öffentlichen Schlüssel für die App liefern (mit Login)
 //   { action: "test" }  Testmitteilung an die eigenen Geräte (mit Login)
 //   { action: "due" }   fälligen Tagesstart, Tagesabschluss und Getränke-Erinnerung verschicken (nur Zeitplan, mit x-cron-secret)
+//   (in "due" auch: samstags ab 10 Uhr der Saunahinweis, einmal am Tag)
 //   { action: "training" } neue Einheiten melden (garmin-sync nach dem Abruf, mit x-cron-secret)
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { isSaturday, saunaHinweis } from "./sauna.ts";
 import { tagesabschluss, tagesstart, trainingMessages } from "./nachrichten.ts";
 
 const cors = {
@@ -26,7 +28,7 @@ const cors = {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; remind_at: string; time_zone: string; checkin_reminder: boolean; last_sent_on: string | null; training_push?: boolean; show_values?: boolean; evening_push?: boolean; evening_at?: string; evening_sent_on?: string | null; drink_push?: boolean; drink_sent_at?: string | null };
+type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; remind_at: string; time_zone: string; checkin_reminder: boolean; last_sent_on: string | null; training_push?: boolean; show_values?: boolean; evening_push?: boolean; evening_at?: string; evening_sent_on?: string | null; drink_push?: boolean; drink_sent_at?: string | null; sauna_push?: boolean; sauna_sent_on?: string | null };
 
 function serviceKey(): string {
   const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -96,6 +98,7 @@ Deno.serve(async (req) => {
       let sent = 0;
       const cache = new Map<string, Awaited<ReturnType<typeof tagesstart>>>();
       const evening = new Map<string, Awaited<ReturnType<typeof tagesabschluss>>>();
+      const sauna = new Map<string, Awaited<ReturnType<typeof saunaHinweis>>>();
       const lastDrink = new Map<string, string | null>();
       for (const s of (data ?? []) as Sub[]) {
         const tz = safeTz(s.time_zone);
@@ -107,6 +110,14 @@ Deno.serve(async (req) => {
           if (!evening.has(key)) evening.set(key, await tagesabschluss(admin, s.user_id, today));
           const m = evening.get(key)!;
           await admin.from("push_subscriptions").update({ evening_sent_on: today }).eq("id", s.id);
+          if (await send(admin, s, s.show_values === false ? m.quiet : m.full)) sent++;
+        }
+        // Samstags ab 10 Uhr Ortszeit der Saunahinweis, einmal am Tag (bis 14 Uhr). Ohne die Spalte (Migration fehlt) nichts senden.
+        if ("sauna_sent_on" in s && s.sauna_push !== false && s.sauna_sent_on !== today && isSaturday(today) && now >= "10:00" && now < "14:00") {
+          const key = s.user_id + today;
+          if (!sauna.has(key)) sauna.set(key, await saunaHinweis(admin, s.user_id, today));
+          const m = sauna.get(key)!;
+          await admin.from("push_subscriptions").update({ sauna_sent_on: today }).eq("id", s.id);
           if (await send(admin, s, s.show_values === false ? m.quiet : m.full)) sent++;
         }
         // Getränke-Erinnerung: zwischen 8 und 20 Uhr, wenn seit 3 Stunden nichts getrunken oder erinnert wurde

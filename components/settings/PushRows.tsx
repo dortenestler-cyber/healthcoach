@@ -42,7 +42,7 @@ export default function PushRows() {
     setRem(s ? await loadReminder(s) : null);
     setBusy(false);
   };
-  const flip = (k: "checkin_reminder" | "training_push" | "show_values" | "evening_push" | "drink_push") => {
+  const flip = (k: "checkin_reminder" | "training_push" | "show_values" | "evening_push" | "drink_push" | "sauna_push") => {
     if (!sub) return;
     const next = !(rem?.[k] ?? true);
     run(() => setReminder(sub, { [k]: next }));
@@ -148,6 +148,15 @@ export default function PushRows() {
           on={rem?.drink_push ?? true}
           disabled={busy}
           onChange={() => flip("drink_push")}
+        />
+      )}
+      {sub && (
+        <Toggle
+          label="Saunahinweis"
+          note="Samstags um 10 Uhr: Wirkung, Wasser und Tipps für deine Zyklusphase"
+          on={rem?.sauna_push ?? true}
+          disabled={busy}
+          onChange={() => flip("sauna_push")}
         />
       )}
       {sub && <Row label="Testmitteilung senden" onClick={busy ? undefined : () => run(async () => { await testPush(); return "Gesendet. Sie sollte gleich erscheinen."; })} />}
