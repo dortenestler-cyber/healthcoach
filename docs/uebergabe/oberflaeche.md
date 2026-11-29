@@ -2,6 +2,10 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-28 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Auswertungen nach HealthFit (29.11., Wunsch der Nutzerin „alle bauen“)
+- `lib/formAuswertung.ts` und `components/training/FormKarten.tsx`, eingebunden in Training › Auswertung: Fitness und Form (gleitende Mittel 42 und 7 Tage der ruhigen Tagesbelastung, Form frisch/ausgeglichen/ermüdet nach Verhältnis 0,8 und 1,3), Pulszonen-Trend (26 Wochen), Nutzen je Einheit (Erholung, Basis, Tempo, Sprint nach Pulszonen), Jahresvergleich (Trainingslast je Monat, lädt 2 Jahre Aktivitäten). Keine Migration. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
+- Nutzen-Grenzen sind Startwerte: Sprint ab 15 % Zone 5, Tempo ab 40 % Zone 3–4, Erholung ab 90 % Zone 0–1 unter Last 40, Basis ab 60 % Zone 0–2.
+
 ## Cardio-Fokus mit Tagesdiagramm (29.11., Wunsch der Nutzerin nach Garmin-Belastungsfokus)
 - `lib/cardioFokus.ts`: `OPTIMAL` (Startwerte locker 30–60 %, intensiv 20–50 %, anaerob 5–25 %), `fokusTage` verteilt die Tageslast nach Pulszonen auf die ruhige Skala (100 % = sehr intensiv). `CardioFokusCard`: gestrichelter optimaler Bereich je Balken, Säulen je Tag über 4 Wochen. Keine Migration. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
 - Näherung: Art nach Minuten je Pulszone, nicht nach Garmins Trainingseffekt (`te_aerobic/te_anaerobic` stehen bereit, Migration offen).
