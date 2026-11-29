@@ -11,7 +11,7 @@ import WeekLoadCard from "@/components/training/WeekLoadCard";
 import RatioCard from "@/components/training/RatioCard";
 import BelastungZeitCard from "@/components/training/BelastungZeitCard";
 import CardioFokusCard from "@/components/training/CardioFokusCard";
-import { FitnessFormCard, JahresvergleichCard, NutzenCard, ZonenTrendCard } from "@/components/training/FormKarten";
+import { WochenZielCard, FitnessFormCard, JahresvergleichCard, NutzenCard, ZonenTrendCard } from "@/components/training/FormKarten";
 import HabitCard from "@/components/training/HabitCard";
 import { daysAgo, isoDay } from "@/lib/dates";
 import { loadInsightData } from "@/lib/insightData";
@@ -151,6 +151,7 @@ export default function TrainingView({ initial }: { initial: string }) {
                 {abschnitte.zeigt("ziel") && feat.tagesziel && data && <TargetSection data={data} />}
                 {abschnitte.zeigt("verlauf") && data && <BelastungZeitCard today={isoDay()} data={data} alltag={withAlltag} />}
                 {abschnitte.zeigt("verlauf") && data && <FitnessFormCard today={isoDay()} data={data} alltag={withAlltag} />}
+                {abschnitte.zeigt("verlauf") && data && <WochenZielCard today={isoDay()} data={data} alltag={withAlltag} />}
                 {abschnitte.zeigt("verlauf") && data && <ZonenTrendCard today={isoDay()} data={data} />}
                 {abschnitte.zeigt("verlauf") && <JahresvergleichCard today={isoDay()} />}
               </>

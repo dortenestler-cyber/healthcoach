@@ -3242,3 +3242,5 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 
 .fokus-line-fit { stroke: var(--zone-3); }
 .fokus-line-erm { stroke: var(--zone-5); stroke-dasharray: 5 4; }
+.fokus-line-prog { stroke: var(--zone-3); stroke-dasharray: 2 5; opacity: 0.7; }
+.fokus-tipps { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }

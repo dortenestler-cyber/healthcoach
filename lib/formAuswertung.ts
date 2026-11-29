@@ -126,3 +126,54 @@ export function jahresvergleich(today: string, rows: { start_local: string | nul
   }
   return { monate, ersterTag };
 }
+
+// ---------- Prognose, Haltewert, Verbesserungsziel
+
+export const PROGNOSE_TAGE = 28;
+export const ZIEL_ANSTIEG = 0.05; // etwa 5 % mehr Fitness in 4 Wochen
+
+// Fitness ohne Training: die Kurve klingt mit dem 42-Tage-Mittel ab
+export function prognoseOhneTraining(letzte: FormPunkt, tage = PROGNOSE_TAGE): { day: string; fitness: number }[] {
+  return Array.from({ length: tage }, (_, i) => ({ day: addDays(letzte.day, i + 1), fitness: letzte.fitness * Math.exp(-(i + 1) / FITNESS_TAGE) }));
+}
+
+export type WochenZiel = {
+  halten: number; // Wochenlast, die die Fitness hält (Garmin-Last wie in der Wochenlast)
+  steigern: number; // Wochenlast für etwa 5 % mehr Fitness in 4 Wochen
+  diese: number; // Wochenlast bisher
+  stand: "erreicht" | "auf-kurs" | "offen";
+};
+
+// Fitness in Garmin-Last (wie die Wochenlast) mit gleitendem Mittel über 42 Tage
+export function wochenZiel(today: string, perDay: Map<string, number>, diese: number): WochenZiel | null {
+  const keys = [...perDay.keys()].sort();
+  if (!keys.length || keys[0] > addDays(today, -27)) return null;
+  const k = 1 - Math.exp(-1 / FITNESS_TAGE);
+  let ctl = 0;
+  for (let d = keys[0]; d <= addDays(today, -((new Date(today + "T12:00:00").getDay() + 6) % 7) - 1); d = addDays(d, 1)) ctl += ((perDay.get(d) ?? 0) - ctl) * k; // bis Sonntag der Vorwoche
+  const e = Math.exp(-PROGNOSE_TAGE / FITNESS_TAGE);
+  const tag = (ctl * (1 + ZIEL_ANSTIEG) - ctl * e) / (1 - e); // gleichbleibende Tageslast für das Ziel nach 4 Wochen
+  const halten = Math.round(ctl * 7);
+  const steigern = Math.round(tag * 7);
+  const tageGelaufen = ((new Date(today + "T12:00:00").getDay() + 6) % 7) + 1;
+  const stand = diese >= halten ? "erreicht" : diese >= (halten * tageGelaufen) / 7 * 0.8 ? "auf-kurs" : "offen";
+  return { halten, steigern, diese, stand };
+}
+export const STAND_NAMEN = { erreicht: "Erreicht", "auf-kurs": "Auf Kurs", offen: "Noch offen" } as const;
+
+// ---------- Empfehlungen zum Halten und Verbessern
+
+export function empfehlungen(o: { ziel: "halten" | "steigern"; form: FormZustand | null; mangel: ("locker" | "intensiv" | "anaerob")[]; muede: boolean; schlaf: number | null }): string[] {
+  const out: string[] = [];
+  const schwach = o.schlaf !== null && o.schlaf < 65;
+  if (o.muede || schwach) out.push(`${o.muede ? "HRV oder Ruhepuls liegen außerhalb deines Bereichs" : "Dein Schlaf war zuletzt kurz oder unruhig"}: heute eher locker, die Wochenlast holst du später nach.`);
+  if (o.form === "ermuedet") out.push("Die letzte Woche war fordernd: plane 1–2 ruhige Tage ein, bevor du steigerst.");
+  const ruhig = !o.muede && !schwach && o.form !== "ermuedet";
+  if (o.mangel.includes("locker")) out.push("Mehr lockere Einheiten (Pulszone 1–2) halten die Basis und kosten wenig Erholung.");
+  if (o.mangel.includes("intensiv") && (o.ziel === "steigern" || ruhig)) out.push("Eine Einheit mit höherem Puls (Zone 3–4) pro Woche fehlt zuletzt.");
+  if (o.mangel.includes("anaerob") && o.ziel === "steigern" && ruhig) out.push("Kurze harte Abschnitte (Zone 5) nur, wenn du erholt bist, und sparsam.");
+  if (ruhig && o.form === "frisch") out.push(o.ziel === "steigern" ? "Du bist frisch: Platz für eine zusätzliche Einheit." : "Du bist frisch: eine lockere Einheit mehr hält die Fitness.");
+  if (o.ziel === "steigern") out.push("Steigere die Wochenlast in kleinen Schritten, etwa 5–10 % pro Woche.");
+  else out.push("Verteile die Last auf 3–4 Einheiten, statt sie an einem Tag zu sammeln.");
+  return out.slice(0, 4);
+}

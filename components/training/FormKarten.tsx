@@ -8,7 +8,16 @@ import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
 import type { Data } from "@/lib/insights";
 import { SPORTS, sportOf } from "@/lib/training";
+import { cardioFokus } from "@/lib/cardioFokus";
+import { sleepScores } from "@/lib/schlaf";
+import { tiredCheck } from "@/lib/belastungZeit";
+import { loadByDay } from "@/lib/today";
+import { weekLoad } from "@/lib/trainingLoad";
 import {
+  empfehlungen,
+  prognoseOhneTraining,
+  STAND_NAMEN,
+  wochenZiel,
   fitnessForm,
   FORM_NAMEN,
   formSatz,
@@ -32,10 +41,12 @@ export function FitnessFormCard({ today, data, alltag }: { today: string; data: 
   const { ref, w: W } = useChartWidth();
   const H = grownHeight(150, W);
   const now = punkte[punkte.length - 1];
+  const prog = useMemo(() => (enough && punkte.length ? prognoseOhneTraining(punkte[punkte.length - 1]) : []), [punkte, enough]);
+  const n = punkte.length + prog.length;
   const top = Math.max(20, ...punkte.flatMap((p) => [p.fitness, p.ermuedung]));
   const ticks = niceTicks(0, top);
   const y = linear(0, ticks[ticks.length - 1] || 1, H - 22, 8);
-  const x = (i: number) => 4 + (i / Math.max(1, punkte.length - 1)) * (W - PAD_R - 8);
+  const x = (i: number) => 4 + (i / Math.max(1, n - 1)) * (W - PAD_R - 8);
   const path = (k: "fitness" | "ermuedung") => punkte.map((p, i) => `${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(" ");
   return (
     <section className="card">
@@ -57,12 +68,15 @@ export function FitnessFormCard({ today, data, alltag }: { today: string; data: 
             ))}
             <polyline points={path("fitness")} className="cb-line fokus-line-fit" />
             <polyline points={path("ermuedung")} className="cb-line fokus-line-erm" />
+            {prog.length > 0 && <polyline points={[punkte[punkte.length - 1].fitness, ...prog.map((p) => p.fitness)].map((v, i) => `${x(punkte.length - 1 + i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} className="cb-line fokus-line-prog" />}
             <text x={4} y={H - 4} className="cb-tick">{kurz(punkte[0].day)}</text>
-            <text x={W - PAD_R} y={H - 4} textAnchor="end" className="cb-tick cb-tick-strong">heute</text>
+            <text x={x(punkte.length - 1)} y={H - 4} textAnchor="middle" className="cb-tick cb-tick-strong">heute</text>
+            {prog.length > 0 && <text x={W - PAD_R} y={H - 4} textAnchor="end" className="cb-tick">{kurz(prog[prog.length - 1].day)}</text>}
           </svg>
           <div className="fokus-legend">
             <span><i className="fokus-dot zone-bg-3" />Fitness (6 Wochen)</span>
             <span><i className="fokus-dot zone-bg-5" />Ermüdung (1 Woche)</span>
+            {prog.length > 0 && <span>Gestrichelt: Fitness in 4 Wochen ohne Training, {r0(prog[prog.length - 1].fitness)}</span>}
           </div>
         </>
       )}
@@ -196,6 +210,48 @@ export function JahresvergleichCard({ today }: { today: string }) {
             <span><i className="fokus-dot zone-bg-1" />Die 12 davor · {r0(summe("voriges"))}</span>
             {ersterTag && !hatVorjahr && <span>Daten ab {kurz(ersterTag)}</span>}
           </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+// Wochenlast, die die Fitness hält oder um etwa 5 % in 4 Wochen steigert, mit Empfehlungen
+export function WochenZielCard({ today, data, alltag }: { today: string; data: Data; alltag: boolean }) {
+  const z = useMemo(() => {
+    const per = loadByDay(data.acts, alltag ? data.daily : undefined);
+    return wochenZiel(today, per, weekLoad(today, data, alltag).sum);
+  }, [today, data, alltag]);
+  const { punkte, enough } = useMemo(() => fitnessForm(today, data, alltag), [today, data, alltag]);
+  const tipps = useMemo(() => {
+    const f = cardioFokus(today, data);
+    const nights = [0, 1, 2].map((i) => sleepScores(data).get(new Date(new Date(today + "T12:00:00").getTime() - i * 86400000).toISOString().slice(0, 10))).filter((v): v is number => v != null);
+    const schlaf = nights.length ? nights.reduce((a, b) => a + b, 0) / nights.length : null;
+    const last = punkte[punkte.length - 1];
+    return { halten: empfehlungen({ ziel: "halten", form: last ? formZustand(last) : null, mangel: f.mangel, muede: tiredCheck(data)(today), schlaf }), steigern: empfehlungen({ ziel: "steigern", form: last ? formZustand(last) : null, mangel: f.mangel, muede: tiredCheck(data)(today), schlaf }) };
+  }, [today, data, punkte]);
+  const [ziel, setZiel] = useState<"halten" | "steigern">("halten");
+  const satz = !z || !enough ? "Für dein Wochenziel fehlen noch 4 Wochen Daten." : z.stand === "erreicht" ? "Du hast diese Woche schon genug für deine Fitness." : z.stand === "auf-kurs" ? "Diese Woche bist du auf Kurs." : `Noch ${Math.max(0, (ziel === "halten" ? z.halten : z.steigern) - z.diese)} bis zum Wochenziel.`;
+  return (
+    <section className="card">
+      <span className="eyebrow">Wochenlast für deine Fitness</span>
+      <p className="row-strong">{satz}</p>
+      {z && enough && (
+        <>
+          <div className="segmented" role="group" aria-label="Ziel">
+            <button type="button" aria-pressed={ziel === "halten"} onClick={() => setZiel("halten")}>Halten</button>
+            <button type="button" aria-pressed={ziel === "steigern"} onClick={() => setZiel("steigern")}>Steigern</button>
+          </div>
+          <div className="card-row">
+            <div className="stack"><span className="meta">{ziel === "halten" ? "Haltewert" : "Ziel für +5 % in 4 Wochen"}</span><span className="metric-value">{ziel === "halten" ? z.halten : z.steigern}</span></div>
+            <div className="stack"><span className="meta">Diese Woche</span><span className="metric-value">{z.diese}</span></div>
+            <div className="stack right"><span className="meta">Stand</span><span className="metric-value">{STAND_NAMEN[z.stand]}</span></div>
+          </div>
+          <ul className="fokus-tipps">
+            {tipps[ziel].map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
         </>
       )}
     </section>
