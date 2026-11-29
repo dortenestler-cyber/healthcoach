@@ -2,6 +2,10 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-28 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Cardio-Fokus mit Tagesdiagramm (29.11., Wunsch der Nutzerin nach Garmin-Belastungsfokus)
+- `lib/cardioFokus.ts`: `OPTIMAL` (Startwerte locker 30–60 %, intensiv 20–50 %, anaerob 5–25 %), `fokusTage` verteilt die Tageslast nach Pulszonen auf die ruhige Skala (100 % = sehr intensiv). `CardioFokusCard`: gestrichelter optimaler Bereich je Balken, Säulen je Tag über 4 Wochen. Keine Migration. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
+- Näherung: Art nach Minuten je Pulszone, nicht nach Garmins Trainingseffekt (`te_aerobic/te_anaerobic` stehen bereit, Migration offen).
+
 ## Kaffee und Tee zählen zum Wasserziel (28.11.)
 - `lib/drinks.ts` (`factorsFrom`, `fluidOf`): Tagebuch-Karte „Getränke“ zeigt die angerechnete Flüssigkeit, darunter „davon Wasser“. Prozentwerte unter Einstellungen (`WaterGoalRows`). Geprüft: `tsc`, `npm run build`.
 
