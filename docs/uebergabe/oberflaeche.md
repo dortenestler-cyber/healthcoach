@@ -2,6 +2,9 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-28 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Fitness halten und steigern (29.11., Wunsch der Nutzerin „Ja“)
+- `lib/formAuswertung.ts`: `prognoseOhneTraining` (Fitness klingt mit 42 Tagen ab, gestrichelt 4 Wochen in `FitnessFormCard`), `wochenZiel` (Haltewert = 7 × Fitness in Garmin-Last bis Sonntag der Vorwoche, Ziel +5 % in 4 Wochen ≈ +10 % über dem Haltewert, Stand erreicht/auf Kurs/offen ohne Ampelfarben), `empfehlungen` (Pulszonen-Mangel, HRV/Ruhepuls, Schlaf der letzten 3 Nächte, Form). `WochenZielCard` in `FormKarten.tsx`. Keine Migration. Geprüft: `tsc`, `npm run build`, Rechenprobe. Nicht im Browser.
+
 ## Auswertungen nach HealthFit (29.11., Wunsch der Nutzerin „alle bauen“)
 - `lib/formAuswertung.ts` und `components/training/FormKarten.tsx`, eingebunden in Training › Auswertung: Fitness und Form (gleitende Mittel 42 und 7 Tage der ruhigen Tagesbelastung, Form frisch/ausgeglichen/ermüdet nach Verhältnis 0,8 und 1,3), Pulszonen-Trend (26 Wochen), Nutzen je Einheit (Erholung, Basis, Tempo, Sprint nach Pulszonen), Jahresvergleich (Trainingslast je Monat, lädt 2 Jahre Aktivitäten). Keine Migration. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
 - Nutzen-Grenzen sind Startwerte: Sprint ab 15 % Zone 5, Tempo ab 40 % Zone 3–4, Erholung ab 90 % Zone 0–1 unter Last 40, Basis ab 60 % Zone 0–2.
