@@ -7,6 +7,8 @@ import { supabase } from "@/lib/supabase";
 import { clearPin } from "@/lib/pin";
 import { tabs } from "@/components/TabBar";
 import { useHealthBadge } from "@/lib/navBadges";
+import { fmtAmount } from "@/lib/drinks";
+import { useDrinkBadge } from "@/lib/useDrinks";
 import { syncState } from "@/components/heute/DayHead";
 import { syncGarmin } from "@/lib/garmin";
 import { announceNewData, REFRESH_EVENT } from "@/lib/refresh";
@@ -16,6 +18,7 @@ import { announceNewData, REFRESH_EVENT } from "@/lib/refresh";
 export default function SideNav() {
   const pathname = usePathname();
   const health = useHealthBadge();
+  const water = useDrinkBadge();
   const [lastSync, setLastSync] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
@@ -76,6 +79,11 @@ export default function SideNav() {
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={t.icon} />
               </svg>
+              {t.href === "/getraenke" && water > 0 && (
+                <span className="nav-badge nav-badge-water" aria-hidden="true">
+                  {fmtAmount(water)}
+                </span>
+              )}
               {t.href === "/gesundheit" && health > 0 && (
                 <span className="nav-badge" aria-hidden="true">
                   {health}
@@ -83,6 +91,7 @@ export default function SideNav() {
               )}
             </span>
             <span className="sidenav-label">{t.label}</span>
+            {t.href === "/getraenke" && water > 0 && <span className="sr-only">, {fmtAmount(water)} Liter heute</span>}
             {t.href === "/gesundheit" && health > 0 && <span className="sr-only">, {health} neu</span>}
           </Link>
         );

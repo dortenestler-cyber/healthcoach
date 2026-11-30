@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useHealthBadge } from "@/lib/navBadges";
+import { fmtAmount } from "@/lib/drinks";
+import { useDrinkBadge } from "@/lib/useDrinks";
 
 export const tabs = [
   { href: "/", label: "Heute", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
   { href: "/tagebuch", label: "Tagebuch", icon: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" },
+  { href: "/getraenke", label: "Getränke", icon: "M12 3.5C9 7.5 6.5 10.5 6.5 14a5.5 5.5 0 0 0 11 0c0-3.5-2.5-6.5-5.5-10.5z" },
   { href: "/training", label: "Training", icon: "M9 6a3 3 0 0 1 6 0M7 9h10l1 10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" },
   { href: "/zyklus", label: "Zyklus", icon: "M12 3a9 9 0 1 0 9 9M12 3a9 9 0 0 1 9 9M12 7v5l3 2" },
   { href: "/gesundheit", label: "Gesundheit", icon: "M5 19C5 10.5 10.5 5 19 5c0 8.5-5.5 14-14 14zM5 19l8.5-8.5" }, // Blatt: Wohlbefinden, Pflege
@@ -15,6 +18,7 @@ export const tabs = [
 export default function TabBar() {
   const pathname = usePathname();
   const health = useHealthBadge();
+  const water = useDrinkBadge();
   return (
     <nav className="tabbar" aria-label="Hauptnavigation">
       <div className="tabbar-inner">
@@ -26,6 +30,11 @@ export default function TabBar() {
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d={t.icon} />
                 </svg>
+                {t.href === "/getraenke" && water > 0 && (
+                  <span className="nav-badge nav-badge-water" aria-hidden="true">
+                    {fmtAmount(water)}
+                  </span>
+                )}
                 {t.href === "/gesundheit" && health > 0 && (
                   <span className="nav-badge" aria-hidden="true">
                     {health}
@@ -33,6 +42,7 @@ export default function TabBar() {
                 )}
               </span>
               <span>{t.label}</span>
+              {t.href === "/getraenke" && water > 0 && <span className="sr-only">, {fmtAmount(water)} Liter heute</span>}
               {t.href === "/gesundheit" && health > 0 && <span className="sr-only">, {health} neu</span>}
             </Link>
           );

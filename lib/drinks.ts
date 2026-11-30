@@ -17,6 +17,13 @@ export const DRINK_QUICK: { kind: DrinkKind; amount: number; label: string }[] =
   { kind: "alkohol", amount: 1, label: "Alkohol" },
 ];
 
+// Schnelltasten (Getränke-Tab und Heute): Glas, Flasche, Kaffee
+export const DRINK_PRESETS: { kind: DrinkKind; amount: number; label: string; sub: string }[] = [
+  { kind: "wasser", amount: 0.25, label: "Glas", sub: "250 ml" },
+  { kind: "wasser", amount: 0.5, label: "Flasche", sub: "500 ml" },
+  { kind: "kaffee", amount: 1, label: "Kaffee", sub: "200 ml" },
+];
+
 export const DEFAULT_WATER_GOAL = 2;
 export const DEFAULT_WATER_GOAL_TRAINING = 2.5;
 
