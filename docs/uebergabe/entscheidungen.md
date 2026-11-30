@@ -109,3 +109,4 @@ Was schon in `CLAUDE.md` oder einem Konzept steht, gehört nicht hierher.
 2026-11-26 · DA · Nutzerin: Datenraster mit größeren Werten in zwei wählbaren Layouts A „Ruhiges Raster“ und C „Werte am Rand“ (Entwurf `Uhr-Datenraster-Lesbar` im Klick-Dummy), Wochentag statt Jahr, neues Sonnen-Symbol · Werte waren zu klein
 2026-11-26 · OF · Nutzerin: Empfehlungen des Prüfaudits zur Bewertungslogik umsetzen, dazu Schlafbewertung prüfen (über 8 h hieß „knapp“) · Nacht wird am Grundbedarf (7–8 h) bewertet, Zuschläge gelten nur für die kommende Nacht
 2026-11-26 · OF/DA · Nutzerin: alle offenen Empfehlungen des Prüfaudits (8–19) umsetzen und die Uhr angleichen, Hochladen der Funktionen freigegeben · Readiness-Skala ab 75 mit fünf Stufen, Muster nur mit statistischem Test
+2026-11-30 · OF · Nutzerin: Getränke-Tab mit Karte auf Heute und Schnelltasten, Gewicht über Blatt mit Pfeil-Trend und Zeiträumen, nach Mockup freigegeben

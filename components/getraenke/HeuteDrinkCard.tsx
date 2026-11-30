@@ -22,6 +22,9 @@ export default function HeuteDrinkCard({ day }: { day: string }) {
         <DrinkGlass pct={d.pct} className="drink-glass-small" />
       </Link>
       <DrinkQuick drinks={d} compact />
+      <Link href="/gesundheit?t=koerper&eintragen=gewicht" className="btn btn-soft btn-44 drink-weight-link">
+        ＋ Gewicht eintragen
+      </Link>
       {d.error && <p className="alert alert-inline">{d.error}</p>}
     </section>
   );

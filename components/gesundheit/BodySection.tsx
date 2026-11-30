@@ -2,7 +2,7 @@
 
 import DayPick from "@/components/ui/DayPick";
 import EditSheet from "@/components/ui/EditSheet";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { loadPeriodDays } from "@/lib/garminZyklus";
 import { daysAgo, isoDay, shortDate } from "@/lib/dates";
@@ -17,7 +17,12 @@ const MODES: [Mode, string][] = [
   ["beide", "Beides"],
   ["aus", "Aus"],
 ];
-const DAYS = 84; // 12 Wochen
+const LOAD_DAYS = 365; // 1 Jahr
+const SPANS: [number, string][] = [
+  [28, "4 Wochen"],
+  [90, "3 Monate"],
+  [365, "1 Jahr"],
+];
 
 // Körperwerte nur als Trend: kein Zielgewicht, keine Abnehm-Funktion
 export default function BodySection() {
@@ -30,7 +35,7 @@ export default function BodySection() {
   const load = useCallback(async () => {
     const sb = supabase();
     if (!sb) return;
-    const from = isoDay(daysAgo(DAYS - 1));
+    const from = isoDay(daysAgo(LOAD_DAYS - 1));
     const [s, b, d] = await Promise.all([
       sb.from("settings").select("data").maybeSingle(),
       sb.from("body_measurements").select("day, weight_kg, waist_cm").gte("day", from).order("day"),
@@ -111,12 +116,11 @@ function TrendCard(props: {
   const { field, label, unit, step, digits, rows, periodDays, onSaved, onError } = props;
   const points = rows.filter((r) => r[field] !== null).map((r) => ({ day: r.day, v: r[field] as number }));
   const last = points[points.length - 1];
-  const [value, setValue] = useState<number | null>(null);
-  const [day, setDay] = useState(isoDay()); // Tag des Eintrags, nachtragen möglich (Punkt 18/20)
-  const shown = value ?? points.find((p) => p.day === day)?.v ?? last?.v ?? (field === "weight_kg" ? 65 : 80);
-  const fmt = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + " " + unit;
+  const [span, setSpan] = useState(28);
+  const fmtNum = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const fmt = (v: number) => fmtNum(v) + " " + unit;
 
-  // Trend: Mittel der letzten 28 Tage gegen die 28 Tage davor
+  // Trend als Pfeil ohne Wertung: Mittel der letzten 28 Tage gegen die 28 Tage davor
   const avg = (from: number, to: number) => {
     const sel = points.filter((p) => p.day > isoDay(daysAgo(from)) && p.day <= isoDay(daysAgo(to)));
     return sel.length ? sel.reduce((a, b) => a + b.v, 0) / sel.length : null;
@@ -124,47 +128,70 @@ function TrendCard(props: {
   const now = avg(28, 0);
   const before = avg(56, 28);
   const threshold = field === "weight_kg" ? 0.5 : 1.5;
-  const verdict = now === null || before === null ? "noch zu wenige Werte" : Math.abs(now - before) < threshold ? "stabil" : now > before ? "leicht steigend" : "leicht sinkend";
+  const delta = now !== null && before !== null ? now - before : null;
+  const arrow = delta === null ? "" : Math.abs(delta) < threshold ? "→" : delta > 0 ? "↗" : "↘";
+  const deltaText = delta === null ? "" : Math.abs(delta) < threshold ? "kaum verändert zu den 4 Wochen davor" : `${fmtNum(Math.abs(delta))} ${unit} ${delta > 0 ? "mehr" : "weniger"} als in den 4 Wochen davor`;
 
-  // Diagramm
-  const days = Array.from({ length: DAYS }, (_, i) => isoDay(daysAgo(DAYS - 1 - i)));
+  // Diagramm über den gewählten Zeitraum: Einzelpunkte und Schnitt über 7 Tage
+  const days = Array.from({ length: span }, (_, i) => isoDay(daysAgo(span - 1 - i)));
   const idx = new Map(days.map((d, i) => [d, i]));
-  const vals = points.map((p) => p.v);
+  const shown = points.filter((p) => idx.has(p.day));
+  const avg7 = (day: string) => {
+    const from = isoDay(daysAgo(7, new Date(day + "T12:00:00")));
+    const win = points.filter((q) => q.day <= day && q.day > from);
+    return win.reduce((a, b) => a + b.v, 0) / win.length;
+  };
+  const smooth = shown.map((p) => ({ day: p.day, v: avg7(p.day) }));
+  const vals = shown.map((p) => p.v);
   const lo = vals.length ? Math.min(...vals) - step * 4 : 0;
   const hi = vals.length ? Math.max(...vals) + step * 4 : 1;
-  const x = (i: number) => (i / (DAYS - 1)) * 100;
+  const x = (i: number) => (i / (span - 1)) * 100;
   const y = (v: number) => 100 - ((v - lo) / (hi - lo || 1)) * 100;
-  const raw = points.map((p) => `${x(idx.get(p.day) ?? 0).toFixed(2)},${y(p.v).toFixed(2)}`).join(" ");
-  const trend = points
-    .map((p) => {
-      const win = points.filter((q) => q.day <= p.day && q.day > isoDay(daysAgo(DAYS - (idx.get(p.day) ?? 0) + 28 - 1)));
-      const m = win.reduce((a, b) => a + b.v, 0) / win.length;
-      return `${x(idx.get(p.day) ?? 0).toFixed(2)},${y(m).toFixed(2)}`;
-    })
-    .join(" ");
+  const line = smooth.map((p) => `${x(idx.get(p.day) ?? 0).toFixed(2)},${y(p.v).toFixed(2)}`).join(" ");
 
-  const save = async () => {
-    const sb = supabase();
-    if (!sb) return;
-    const { error: e } = await sb.from("body_measurements").upsert({ day, [field]: Math.round(shown * 10) / 10 }, { onConflict: "user_id,day" });
-    if (e) onError("Speichern hat nicht geklappt: " + e.message);
-    else {
-      onError("");
-      setValue(null);
-      onSaved();
-    }
+  // Eintragen und Ändern im Blatt: großer Wert, Schritte, Tag über kleinen Link
+  const [sheet, setSheet] = useState<{ day: string; text: string; isNew: boolean; pickDay: boolean } | null>(null);
+  const [done, setDone] = useState("");
+  useEffect(() => {
+    if (!done) return;
+    const t = setTimeout(() => setDone(""), 5000);
+    return () => clearTimeout(t);
+  }, [done]);
+  const start = () => {
+    const d = isoDay();
+    const v = points.find((p) => p.day === d)?.v ?? last?.v ?? (field === "weight_kg" ? 65 : 80);
+    setSheet({ day: d, text: fmtNum(v), isNew: true, pickDay: false });
   };
-
-  const savedToday = points.some((p) => p.day === day) && value === null;
-  // Eintrag im Eintragen-Blatt ändern oder löschen
-  const [sheet, setSheet] = useState<{ day: string; v: number } | null>(null);
+  // Von Heute: Plus beim Gewicht öffnet das Blatt gleich
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || field !== "weight_kg") return;
+    if (new URLSearchParams(window.location.search).get("eintragen") === "gewicht") {
+      opened.current = true;
+      start();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [field, rows.length]);
+  const parsed = sheet ? Number(sheet.text.replace(",", ".")) : NaN;
+  const valid = Number.isFinite(parsed) && parsed > 0 && parsed < 500;
+  const bump = (dir: number) => {
+    if (!sheet) return;
+    const base = valid ? parsed : last?.v ?? 65;
+    setSheet({ ...sheet, text: fmtNum(Math.round((base + dir * step) * 10) / 10) });
+  };
   const saveSheet = async () => {
     const sb = supabase();
-    if (!sb || !sheet) return;
-    const { error: e } = await sb.from("body_measurements").upsert({ day: sheet.day, [field]: Math.round(sheet.v * 10) / 10 }, { onConflict: "user_id,day" });
+    if (!sb || !sheet || !valid) return;
+    const v = Math.round(parsed * 10) / 10;
+    const prev = [...points].reverse().find((p) => p.day < sheet.day);
+    const { error: e } = await sb.from("body_measurements").upsert({ day: sheet.day, [field]: v }, { onConflict: "user_id,day" });
     if (e) return onError("Speichern hat nicht geklappt: " + e.message);
     onError("");
     setSheet(null);
+    if (prev) {
+      const diff = Math.round((v - prev.v) * 10) / 10;
+      setDone(diff === 0 ? `Gleich wie zuletzt (${fmt(prev.v)})` : `${fmtNum(Math.abs(diff))} ${unit} ${diff > 0 ? "mehr" : "weniger"} als zuletzt`);
+    } else setDone("Eingetragen");
     onSaved();
   };
   // Wert eines Tages löschen; ist der andere Wert auch leer, verschwindet die Zeile (Rückfrage im Blatt)
@@ -183,36 +210,37 @@ function TrendCard(props: {
     <section className="card" id={field === "waist_cm" ? "bauchumfang" : undefined}>
       <div className="card-row">
         <div className="stack">
-          <span className="meta">{label} · Trend über 4 Wochen</span>
-          <span className="big-number">{now === null ? "–" : fmt(now)}</span>
+          <span className="meta">{label} · Schnitt 7 Tage</span>
+          <span className="big-number">{last ? fmt(avg7(last.day)) : "–"}</span>
         </div>
-        <span className="row-strong">{verdict}</span>
+        <button type="button" className="icon-btn" aria-label={`${label} eintragen`} onClick={start}>＋</button>
       </div>
-      {points.length > 1 && (
-        <svg className="chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`${label} der letzten 12 Wochen`}>
-          {days.map((d, i) => (periodDays.has(d) ? <rect key={d} x={x(i) - 50 / DAYS} y={0} width={100 / DAYS} height={100} className="chart-period" /> : null))}
-          <polyline points={raw} className="chart-raw" />
-          <polyline points={trend} className="chart-line chart-line-neutral" />
-        </svg>
+      {arrow && (
+        <p className="meta">
+          <span className="weight-arrow" aria-hidden="true">{arrow}</span> {deltaText}
+        </p>
       )}
-      {points.length > 1 && (
-        <div className="card-row meta">
-          <span>{shortDate(daysAgo(DAYS - 1))}</span>
-          <span>heute</span>
-        </div>
+      {points.length > 1 ? (
+        <>
+          <svg className="chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`${label}, ${SPANS.find(([n]) => n === span)?.[1]}`}>
+            {days.map((d, i) => (periodDays.has(d) ? <rect key={d} x={x(i) - 50 / span} y={0} width={100 / span} height={100} className="chart-period" /> : null))}
+            {shown.map((p) => (
+              <circle key={p.day} cx={x(idx.get(p.day) ?? 0)} cy={y(p.v)} r={span > 100 ? 0.9 : 1.3} className="chart-dot" vectorEffect="non-scaling-stroke" />
+            ))}
+            <polyline points={line} className="chart-line chart-line-neutral" />
+          </svg>
+          <div className="pills wrap">
+            {SPANS.map(([n, l]) => (
+              <button key={n} type="button" className="pill pill-sm" aria-pressed={span === n} onClick={() => setSpan(n)}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="meta">Trag in den nächsten Tagen ein paar Werte ein, dann zeichne ich dir hier den Verlauf.</p>
       )}
-      <DayPick label="Für welchen Tag?" value={day} onChange={(d) => { setDay(d); setValue(null); }} />
-      <div className="card-row list-line">
-        <span className="row-label">Wert</span>
-        <div className="stepper">
-          <button type="button" aria-label="Weniger" onClick={() => setValue(Math.round((shown - step) * 10) / 10)}>−</button>
-          <span>{fmt(shown)}</span>
-          <button type="button" aria-label="Mehr" onClick={() => setValue(Math.round((shown + step) * 10) / 10)}>+</button>
-        </div>
-      </div>
-      <button type="button" className="btn btn-dark" disabled={savedToday} onClick={save}>
-        {savedToday ? (day === isoDay() ? "Heute eingetragen" : "Eingetragen") : points.some((p) => p.day === day) ? "Ändern" : "Eintragen"}
-      </button>
+      {done && <p className="row-strong" role="status">{done}</p>}
       {points.length > 0 && (
         <details className="derive">
           <summary>Einträge ({points.length})</summary>
@@ -221,29 +249,49 @@ function TrendCard(props: {
               <span>{shortDate(new Date(p.day + "T12:00:00"))}</span>
               <span className="footer-links">
                 <span className="row-strong">{fmt(p.v)}</span>
-                <button type="button" className="btn btn-link btn-44" onClick={() => setSheet({ day: p.day, v: p.v })}>Ändern</button>
+                <button type="button" className="btn btn-link btn-44" onClick={() => setSheet({ day: p.day, text: fmtNum(p.v), isNew: false, pickDay: false })}>Ändern</button>
               </span>
             </div>
           ))}
         </details>
       )}
       <EditSheet
-        title={sheet ? `${label} · ${shortDate(new Date(sheet.day + "T12:00:00"))}` : label}
+        title={sheet ? (sheet.isNew ? `${label} eintragen` : `${label} · ${shortDate(new Date(sheet.day + "T12:00:00"))}`) : label}
         open={!!sheet}
         onClose={() => setSheet(null)}
         onSave={saveSheet}
-        onDelete={sheet ? () => removeDay(sheet.day) : undefined}
+        canSave={valid}
+        saveLabel="Eintragen"
+        onDelete={sheet && !sheet.isNew ? () => removeDay(sheet.day) : undefined}
         deleteQuestion={sheet ? `${label} vom ${shortDate(new Date(sheet.day + "T12:00:00"))} löschen?` : undefined}
       >
         {sheet && (
-          <div className="card-row list-line">
-            <span className="row-label">Wert</span>
-            <div className="stepper">
-              <button type="button" aria-label="Weniger" onClick={() => setSheet({ ...sheet, v: Math.round((sheet.v - step) * 10) / 10 })}>−</button>
-              <span>{fmt(sheet.v)}</span>
-              <button type="button" aria-label="Mehr" onClick={() => setSheet({ ...sheet, v: Math.round((sheet.v + step) * 10) / 10 })}>+</button>
+          <>
+            <div className="weight-entry">
+              <button type="button" className="weight-step" aria-label="Weniger" onClick={() => bump(-1)}>−</button>
+              <div className="weight-value">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  aria-label={`${label} in ${unit}`}
+                  value={sheet.text}
+                  onChange={(e) => setSheet({ ...sheet, text: e.target.value })}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+                <span className="meta">{unit}</span>
+              </div>
+              <button type="button" className="weight-step" aria-label="Mehr" onClick={() => bump(1)}>+</button>
             </div>
-          </div>
+            {last && sheet.isNew && <p className="meta weight-sub">Zuletzt {fmt(last.v)} · {shortDate(new Date(last.day + "T12:00:00"))}</p>}
+            {sheet.isNew &&
+              (sheet.pickDay ? (
+                <DayPick label="Für welchen Tag?" value={sheet.day} onChange={(d) => setSheet({ ...sheet, day: d })} />
+              ) : (
+                <button type="button" className="btn btn-link btn-44" onClick={() => setSheet({ ...sheet, pickDay: true })}>
+                  {sheet.day === isoDay() ? "Heute" : shortDate(new Date(sheet.day + "T12:00:00"))} · anderer Tag
+                </button>
+              ))}
+          </>
         )}
       </EditSheet>
     </section>
