@@ -1,5 +1,5 @@
 # Übergabe · Oberfläche (OF)
-Belegt: frei
+Belegt: ja · Sitzung https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU · Getränke-Tab und Gewicht neu
 Zuletzt aktualisiert: 2026-11-28 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
 ## Fitness halten und steigern (29.11., Wunsch der Nutzerin „Ja“)
