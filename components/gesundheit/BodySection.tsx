@@ -80,7 +80,7 @@ export default function BodySection() {
         ))}
       </div>
 
-      <FitnessAgeCard settings={settings} onSettings={saveSettings} onShowWaist={showWaist} />
+      <FitnessAgeCard settings={settings} onShowWaist={showWaist} />
 
       {mode === "aus" && (
         <section className="card">

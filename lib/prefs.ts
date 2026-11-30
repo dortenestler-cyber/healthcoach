@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 // Einstellungen, die nur auf diesem Gerät gelten (localStorage).
 // Gesundheitsdaten liegen weiter in Supabase, hier stehen nur Schalter.
@@ -62,8 +63,8 @@ export type Feature =
   | "tagesplan";
 
 export const FEATURES: { key: Feature; label: string; note: string }[] = [
-  { key: "zyklus", label: "Zyklus", note: "Zyklusphasen im HRV-Verlauf auf Heute" },
-  { key: "perimenopause", label: "Perimenopause", note: "Symptome und Hitzewallungen auf Heute" },
+  { key: "zyklus", label: "Zyklus", note: "Bereich Zyklus, Phasen auf Heute und im Tagebuch" },
+  { key: "perimenopause", label: "Hitzewallungen", note: "Perimenopause-Symptome im Tagebuch, auf Heute und Zyklus" },
   { key: "muskeln", label: "Wadenkrämpfe", note: "Zucken und Krämpfe im Tagebuch" },
   { key: "medikamente", label: "Medikamente", note: "Bereich unter Gesundheit" },
   { key: "krankheit", label: "Krankheit", note: "Bereich unter Gesundheit" },
@@ -98,11 +99,28 @@ export function getFeatures(): FeatureState {
 
 export function setFeature(key: Feature, on: boolean): void {
   writeJson(FEAT_KEY, { ...getFeatures(), [key]: on });
+  void persistFeatures();
 }
 
 export function applyProfile(p: Profile): void {
   const on = PROFILES.find((x) => x.key === p)?.on ?? [];
   writeJson(FEAT_KEY, Object.fromEntries(FEATURES.map((f) => [f.key, on.includes(f.key)])));
+  void persistFeatures();
+}
+
+// Auswahl der Funktionen im Konto (settings.data.features), damit sie auf jedem Gerät gilt.
+// Lokal bleibt eine Kopie für den schnellen Start.
+export async function persistFeatures(extra: Record<string, unknown> = {}): Promise<void> {
+  const sb = supabase();
+  if (!sb) return;
+  const { data } = await sb.from("settings").select("data").maybeSingle();
+  const cur = ((data as { data?: Record<string, unknown> } | null)?.data ?? {}) as Record<string, unknown>;
+  await sb.from("settings").upsert({ data: { ...cur, ...extra, features: getFeatures() }, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+}
+
+// Übernimmt die Auswahl aus dem Konto auf dieses Gerät
+export function applyRemoteFeatures(remote: Partial<FeatureState>): void {
+  writeJson(FEAT_KEY, { ...ALL_ON, ...remote });
 }
 
 // Welches Profil passt genau zur aktuellen Auswahl? Sonst „Eigene Auswahl“.
