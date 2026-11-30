@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay, shortDate } from "@/lib/dates";
@@ -10,15 +11,14 @@ const MONTHS = 6;
 
 // Eigenes Fitness-Alter (HUNT-Modell), Rechnung in lib/fitnessAge.ts.
 // Bauchumfang ohne Zielvorgabe: er geht in die Rechnung ein, wird aber nicht als Hebel angeboten.
-export default function FitnessAgeCard({ settings, onSettings, onShowWaist }: { settings: Record<string, unknown>; onSettings: (next: Record<string, unknown>) => Promise<void>; onShowWaist: () => void }) {
+export default function FitnessAgeCard({ settings, onShowWaist }: { settings: Record<string, unknown>; onShowWaist: () => void }) {
   const [days, setDays] = useState<FitDay[]>([]);
   const [acts, setActs] = useState<FitAct[]>([]);
   const [ill, setIll] = useState<FitIllness[]>([]);
   const [waists, setWaists] = useState<Waist[]>([]);
   const [garminFa, setGarminFa] = useState<number | null>(null);
   const [error, setError] = useState("");
-  const [year, setYear] = useState<number | null>(null);
-
+  
   const birthYear = typeof settings.birthYear === "number" ? settings.birthYear : null;
 
   const load = useCallback(async () => {
@@ -69,24 +69,12 @@ export default function FitnessAgeCard({ settings, onSettings, onShowWaist }: { 
     return out;
   }, [birthYear, waists, days, acts, ill]);
 
-  // Geburtsjahr fehlt
+  // Geburtsjahr fehlt: wird bei der Einrichtung und in den Einstellungen eingetragen
   if (!birthYear) {
-    const shown = year ?? new Date().getFullYear() - 40;
     return (
       <section className="card">
         <span className="meta">Fitness-Alter</span>
-        <p>Für das Fitness-Alter braucht die App dein Geburtsjahr. Es bleibt in deinem Konto.</p>
-        <div className="card-row list-line">
-          <span className="row-label">Geburtsjahr</span>
-          <div className="stepper">
-            <button type="button" aria-label="Früher" onClick={() => setYear(shown - 1)}>−</button>
-            <span>{shown}</span>
-            <button type="button" aria-label="Später" onClick={() => setYear(shown + 1)}>+</button>
-          </div>
-        </div>
-        <button type="button" className="btn btn-dark" onClick={() => { setYear(shown); onSettings({ ...settings, birthYear: shown }); }}>
-          Speichern
-        </button>
+        <Link href="/einstellungen" className="btn btn-dark">Geburtsjahr in den Einstellungen eintragen</Link>
       </section>
     );
   }

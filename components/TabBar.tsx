@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useHealthBadge } from "@/lib/navBadges";
+import { useFeatures } from "@/lib/prefs";
 
 export const tabs = [
   { href: "/", label: "Heute", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
@@ -12,13 +13,20 @@ export const tabs = [
   { href: "/gesundheit", label: "Gesundheit", icon: "M5 19C5 10.5 10.5 5 19 5c0 8.5-5.5 14-14 14zM5 19l8.5-8.5" }, // Blatt: Wohlbefinden, Pflege
 ];
 
+// Zyklus nur, wenn er eingerichtet ist (Funktionen)
+export function useTabs() {
+  const feat = useFeatures();
+  return tabs.filter((t) => t.href !== "/zyklus" || feat.zyklus);
+}
+
 export default function TabBar() {
   const pathname = usePathname();
+  const shown = useTabs();
   const health = useHealthBadge();
   return (
     <nav className="tabbar" aria-label="Hauptnavigation">
       <div className="tabbar-inner">
-        {tabs.map((t) => {
+        {shown.map((t) => {
           const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           return (
             <Link key={t.href} href={t.href} className="tab" aria-current={active ? "page" : undefined}>

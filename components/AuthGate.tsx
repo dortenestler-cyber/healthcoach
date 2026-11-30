@@ -8,6 +8,7 @@ import CoachButton from "@/components/CoachButton";
 import CoachPanel from "@/components/CoachPanel";
 import SideNav from "@/components/SideNav";
 import PinLock from "@/components/PinLock";
+import SetupGate from "@/components/SetupGate";
 import UsageTracker from "@/components/UsageTracker";
 import { clearOfflineData } from "@/components/ServiceWorker";
 import { markUnlocked } from "@/lib/pin";
@@ -50,6 +51,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   if (state === "login") return <Login />;
   return (
     <PinLock>
+      <SetupGate>
       <div className="app-frame">
         <SideNav />
         <div className="app-content">{children}</div>
@@ -58,6 +60,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       <CoachButton />
       <TabBar />
       <UsageTracker />
+      </SetupGate>
     </PinLock>
   );
 }
