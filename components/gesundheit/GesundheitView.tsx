@@ -8,6 +8,7 @@ import MedsSection from "@/components/gesundheit/MedsSection";
 import IllnessSection from "@/components/gesundheit/IllnessSection";
 import InjurySection from "@/components/gesundheit/InjurySection";
 import BodySection from "@/components/gesundheit/BodySection";
+import HinweisUrsache from "@/components/gesundheit/HinweisUrsache";
 import OverviewSection from "@/components/gesundheit/OverviewSection";
 import WadenSection from "@/components/gesundheit/WadenSection";
 
@@ -42,6 +43,7 @@ export default function GesundheitView({ initial }: { initial: string }) {
           </button>
         ))}
       </div>
+      {shown === "ueberblick" && <HinweisUrsache />}
       {shown === "ueberblick" && <OverviewSection />}
       {shown === "med" && <MedsSection />}
       {shown === "krankverl" && (
