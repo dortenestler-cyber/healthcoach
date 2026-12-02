@@ -3448,3 +3448,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .settings-link .ic, .link-small .ic, .sec-link .ic, .btn-link .ic, .back-link .ic, .row-strong .ic, .meta .ic, .glance-badge .ic, .fold-ok .ic { vertical-align: -2px; }
 .back-link .ic { margin-right: 2px; }
 .icon-btn .ic { display: block; margin: auto; }
+
+/* Heute: Kopf unter der Rosette (ohne Gruß, ohne Farbverlauf) */
+.day-head-unten { margin-top: var(--sp-4); margin-bottom: var(--sp-2); }
+.day-head-unten .today-date { margin-top: 0; }

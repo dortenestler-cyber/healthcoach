@@ -7,7 +7,8 @@ import { clock, greeting, longDate, shiftDay } from "@/lib/dates";
 
 const WEEKDAY = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
-// Kopf von Heute (Konzept Heute als Einstiegsseite, nach Sonar): Gruß nach Tageszeit, darunter das Datum mit ‹ ›.
+// Kopf von Heute (Konzept Heute als Einstiegsseite, nach Sonar): das Datum mit ‹ ›; der Gruß ist nur noch für Screenreader da.
+// unten: steht unter der Rosette (ohne Farbverlauf), sonst ganz oben.
 // Zurückblättern zeigt einen früheren Tag mit denselben Ringen.
 // Der Stand des Garmin-Abrufs steht als Punkt am Zahnrad: kein Punkt bis 30 Minuten, grau bis 1 Stunde, Amber danach oder bei Fehler.
 export function syncState(lastSync: number, failed: boolean, now: number): { level: "frisch" | "alt" | "veraltet"; text: string } {
@@ -19,7 +20,7 @@ export function syncState(lastSync: number, failed: boolean, now: number): { lev
   return { level: "veraltet", text: stand + ", älter als 1 Stunde" };
 }
 
-export default function DayHead({ day, today, lastSync, failed = false, onDay, onRefresh, busy = false }: { day: string; today: string; lastSync: number; failed?: boolean; onDay: (d: string) => void; onRefresh?: () => void; busy?: boolean }) {
+export default function DayHead({ day, today, lastSync, failed = false, onDay, onRefresh, busy = false, unten = false }: { day: string; today: string; lastSync: number; failed?: boolean; onDay: (d: string) => void; onRefresh?: () => void; busy?: boolean; unten?: boolean }) {
   const [now, setNow] = useState(() => Date.now());
   const tablet = useTablet();
   // Am Computer: ← → wechselt den Tag (nicht in Eingabefeldern)
@@ -43,11 +44,11 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
   const title = isToday ? greeting() : day === shiftDay(today, -1) ? "Gestern" : WEEKDAY[date.getDay()];
 
   return (
-    <header className="page-head day-head">
-      <div className="page-glow" data-tone="heute" aria-hidden="true" />
+    <header className={"page-head day-head" + (unten ? " day-head-unten" : "")}>
+      {!unten && <div className="page-glow" data-tone="heute" aria-hidden="true" />}
       <div className="page-head-row">
         <div className="page-head-text">
-          <h1 className="page-title">{title}</h1>
+          <h1 className="sr-only">{title}</h1>
           <div className="today-date">
             <button type="button" className="today-date-btn" aria-label="Tag davor" onClick={() => onDay(shiftDay(day, -1))}>
               <Chevron dir="l" />

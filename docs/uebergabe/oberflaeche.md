@@ -10,6 +10,10 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Heute ohne Gruß, Rosette zuerst (2.12., Entwurfs-PR, Wunsch der Nutzerin)
+- `DayHead`: Der Gruß ist nur noch für Screenreader (`sr-only`). Mit Rosette steht sie als erste Karte, darunter der Kopf mit Datum ‹ ›, Zahnrad und Sync-Punkt (`unten`, ohne Farbverlauf); ohne Zyklusdaten steht der Kopf wie bisher oben.
+- CLAUDE.md, Absatz Heute, angepasst.
+
 ## Rosette ganz oben auf Heute (2.12., Entwurfs-PR, Wunsch der Nutzerin)
 - `HeuteView`: Karte „Dein Rhythmus“ steht jetzt direkt unter dem Kopf (Gruß und Datum) und den Hinweisen, vor Getränken, Hinweiskarte und Ringen. Ohne Zyklusdaten oder mit ausgeschaltetem Zyklus fällt sie weg, dann beginnt Heute wie vorher.
 - Dazu in `Rosette.tsx`: feine Umrisse der zwei Zyklen davor als Linie an den Blattspitzen (offener Punkt aus Paket D). Nur mit künstlichen Daten angesehen.

@@ -72,6 +72,7 @@ export default function HeuteView() {
   const twoCols = useTwoCols();
   const isToday = day === today;
   const rule = data ? dayRule(day, data, isToday ? rehaSports : []) : null;
+  const rosetteDa = !!(data && rule && feat.zyklus && rule.cycle.cycleDay !== null);
   const now = new Date();
   const nowMinute = isToday ? now.getHours() * 60 + now.getMinutes() : 24 * 60 - 1;
 
@@ -83,7 +84,8 @@ export default function HeuteView() {
 
   return (
     <PullToRefresh onRefresh={refresh} busy={gsync.busy}>
-      <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} />
+      {rosetteDa && <Rosette day={day} data={data!} rule={rule!} />}
+      <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} unten={rosetteDa} />
       {error && <p className="alert" role="alert">{error}</p>}
       {gsync.error && <p className="alert" role="alert">{gsync.error}</p>}
       {isToday && gsync.morningFailed && gsync.morning && (
@@ -91,8 +93,6 @@ export default function HeuteView() {
           Der automatische Abruf um {clock(new Date(gsync.morning.at))} hat nicht geklappt. Zieh die Seite nach unten, um es jetzt zu versuchen. ({gsync.morning.message ?? "unbekannter Fehler"})
         </p>
       )}
-
-      {data && rule && feat.zyklus && rule.cycle.cycleDay !== null && <Rosette day={day} data={data} rule={rule} />}
 
       {isToday && <HeuteDrinkCard day={day} />}
       {isToday && <HinweisKarte />}
