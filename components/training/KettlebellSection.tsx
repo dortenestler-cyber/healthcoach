@@ -8,6 +8,7 @@ import { weekStart } from "@/lib/health";
 import { kbZiel } from "@/lib/ziele";
 import Zielkarte from "@/components/training/Zielkarte";
 import { fromIso, KB_TEMPLATE, kgText, planWeek, targetKg, type KbItem, type KbPlan, type KbSet } from "@/lib/training";
+import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 
 type Entry = { reps: number; kg: number; done: boolean };
@@ -159,10 +160,7 @@ export default function KettlebellSection() {
         <div className="rule rule-stop">
           <span className="row-strong">Erholung heute niedrig</span>
           <span>{lowRecovery}. Die leichtere Variante nimmt 2 kg weniger.</span>
-          <div className="pills">
-            <button type="button" className="pill pill-sm" aria-pressed={lighter} onClick={() => setLighter(true)}>Leichter</button>
-            <button type="button" className="pill pill-sm" aria-pressed={!lighter} onClick={() => setLighter(false)}>Wie geplant</button>
-          </div>
+          <ChipWahl label="Variante" optionen={[{ key: "leicht", label: "Leichter" }, { key: "plan", label: "Wie geplant" }]} gewaehlt={[lighter ? "leicht" : "plan"]} onChange={(g) => g[0] && setLighter(g[0] === "leicht")} />
         </div>
       )}
 

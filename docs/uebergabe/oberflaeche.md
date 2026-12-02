@@ -2,6 +2,10 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 
+## Neues UI überall, Teil 3: Training-Unterseiten
+- Bouldern (Schwierigkeit, Ergebnis), Karate (Bereich für neue Punkte), Kettlebell (Leichter/Wie geplant) und Auswertung (Sportart) nutzen `ChipWahl` statt eigener Pill-Gruppen.
+- Noch alt: Umschalter mit `.segmented` (Belastung, Ziel, Karate-Filter), Sportart-Zuordnung in `UnitDetail`, `.list-line` als reine Anzeigezeilen, `btn-soft` in `PlanView`.
+
 ## Getränke-Tab und Gewicht neu (30.11., Wunsch der Nutzerin nach WaterMinder, Mockup freigegeben, PR #206)
 - Getränke: Tab `/getraenke` (`components/getraenke/`): Glas füllt sich (`DrinkGlass`), Schnelltasten Glas 250 ml, Flasche 500 ml, Kaffee 200 ml, „Mehr“ (`DrinkQuick`: ein Tipp trägt ein mit Rückgängig, langes Drücken öffnet das Blatt für Getränk und Menge), Wochenleiste, Serie ab 2 Tagen, Verlauf mit Löschen und Rückgängig. Karte `HeuteDrinkCard` oben auf Heute (nur heute) mit Link „Gewicht eintragen“. Zahl am Reiter = Flüssigkeit heute (`useDrinkBadge`). Leiste unten hat 6 Plätze. Neue Farbe `--water` `#8fb8d8`.
 - `lib/useDrinks.ts` gemeinsamer Hook (auch im Tagebuch `DrinkSection`), Ziel nach Training wie bisher.

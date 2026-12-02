@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
+import ChipWahl from "@/components/ui/ChipWahl";
 import { GRADES, GOAL_GRADE, sportOf, type Climb } from "@/lib/training";
 import { boulderZiel } from "@/lib/ziele";
 import Zielkarte from "@/components/training/Zielkarte";
@@ -68,20 +69,8 @@ export default function ClimbSection() {
 
       <section className="card">
         <h2>Boulder eintragen</h2>
-        <div className="grade-grid">
-          {GRADES.map((g) => (
-            <button key={g} type="button" className="pill pill-box" aria-pressed={grade === g} onClick={() => setGrade(g)}>
-              {g}
-            </button>
-          ))}
-        </div>
-        <div className="pills">
-          {RESULTS.map(([k, l]) => (
-            <button key={k} type="button" className="pill pill-sm" aria-pressed={result === k} onClick={() => setResult(k)}>
-              {l}
-            </button>
-          ))}
-        </div>
+        <ChipWahl label="Schwierigkeit" optionen={GRADES.map((g) => ({ key: g, label: g }))} gewaehlt={[grade]} onChange={(g) => g[0] && setGrade(g[0])} />
+        <ChipWahl label="Ergebnis" optionen={RESULTS.map(([k, l]) => ({ key: k, label: l }))} gewaehlt={[result]} onChange={(g) => g[0] && setResult(g[0] as Climb["result"])} />
         <button type="button" className="btn btn-dark" onClick={add}>
           {grade} · {RESULTS.find(([k]) => k === result)?.[1]} eintragen
         </button>
