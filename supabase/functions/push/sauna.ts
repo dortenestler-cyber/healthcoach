@@ -2,6 +2,7 @@
 // Kein Hinweis zur Schwangerschaft (Entscheidung der Nutzerin).
 
 import { today } from "../watch/today.ts";
+import type { Hinweis } from "./hinweise.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -17,12 +18,14 @@ const PHASE_TIP: Record<string, string> = {
 
 export const isSaturday = (day: string) => new Date(day + "T12:00:00Z").getUTCDay() === 6;
 
-export async function saunaHinweis(sb: Any, uid: string, day: string): Promise<{ full: Msg; quiet: Msg }> {
+export async function saunaHinweis(sb: Any, uid: string, day: string): Promise<{ full: Msg; quiet: Msg; hinweis: Hinweis }> {
   const t = await today(sb, uid, day);
   const url = "/tagebuch";
   const quiet = { title: "Sauna heute?", body: "Ein ruhiger Hinweis für deinen Saunatag.", url };
+  const hin = (text: string): Hinweis => ({ schluessel: `sauna:${day}`, art: "sauna", bereich: "heute", wichtigkeit: 5, titel: "Sauna heute?", text, ursache: { link: { href: url, label: "Zum Tagebuch" } }, stunden: 10 });
   if (t.illness || t.infection) {
-    return { full: { title: "Sauna heute?", body: "Dein Körper arbeitet gerade an etwas. Heute besser keine Sauna, ruhig erholen.", url }, quiet };
+    const text = "Dein Körper arbeitet gerade an etwas. Heute besser keine Sauna, ruhig erholen.";
+    return { full: { title: "Sauna heute?", body: text, url }, quiet, hinweis: hin(text) };
   }
   const hrvLow = ((t.factors ?? []) as { k: string; e: number }[]).some((f) => f.k === "HRV" && f.e < 0);
   const water = Math.round(((t.drinks?.goal as number) ?? 2) * 10) / 10;
@@ -32,5 +35,5 @@ export async function saunaHinweis(sb: Any, uid: string, day: string): Promise<{
     t.phase ? PHASE_TIP[t.phase] : null,
     hrvLow ? "Deine HRV ist heute unter deinem Bereich: lieber kurz und in Ruhe." : null,
   ].filter((x): x is string => !!x);
-  return { full: { title: "Sauna heute?", body: lines.join("\n"), url }, quiet };
+  return { full: { title: "Sauna heute?", body: lines.join("\n"), url }, quiet, hinweis: hin(lines.join("\n")) };
 }

@@ -3244,3 +3244,19 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .fokus-line-erm { stroke: var(--zone-5); stroke-dasharray: 5 4; }
 .fokus-line-prog { stroke: var(--zone-3); stroke-dasharray: 2 5; opacity: 0.7; }
 .fokus-tipps { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+
+/* Coach-Hinweise (Heute, Gesundheit): Rand in der Farbe des Themas, Text immer dabei */
+.hinweis { gap: 10px; border: 1px solid var(--line-soft); }
+.hinweis[data-bereich="gesundheit"] { border-color: var(--warn-mid); }
+.hinweis[data-art="training"] { border-color: var(--training-zone); }
+.hinweis-eyebrow { color: var(--text-2); }
+.hinweis[data-bereich="gesundheit"] .hinweis-eyebrow { color: var(--warn-fg); }
+.hinweis[data-art="training"] .hinweis-eyebrow { color: var(--training-fg); }
+.hinweis-titel { margin: 0; font-size: 18px; font-weight: 600; }
+.hinweis-text { margin: 0; font-size: 16px; line-height: 1.4; white-space: pre-line; }
+.hinweis-fokus { box-shadow: 0 0 0 2px var(--text); }
+.hinweis-weitere { align-self: flex-start; min-height: 44px; }
+.hinweis-werte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 12px; background: var(--card-2); border-radius: var(--radius-tile); }
+.hinweis-werte dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.hinweis-kurve { display: flex; flex-direction: column; gap: 4px; color: var(--warn-fg); }
+.hinweis-kurve svg { width: 100%; height: 40px; }

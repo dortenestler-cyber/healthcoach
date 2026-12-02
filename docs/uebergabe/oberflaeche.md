@@ -2,6 +2,10 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Coach-Hinweise auf Heute und in Gesundheit (1.12., PR #208, Wunsch der Nutzerin)
+- `lib/hinweise.ts` (laden, gelesen, „Verstanden“), `components/heute/HinweisKarte.tsx` (Karte unter dem Gruß, wichtigster offen, „+ n weitere“, getippter Hinweis zuerst), `components/gesundheit/HinweisUrsache.tsx` (oben in Überblick: Wert, üblich, Kurve, Empfehlung, Warnhinweis), Punkt am Gesundheit-Symbol (`lib/navBadges.ts`), Coach › Hinweise mit Reiter „Mitteilungen“. Keine Karte für Tagesstart und Getränke.
+- Ohne die Tabelle (Migration) bleibt alles leer, nichts bricht. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
+
 ## Einrichtung beim ersten Start (30.11., Wunsch der Nutzerin „Ja so umsetzen“)
 - `components/SetupGate.tsx` (in `AuthGate`): 3 Schritte (Geburtsjahr, Bereiche, Wasserziel), jeweils „Später“, „Alles überspringen“. Kommt nur, wenn in `settings.data` weder `setupDone`, `birthYear`, `waterGoal` noch `features` stehen, also nie für das bestehende Konto (Geburtsjahr 1986 bleibt).
 - Funktionen liegen jetzt zusätzlich im Konto (`settings.data.features`, `lib/prefs.ts` `persistFeatures`/`applyRemoteFeatures`), localStorage bleibt Kopie. Bestehende Konten übernehmen beim ersten Start die lokale Auswahl.
