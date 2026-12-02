@@ -10,6 +10,11 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Einträge schlanker, Paket B Check-in und Tagebuch (2.12., Entwurfs-PR)
+- Bauplan: A Fundament (gemergt #209) · B Check-in und Tagebuch · C Getränke, Training (Katalog ca. 60 Sportarten, Sterne), Gewicht · D Rosette und ＋-Halbmond · E Coach-Trainingsplan (vermutlich Migration) · F Rest angleichen. Strikt nacheinander, je ein PR.
+- B: `CheckinCard` als Zeile „Morgens“ mit Blatt und `SegmentWahl` (speichert jede Antwort sofort), `AbschlussCard` ebenfalls Segmente, `StufenRegler` samt CSS entfernt. `TagebuchView`: Gruppen „Körper“ (Blutung, Symptome, Anzeichen) und „Tag“ (Gewohnheiten) als Zeilen, Blätter in `components/tagebuch/EintragBlaetter.tsx`. Hitzewallungen, Getränke, Einnahmen, Muskeln bleiben bis Paket C/F alte Karten.
+- Geprüft: `tsc`, `npm run build`, Bildschirmfotos auf 390 px ohne Daten. Nicht mit Konto und nicht auf dem Gerät.
+
 ## Einträge schlanker, Paket A Fundament (2.12., Wunsch der Nutzerin, freigegeben, Pakete strikt nacheinander)
 - Konzept: `docs/konzept-eintraege-schlanker.md`. Paket A ist rein additiv: Skala in `app/globals.css` (`--fs-*`, `--sp-*`, `--shadow-*`, `--dur-*`), `components/ui/Icon`, `Erfassen` (Gruppe, Zeile), `SegmentWahl`, `ChipWahl`, `Schrittwahl`, Ansicht `/bausteine` (Beispieldaten). Keine bestehende Seite geändert.
 - Nächster Schritt: Paket B (Check-in auf Segmente, Tagebuch als Zeilen) erst nach Prüfung von Paket A durch die Nutzerin.
