@@ -10,6 +10,13 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Einträge schlanker, Paket E Coach-Trainingsplan (2.12., Entwurfs-PR)
+- Seite `/training/plan` (`components/training/PlanView.tsx`), Einstieg als Zeile auf Training › Übersicht. Fünf Fragen (Ziel, Tage, Dauer, Favoriten, Einschränkungen) plus Länge 4/8/12 Wochen.
+- `lib/trainingsplan.ts`: ruft `coach` mit `mode: "plan"` auf (Coach-Kontext mit Zyklus, Schlaf, Erholung, Symptomen, Verletzungen), prüft die JSON-Antwort (nur Katalog-Sportarten, gültige Tage, 10–180 Min, Wochenzahl). Plan liegt in `settings.data.trainingPlan`, keine Migration.
+- Vorschlag erst nach „Annehmen“ gespeichert; „Warum?“ je Einheit; „Änderung wünschen“ ruft den Coach mit Wunsch und altem Plan; „In den Kalender übernehmen“ legt `planned_sessions` an (vorhandene bleiben). Krankheit/Verletzung: `healthEffect` zeigt Pause je Einheit.
+- Coach-Funktion: `PLAN_SYSTEM`, Modus plan zählt nicht zum Tageslimit, ohne Verlauf. Deploy erst nach Merge (Lauf „Supabase-Funktionen hochladen“).
+- Nächster Schritt: Paket F nach Prüfung. Wartet auf: Merge von Dodo.
+
 ## Einträge schlanker, Paket D Rosette und ＋-Halbmond (2.12., Entwurfs-PR)
 - `components/PlusFaecher.tsx` ersetzt in der iPhone-Leiste Tagebuch und Getränke: Heute · Training · ＋ · Zyklus · Gesundheit. Fächer mit bis zu 5 Schnellaktionen (`lib/schnellaktionen.ts`, gespeichert in `settings.data.quickActions`, Auswahl unter Einstellungen › Schnellaktionen) und „Alles erfassen“ (/tagebuch). Wasser trägt ein Glas direkt ein (Rückgängig 5 s), die anderen öffnen das Blatt im Tagebuch über `?blatt=…` bzw. das Ereignis in `lib/useBlatt.ts`. Seitenleiste am Computer unverändert (Tagebuch und Getränke bleiben dort).
 - `components/heute/Rosette.tsx` („Dein Rhythmus“) auf Heute unter dem Satz zum Tag, nur mit Zyklus und bekanntem Zyklustag: ein Blatt je Zyklustag (Readiness über `computeTarget` und `readinessFrom`), Marken für Eisprung, Symptomtage, Bestwert, Blutung. Atem- und Pulsbewegung, bei „Bewegung reduzieren“ still. Die fünf Ringe bleiben vorerst, Ersatz durch Rosette und Pegel ist ein eigener Schritt. Umrisse früherer Zyklen noch offen.

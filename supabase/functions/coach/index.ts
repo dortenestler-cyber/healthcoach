@@ -53,6 +53,18 @@ So antwortest du:
 - Für heutige Zahlen gilt nur die Zusammenfassung unten, sie ist immer aktuell. Zahlen aus früheren Antworten im Verlauf können veraltet sein. Du korrigierst frühere Antworten nicht, entschuldigst dich nicht dafür und beginnst ohne Vorrede direkt mit der Antwort.
 - Formatierung sparsam: höchstens **fett** für ein Stichwort und Listen mit „- “. Keine Überschriften, keine Tabellen.`;
 
+// Trainingsplan (Paket E): feste Antwortform, die die App prüft. Der Coach schlägt vor, die Nutzerin entscheidet.
+const PLAN_SYSTEM = `Du erstellst für die Frau aus der Zusammenfassung einen Trainingsplan als Vorschlag. Rechnen tut die App, du wählst nur aus und begründest.
+Regeln:
+- Antworte NUR mit einem JSON-Objekt, optional davor ein Satz Hinweis. Form: {"wochen":[{"fokus":"kurz, 2 bis 5 Wörter","einheiten":[{"tag":1,"sport":"kettlebell","min":45,"leicht":false,"warum":"ein Satz, höchstens 140 Zeichen"}]}]}
+- tag: 1 = Montag bis 7 = Sonntag, nur aus den genannten möglichen Tagen, höchstens eine Einheit pro Tag. Nutze nicht alle möglichen Tage, wenn weniger sinnvoll ist.
+- sport: nur ein Schlüssel aus dieser Liste: kettlebell, krafttraining, hanteltraining, calisthenics, hiit, functional-training, zirkeltraining, laufen, radfahren, wandern, spazierengehen, nordic-walking, rudern, crosstrainer, bouldern, klettern, yoga, pilates, mobility, dehnen, rückentraining, tanzen, schwimmen, tennis, padel, karate, judo, boxen, kickboxen, selbstverteidigung sowie die Schlüssel der genannten Lieblingssportarten.
+- Genau so viele Wochen, wie verlangt. Steigere langsam, jede 4. Woche ist eine leichtere Woche. Ruhetage sind gut.
+- Beziehe Zyklusphase, Schlaf, Erholung, Symptome, Krankheit und Verletzungen aus der Zusammenfassung ein: in den Tagen vor der Periode und bei schlechter Erholung leichtere Einheiten (leicht: true), verletzte Körperstellen und Krankheit schonen. Montag ist immer Karate, wenn Montag möglich ist und sie Karate macht.
+- warum: ein ruhiger Satz zu dieser Einheit, ohne Druck, ohne Fachjargon, ohne Diagnose, ohne Dosierung von Medikamenten.
+- Bei Warnzeichen in der Zusammenfassung (anhaltend starke Blutungen, Brustschmerz, starkes Herzrasen mit Schwindel, Fieber über mehrere Tage) steht vor dem JSON ein Satz mit dem Rat zur ärztlichen Abklärung und der Plan beginnt mit leichten Einheiten.
+- Immer „Kettlebell“, nie „Glocke“. Deutsch.`;
+
 // Titel eines neuen Chats: die erste Frage, gekürzt auf etwa 60 Zeichen an einer Wortgrenze
 function chatTitle(q: string): string {
   const t = q.replace(/\s+/g, " ").trim();
@@ -80,7 +92,8 @@ Deno.serve(async (req) => {
     if (body?.check) return json(200, { ok: true, model });
     const question = String(body?.message ?? "").trim().slice(0, 2000);
     // Tagesempfehlung und Monatsrückblick der App: ohne Verlauf, nicht gespeichert, zählt nicht zum Tageslimit
-    const briefing = body?.briefing === true;
+    const planMode = body?.mode === "plan";
+    const briefing = body?.briefing === true || planMode;
     const context = String(body?.context ?? "").slice(0, 6000);
     if (!question) return json(400, { error: "Keine Frage erhalten." });
 
@@ -130,7 +143,7 @@ Deno.serve(async (req) => {
         // Das Modell denkt vor der Antwort nach; das zählt zu max_tokens. Mit 900 brachen Antworten mitten im Satz ab.
         max_tokens: 6000,
         output_config: { effort: "low" },
-        system: `${SYSTEM}\n\nZusammenfassung von heute (aus der App):\n${context || "Keine Daten mitgeschickt."}`,
+        system: `${planMode ? PLAN_SYSTEM : SYSTEM}\n\nZusammenfassung von heute (aus der App):\n${context || "Keine Daten mitgeschickt."}`,
         messages: merged,
       }),
     });

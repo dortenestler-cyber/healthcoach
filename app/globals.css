@@ -3442,3 +3442,16 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 @keyframes rosette-atem { 50% { transform: scale(1.018); } }
 @keyframes rosette-puls { 50% { transform: scale(1.06); opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) { .rosette-blatt, .rosette-atem, .rosette-kern { animation: none; } }
+
+/* Coach-Trainingsplan (Paket E) */
+.plan-woche { border-top: 1px solid var(--line-soft); padding: var(--sp-3) 0; }
+.plan-woche summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); }
+.plan-liste { list-style: none; margin: 0; padding: 0; }
+.plan-einheit { background: var(--card-2); border-radius: var(--radius-tile); padding: var(--sp-3) var(--sp-4); margin: var(--sp-2) 0; }
+.plan-zeile { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); min-height: 44px; }
+.plan-zeile .btn-link { margin-left: auto; min-height: 44px; }
+.plan-tag { color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 4.5em; }
+.plan-sub { color: var(--text-2); font-size: var(--fs-small); }
+.plan-warum { margin: 0 0 var(--sp-2); }
+.plan-pause { opacity: 0.6; }
+.plan-link { display: flex; justify-content: space-between; align-items: center; min-height: 56px; color: var(--text); text-decoration: none; }

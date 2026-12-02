@@ -6,6 +6,7 @@ Projekt in Supabase: `fkvhuxjsdvssmupewwgl` (Region EU, Irland `eu-west-1`).
 Migrationen laufen ab jetzt automatisch: Nach dem Merge eines Pull Requests führt GitHub neue Dateien aus `supabase/migrations` in der Datenbank aus (Workflow „Supabase-Migrationen ausführen“). Pull Requests mit Migrationen merged du selbst, dein Merge ist die Freigabe.
 
 ## Jetzt
+- [ ] Paket E (Einträge schlanker, Coach-Trainingsplan, Entwurfs-PR): ändert die Coach-Funktion (neuer Modus „plan“), keine Migration. PR mergen (dein Merge ist die Freigabe), danach Lauf „Supabase-Funktionen hochladen“ prüfen. Vorher meldet „Plan vorschlagen“ einen Fehler, weil die alte Funktion keinen Plan liefert.
 - [ ] Paket C (Einträge schlanker, PR #211, enthält die Migration `20261206090000_planned_sessions_sport_label`: neue leere Spalte für eigene Sportnamen): PR mergen (dein Merge ist die Freigabe), danach Lauf „Supabase-Migrationen ausführen“ prüfen. Vorher speichert die App eigene Sportnamen noch ohne Namen als „Sonstiges“.
 - [ ] Samstags-Saunahinweis (29.11., enthält die Migration `20261204090000_saunahinweis`): PR mergen (dein Merge ist die Freigabe), danach Läufe „Supabase-Migrationen ausführen“ und „Supabase-Funktionen hochladen“ prüfen. Der Hinweis kommt samstags ab 10 Uhr, abschaltbar unter Einstellungen › Mitteilungen › Saunahinweis
 - [ ] Coach-Bewertung nach dem Training (29.11., keine Migration): PR mergen, danach Lauf „Supabase-Funktionen hochladen“ prüfen (Funktion `push`). Beim nächsten Training sollte die Mitteilung Zonen, Nutzen, Fitness und Form nennen
