@@ -10,6 +10,7 @@ import { Details, Pille, PillenZeile } from "@/components/ui/Pille";
 import Zielkarte from "@/components/training/Zielkarte";
 import KarateUeben from "@/components/training/KarateUeben";
 import { GRUPPEN, HINWEISE, KUERZEL, NEXT, QUELLE, STATUS_WORT, grad, satz, stand, type Punkt, type Status } from "@/lib/karate/programm";
+import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 
 type Item = { id: string; label: string; category: string; status: Status; kyu: number };
@@ -289,13 +290,7 @@ export default function KarateSection() {
               extra={<button type="button" className="btn btn-link kp-more" aria-label={`${i.label} löschen`} onClick={() => run(sb.from("karate_items").delete().eq("id", i.id))}>×</button>}
             />
           ))}
-          <div className="pills wrap">
-            {CATEGORIES.map((cat) => (
-              <button key={cat} type="button" className="pill pill-sm" aria-pressed={category === cat} onClick={() => setCategory(cat)}>
-                {cat}
-              </button>
-            ))}
-          </div>
+          <ChipWahl label="Bereich" optionen={CATEGORIES.map((c) => ({ key: c, label: c }))} gewaehlt={[category]} onChange={(g) => g[0] && setCategory(g[0])} />
           <div className="inline-form">
             <input className="input" placeholder="Neuer Punkt" value={label} onChange={(e) => setLabel(e.target.value)} aria-label={`Neuer eigener Punkt für den ${kyu}. Kyu`} />
             <button

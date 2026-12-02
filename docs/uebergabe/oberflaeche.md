@@ -2,6 +2,10 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 
+## Neues UI überall, Teil 3: Training-Unterseiten
+- Bouldern (Schwierigkeit, Ergebnis), Karate (Bereich für neue Punkte), Kettlebell (Leichter/Wie geplant) und Auswertung (Sportart) nutzen `ChipWahl` statt eigener Pill-Gruppen.
+- Noch alt: Umschalter mit `.segmented` (Belastung, Ziel, Karate-Filter), Sportart-Zuordnung in `UnitDetail`, `.list-line` als reine Anzeigezeilen, `btn-soft` in `PlanView`.
+
 ## Ringe in der Rosette (Heute)
 - `components/heute/ringItems.ts`: Werte aller Ringe (aus `RingRow` herausgelöst, gemeinsam genutzt). `Rosette` bekommt `ringe` (Energie, Schlaf, Belastung, Intensität, Stress; Readiness steht als Zahl in der Mitte, Zyklus ist die Rosette selbst) und zeichnet sie als dünne Kreise (3 px, Abstand 6) zwischen Kern und Blättern. Blattfuß `R0` und Zeichnung wachsen mit der Ringzahl, ohne Ringe (Zyklus-Seite) bleibt die Rosette wie vorher. Blätter sind kürzer (max. 52 statt 62).
 - Unter der Rosette eine Zeile je Ring mit Punkt in der Ringfarbe, Name und Zahl, Tipp öffnet die Detailseite.

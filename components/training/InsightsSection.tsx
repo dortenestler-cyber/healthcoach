@@ -13,6 +13,7 @@ import { useRefresh } from "@/lib/refresh";
 import { SPORTS, sportOf, type Sport } from "@/lib/training";
 import { sportSummary, trainingPatterns, unitDay, type Unit } from "@/lib/trainingInsights";
 import SportIcon from "@/components/ui/SportIcon";
+import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 
 const ORDER: Sport[] = ["karate", "kettlebell", "klettern", "ausdauer"];
@@ -42,13 +43,7 @@ export default function InsightsSection({ data }: { data: Data | null }) {
     <>
       {acts && !present.length && <p className="meta">Sobald Garmin-Einheiten da sind, erscheinen hier Verläufe und Muster.</p>}
       {present.length > 0 && (
-        <div className="pills insight-sports" role="group" aria-label="Sportart">
-          {present.map((s) => (
-            <button key={s} type="button" className="pill" aria-pressed={shown === s} onClick={() => setSport(s)}>
-              {SPORTS[s].label}
-            </button>
-          ))}
-        </div>
+        <ChipWahl label="Sportart" optionen={present.map((s) => ({ key: s, label: SPORTS[s].label }))} gewaehlt={shown ? [shown] : []} onChange={(g) => g[0] && setSport(g[0] as typeof present[number])} />
       )}
       {acts && shown && <SportCard sport={shown} acts={acts} today={today} />}
       {data && <PatternsCard patterns={trainingPatterns(data)} />}
