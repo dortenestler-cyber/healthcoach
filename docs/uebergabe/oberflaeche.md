@@ -12,7 +12,7 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 ## Einträge schlanker, Paket C Getränke, Training, Gewicht (2.12., Entwurfs-PR)
 - `DrinkSection` als Zeile mit Kachel-Blatt (Rückgängig 5 s), `WeightRow` (Schritt-Wähler, body_measurements), `TrainingRow` (Favoriten, Dauer, Anstrengung, Katalog `lib/sportKatalog.ts` mit ca. 63 Sportarten, Stern speichert `settings.data.favSports`). Alles in der Tagebuch-Gruppe „Körper“ bzw. „Tag“.
-- Eigene Sportnamen: Spalte `planned_sessions.sport_label` fehlt noch (Migration durch Daten, in AUFGABEN.md). Ohne Spalte fällt der Insert ohne Namen zurück, die Einheit steht als „Sonstiges“. Katalogsportarten außerhalb der fünf Bereiche zählen als „sonstiges“.
+- Eigene Sportnamen: Spalte `planned_sessions.sport_label` fehlt noch (Migration `20261206090000` im PR, läuft nach dem Merge). Ohne Spalte fällt der Insert ohne Namen zurück, die Einheit steht als „Sonstiges“. Katalogsportarten außerhalb der fünf Bereiche zählen als „sonstiges“.
 - `StufenRegler`-Nachfolger und Rest siehe Paket B. Noch alt: Hitzewallungen, Einnahmen, Muskelkrämpfe, Tagesblatt-Training (`TagTraining`). Nächster Schritt: Paket D (Rosette und ＋-Halbmond) nach Prüfung.
 
 ## Einträge schlanker, Paket B Check-in und Tagebuch (2.12., Entwurfs-PR)
