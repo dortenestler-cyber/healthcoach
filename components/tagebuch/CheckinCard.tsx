@@ -6,6 +6,7 @@ import { CHECKIN_LEVELS, CHECKIN_QUESTIONS } from "@/lib/catalog";
 import SegmentWahl from "@/components/ui/SegmentWahl";
 import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
 import EditSheet from "@/components/ui/EditSheet";
+import { useBlatt } from "@/lib/useBlatt";
 import YesterdaySymptoms from "@/components/tagebuch/YesterdaySymptoms";
 
 type Checkin = { energy: number | null; sleep: number | null; mood: number | null };
@@ -17,6 +18,7 @@ export default function CheckinCard({ day, isToday, onSymptoms }: { day: string;
   const [checkin, setCheckin] = useState<Checkin>(empty);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  useBlatt("checkin", () => setOpen(true));
 
   const load = useCallback(async () => {
     const sb = supabase();

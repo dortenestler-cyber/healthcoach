@@ -10,6 +10,11 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Einträge schlanker, Paket D Rosette und ＋-Halbmond (2.12., Entwurfs-PR)
+- `components/PlusFaecher.tsx` ersetzt in der iPhone-Leiste Tagebuch und Getränke: Heute · Training · ＋ · Zyklus · Gesundheit. Fächer mit bis zu 5 Schnellaktionen (`lib/schnellaktionen.ts`, gespeichert in `settings.data.quickActions`, Auswahl unter Einstellungen › Schnellaktionen) und „Alles erfassen“ (/tagebuch). Wasser trägt ein Glas direkt ein (Rückgängig 5 s), die anderen öffnen das Blatt im Tagebuch über `?blatt=…` bzw. das Ereignis in `lib/useBlatt.ts`. Seitenleiste am Computer unverändert (Tagebuch und Getränke bleiben dort).
+- `components/heute/Rosette.tsx` („Dein Rhythmus“) auf Heute unter dem Satz zum Tag, nur mit Zyklus und bekanntem Zyklustag: ein Blatt je Zyklustag (Readiness über `computeTarget` und `readinessFrom`), Marken für Eisprung, Symptomtage, Bestwert, Blutung. Atem- und Pulsbewegung, bei „Bewegung reduzieren“ still. Die fünf Ringe bleiben vorerst, Ersatz durch Rosette und Pegel ist ein eigener Schritt. Umrisse früherer Zyklen noch offen.
+- Keine Migration. Geprüft: `tsc`, `npm run build`, Bildschirmfotos auf 390 px mit Testdaten. Nicht auf dem Gerät.
+
 ## Einträge schlanker, Paket C Getränke, Training, Gewicht (2.12., Entwurfs-PR)
 - `DrinkSection` als Zeile mit Kachel-Blatt (Rückgängig 5 s), `WeightRow` (Schritt-Wähler, body_measurements), `TrainingRow` (Favoriten, Dauer, Anstrengung, Katalog `lib/sportKatalog.ts` mit ca. 63 Sportarten, Stern speichert `settings.data.favSports`). Alles in der Tagebuch-Gruppe „Körper“ bzw. „Tag“.
 - Eigene Sportnamen: Spalte `planned_sessions.sport_label` fehlt noch (Migration `20261206090000` im PR, läuft nach dem Merge). Ohne Spalte fällt der Insert ohne Namen zurück, die Einheit steht als „Sonstiges“. Katalogsportarten außerhalb der fünf Bereiche zählen als „sonstiges“.

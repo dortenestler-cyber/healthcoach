@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { ErfassenZeile } from "@/components/ui/Erfassen";
 import EditSheet from "@/components/ui/EditSheet";
+import { useBlatt } from "@/lib/useBlatt";
 import Schrittwahl from "@/components/ui/Schrittwahl";
 
 // Gewicht eines Tages im Tagebuch (Paket C): Zeile mit Wert, Blatt mit Schritt-Wähler (± 0,1 kg), letzter Wert vorbelegt.
@@ -31,7 +32,6 @@ export default function WeightRow({ day }: { day: string }) {
   useEffect(() => {
     load();
   }, [load]);
-  if (!supabase()) return null;
 
   const oeffnen = () => {
     setNeu(wert ?? zuletzt?.v ?? 65);
@@ -48,6 +48,9 @@ export default function WeightRow({ day }: { day: string }) {
     setOpen(false);
     load();
   };
+
+  useBlatt("gewicht", oeffnen);
+  if (!supabase()) return null;
 
   const diff = wert !== null && zuletzt ? Math.round((wert - zuletzt.v) * 10) / 10 : null;
   const text = wert !== null ? (diff === null ? "Eingetragen" : diff === 0 ? "Gleich wie zuletzt" : `${fmt(Math.abs(diff))} ${diff > 0 ? "mehr" : "weniger"} als zuletzt`) : zuletzt ? `Zuletzt ${fmt(zuletzt.v)}` : "Noch nichts eingetragen";

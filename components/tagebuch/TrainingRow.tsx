@@ -8,6 +8,7 @@ import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 import { GRUPPEN, KATALOG, STANDARD_FAVORITEN, sportByKey, type KatalogSport } from "@/lib/sportKatalog";
 import { loadSettings, saveSettings, SPORTS, type Sport } from "@/lib/training";
+import { useBlatt } from "@/lib/useBlatt";
 import { announceNewData } from "@/lib/refresh";
 
 // Training eines Tages im Tagebuch (Paket C): Zeile mit der Zusammenfassung, Blatt mit Favoriten, Dauer und Anstrengung.
@@ -31,6 +32,7 @@ export default function TrainingRow({ day }: { day: string }) {
   const [rpe, setRpe] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  useBlatt("training", () => setOpen(true));
 
   const load = useCallback(async () => {
     const sb = supabase();

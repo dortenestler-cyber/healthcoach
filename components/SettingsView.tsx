@@ -67,6 +67,7 @@ export default function SettingsView() {
           href="/einstellungen/funktionen"
         />
         <Row label="Gewohnheiten" note="Sauna, Alkohol, eigene · ein- und ausblenden" href="/einstellungen/gewohnheiten" />
+        <Row label="Schnellaktionen" note="Was das ＋ unten anbietet" href="/einstellungen/schnellaktionen" />
         <WaterGoalRows />
       </Group>
 

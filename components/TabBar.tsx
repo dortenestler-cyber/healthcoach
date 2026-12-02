@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Fragment } from "react";
 import { useHealthBadge } from "@/lib/navBadges";
-import { fmtAmount } from "@/lib/drinks";
-import { useDrinkBadge } from "@/lib/useDrinks";
+import PlusFaecher from "@/components/PlusFaecher";
 import { useFeatures } from "@/lib/prefs";
 
 export const tabs = [
@@ -24,25 +24,22 @@ export function useTabs() {
 
 export default function TabBar() {
   const pathname = usePathname();
-  const shown = useTabs();
+  const shown = useTabs().filter((t) => t.href !== "/tagebuch" && t.href !== "/getraenke");
+  const mitte = shown.findIndex((t) => t.href === "/training") + 1;
   const health = useHealthBadge();
-  const water = useDrinkBadge();
   return (
     <nav className="tabbar" aria-label="Hauptnavigation">
       <div className="tabbar-inner">
-        {shown.map((t) => {
+        {shown.map((t, idx) => {
           const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           return (
-            <Link key={t.href} href={t.href} className="tab" aria-current={active ? "page" : undefined}>
+            <Fragment key={t.href}>
+            {idx === mitte && <PlusFaecher />}
+            <Link href={t.href} className="tab" aria-current={active ? "page" : undefined}>
               <span className="nav-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d={t.icon} />
                 </svg>
-                {t.href === "/getraenke" && water > 0 && (
-                  <span className="nav-badge nav-badge-water" aria-hidden="true">
-                    {fmtAmount(water)}
-                  </span>
-                )}
                 {t.href === "/gesundheit" && health > 0 && (
                   <span className="nav-badge" aria-hidden="true">
                     {health}
@@ -50,9 +47,9 @@ export default function TabBar() {
                 )}
               </span>
               <span>{t.label}</span>
-              {t.href === "/getraenke" && water > 0 && <span className="sr-only">, {fmtAmount(water)} Liter heute</span>}
               {t.href === "/gesundheit" && health > 0 && <span className="sr-only">, {health} neu</span>}
             </Link>
+            </Fragment>
           );
         })}
       </div>

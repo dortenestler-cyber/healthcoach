@@ -13,6 +13,7 @@ import TodayAgenda from "@/components/heute/TodayAgenda";
 import RecentActivities from "@/components/heute/RecentActivities";
 import ActivityQuestion from "@/components/heute/ActivityQuestion";
 import HinweisKarte from "@/components/heute/HinweisKarte";
+import Rosette from "@/components/heute/Rosette";
 import SignHintCard from "@/components/heute/SignHintCard";
 import TwoCol, { useTwoCols } from "@/components/ui/TwoCol";
 import PullToRefresh from "@/components/ui/PullToRefresh";
@@ -101,6 +102,7 @@ export default function HeuteView() {
         // Heute schreibt der Coach die Empfehlung; bei Warnzeichen und an anderen Tagen bleibt der Satz nach festen Regeln
         return isToday && rule.level !== "warnzeichen" ? <Tagesempfehlung tag={day} ersatz={satz} /> : satz;
       })()}
+      {data && rule && feat.zyklus && rule.cycle.cycleDay !== null && <Rosette day={day} data={data} rule={rule} />}
       {isToday && data && <SignHintCard data={data} today={day} onSaved={loadData} />}
 
       {twoCols ? (
