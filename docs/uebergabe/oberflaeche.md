@@ -2,6 +2,11 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Einträge schlanker, Paket A Fundament (2.12., Wunsch der Nutzerin, freigegeben, Pakete strikt nacheinander)
+- Konzept: `docs/konzept-eintraege-schlanker.md`. Paket A ist rein additiv: Skala in `app/globals.css` (`--fs-*`, `--sp-*`, `--shadow-*`, `--dur-*`), `components/ui/Icon`, `Erfassen` (Gruppe, Zeile), `SegmentWahl`, `ChipWahl`, `Schrittwahl`, Ansicht `/bausteine` (Beispieldaten). Keine bestehende Seite geändert.
+- Nächster Schritt: Paket B (Check-in auf Segmente, Tagebuch als Zeilen) erst nach Prüfung von Paket A durch die Nutzerin.
+- Offen in Paket D: `--radius-control` (12) und alte Schriftgrößen, Pillen-Varianten, Textzeichen (› ✓ ×) auf die Skala ziehen.
+
 ## Einrichtung beim ersten Start (30.11., Wunsch der Nutzerin „Ja so umsetzen“)
 - `components/SetupGate.tsx` (in `AuthGate`): 3 Schritte (Geburtsjahr, Bereiche, Wasserziel), jeweils „Später“, „Alles überspringen“. Kommt nur, wenn in `settings.data` weder `setupDone`, `birthYear`, `waterGoal` noch `features` stehen, also nie für das bestehende Konto (Geburtsjahr 1986 bleibt).
 - Funktionen liegen jetzt zusätzlich im Konto (`settings.data.features`, `lib/prefs.ts` `persistFeatures`/`applyRemoteFeatures`), localStorage bleibt Kopie. Bestehende Konten übernehmen beim ersten Start die lokale Auswahl.
