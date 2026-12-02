@@ -16,6 +16,7 @@ import type { Data, Diary } from "@/lib/insights";
 import { symptomHeat } from "@/lib/zyklusAuswertung";
 import { MIN_EVENT_DAYS, muscleAnalysis, muscleByPhase, type MusterExtra } from "@/lib/muster";
 import { byCycleDay, CYCLE_METRICS, effectsByPhase, MIN_DAYS, phaseProfile } from "@/lib/zyklusSeite";
+import Icon from "@/components/ui/Icon";
 
 const MONTHS = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
 const date = (iso: string) => `${Number(iso.slice(8, 10))}. ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
@@ -120,7 +121,7 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
           {phase ? (ct.fromGarmin ? "Geschätzt · Beginn aus Garmin" : "Geschätzt") : "Trag deine Periode im Tagebuch ein, dann schätzt die App die Phase."}
           {ct.window ? ` · ${windowText(ct.window, today)} (${ct.window.earliest === ct.window.latest ? date(ct.window.earliest) : `${date(ct.window.earliest)}–${date(ct.window.latest)}`})` : ct.cycleDay !== null ? " · Periodenfenster ab 2 Zyklen" : ""}
         </span>
-        {(!phase || !ct.window) && <Link href="#perioden" className="settings-link">Perioden nachtragen ›</Link>}
+        {(!phase || !ct.window) && <Link href="#perioden" className="settings-link">Perioden nachtragen <Icon name="weiter" size={14} /></Link>}
       </div>
 
       <TwoCol
@@ -202,7 +203,7 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
           <span><i className="cb-key-line" />Dieser Zyklus</span>
           <span><i className="cb-key-usual" />Schnitt aus {bcd.cycles} früheren Zyklen</span>
         </div>
-        <Link href={`/wert/${metric}`} className="settings-link">{m.label} im Verlauf ›</Link>
+        <Link href={`/wert/${metric}`} className="settings-link">{m.label} im Verlauf <Icon name="weiter" size={14} /></Link>
       </section>
       )}
 
@@ -221,7 +222,7 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
               <span className="range-row-value">{pct(r)} %{ma?.ready && r === peakPhase && r.events > 0 ? " · am häufigsten" : ""}</span>
             </div>
           ))}
-          <Link href="/gesundheit?t=koerper" className="settings-link">Alle Muster zu den Waden ›</Link>
+          <Link href="/gesundheit?t=koerper" className="settings-link">Alle Muster zu den Waden <Icon name="weiter" size={14} /></Link>
         </section>
       )}
 
@@ -246,7 +247,7 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
         <span className="stack">
           <span className="row-strong">Weitere Muster und Gewohnheiten</span>
         </span>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
       </Link>
           </>
         }

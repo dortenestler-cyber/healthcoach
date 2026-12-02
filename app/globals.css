@@ -3454,4 +3454,8 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .plan-sub { color: var(--text-2); font-size: var(--fs-small); }
 .plan-warum { margin: 0 0 var(--sp-2); }
 .plan-pause { opacity: 0.6; }
-.plan-link { display: flex; justify-content: space-between; align-items: center; min-height: 56px; color: var(--text); text-decoration: none; }
+
+/* Icons statt Textzeichen (Paket F) */
+.settings-link .ic, .link-small .ic, .sec-link .ic, .btn-link .ic, .back-link .ic, .row-strong .ic, .meta .ic, .glance-badge .ic, .fold-ok .ic { vertical-align: -2px; }
+.back-link .ic { margin-right: 2px; }
+.icon-btn .ic { display: block; margin: auto; }

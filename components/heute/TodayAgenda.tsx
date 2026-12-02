@@ -7,6 +7,7 @@ import TodayPlan from "@/components/TodayPlan";
 import type { DayRule } from "@/lib/cycle";
 import type { Data } from "@/lib/insights";
 import { supabase } from "@/lib/supabase";
+import Icon from "@/components/ui/Icon";
 
 // „Heute steht an“: nur, was heute zu tun ist. Hinweise bei Krankheit oder Verletzung · geplantes Training · Medikamente · offener Check-in.
 // Die Belastung steht jetzt als Ring oben, das Ziel im Satz zum Tag.
@@ -32,7 +33,7 @@ export default function TodayAgenda({ day, showPlan }: { day: string; data: Data
         {checkinOpen && (
           <Link href="/tagebuch" className="agenda-part card-row">
             <span className="row-label">Morgen-Check-in noch offen</span>
-            <span className="link-small">Im Tagebuch ›</span>
+            <span className="link-small">Im Tagebuch <Icon name="weiter" size={14} /></span>
           </Link>
         )}
       </div>

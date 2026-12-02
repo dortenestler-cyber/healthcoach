@@ -15,6 +15,7 @@ import { loadInsightData } from "@/lib/insightData";
 import type { Data } from "@/lib/insights";
 import { useFeatures } from "@/lib/prefs";
 import Raster from "@/components/ui/Raster";
+import Icon from "@/components/ui/Icon";
 
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const PHASE_LABEL = { menstruation: "Menstruation", follikel: "Follikelphase", eisprung: "Eisprung", luteal: "Lutealphase" } as const;
@@ -120,7 +121,7 @@ export default function HabitDetail({ habitKey }: { habitKey: string }) {
 
   return (
     <>
-      <Link href="/gesundheit" className="back-link">‹ Gesundheit</Link>
+      <Link href="/gesundheit" className="back-link"><Icon name="zurueck" size={16} /> Gesundheit</Link>
       <PageHead title={label} tone="gesundheit" />
       {error && <p className="alert" role="alert">{error}</p>}
       {!data && !error && <p className="hint">Lädt …</p>}

@@ -9,6 +9,7 @@ import { loadInsightData, loadMusterExtra } from "@/lib/insightData";
 import type { Data } from "@/lib/insights";
 import { MAX_FINDINGS, MIN_EVENT_DAYS, muscleAnalysis, muscleWarnings, muscleWeeks, type MusterExtra } from "@/lib/muster";
 import { ZusammenhangListe } from "@/components/ui/Zusammenhang";
+import Icon from "@/components/ui/Icon";
 
 const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 const short = (iso: string) => `${Number(iso.slice(8, 10))}. ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
@@ -78,7 +79,7 @@ export default function WadenSection() {
             />
           )}
         </ValueHeader>
-        <Link href="/tagebuch" className="settings-link">Im Tagebuch eintragen ›</Link>
+        <Link href="/tagebuch" className="settings-link">Im Tagebuch eintragen <Icon name="weiter" size={14} /></Link>
       </section>
 
       {top && (
@@ -104,7 +105,7 @@ export default function WadenSection() {
               : "Bisher kein deutlicher Zusammenhang mit Zyklus, Training, Erholung oder Tagebuch."}
         </h2>
         {a.ready && <ZusammenhangListe a={{ ...a, findings: shown }} mit="mit Zucken oder Krampf" start="" max={shown.length} leer="Verglichen werden Zyklusphase, Training am selben Tag, die Nacht davor, deine Einflüsse im Tagebuch, Krankheitstage und deine Einnahmen." />}
-        {zyklus.length > 0 && <Link href="/zyklus" className="settings-link">Wadenkrämpfe im Zyklus ›</Link>}
+        {zyklus.length > 0 && <Link href="/zyklus" className="settings-link">Wadenkrämpfe im Zyklus <Icon name="weiter" size={14} /></Link>}
       </section>
     </>
   );

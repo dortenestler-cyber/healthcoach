@@ -13,6 +13,7 @@ import { useRefresh } from "@/lib/refresh";
 import { SPORTS, sportOf, type Sport } from "@/lib/training";
 import { sportSummary, trainingPatterns, unitDay, type Unit } from "@/lib/trainingInsights";
 import SportIcon from "@/components/ui/SportIcon";
+import Icon from "@/components/ui/Icon";
 
 const ORDER: Sport[] = ["karate", "kettlebell", "klettern", "ausdauer"];
 const shortDay = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
@@ -91,7 +92,7 @@ function SportCard({ sport, acts, today }: { sport: Sport; acts: Unit[]; today: 
             </span>
             <span className="meta">
               {[durationText(u.duration_s), u.avg_hr ? `Puls Ø ${u.avg_hr}` : "", u.training_load ? `Belastung ${Math.round(u.training_load)}` : ""].filter(Boolean).join(" · ")}
-              <span className="row-chev" aria-hidden="true">›</span>
+              <span className="row-chev" aria-hidden="true"><Icon name="weiter" size={18} /></span>
             </span>
           </Link>
         ))}

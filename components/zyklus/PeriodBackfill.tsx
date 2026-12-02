@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
+import Icon from "@/components/ui/Icon";
 
 type Entry = { day: string; bleeding: number; symptoms: Record<string, number> | null; influences: string[] | null };
 type Run = { start: string; end: string; days: number };
@@ -115,7 +116,7 @@ export default function PeriodBackfill({ onChanged }: { onChanged: () => void })
       <h2>{editing ? `Periode ab ${fmt(editing.start)} ändern` : "Vergangene Perioden nachtragen"}</h2>
       {!editing && (
         <Link href="/kalender?von=zyklus" className="settings-link">
-          Schneller im Kalender: lange auf den ersten Tag drücken, letzten Tag tippen ›
+          Schneller im Kalender: lange auf den ersten Tag drücken, letzten Tag tippen <Icon name="weiter" size={14} />
         </Link>
       )}
       <label className="field">

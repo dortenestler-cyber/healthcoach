@@ -4,6 +4,7 @@ import type { Data } from "@/lib/insights";
 import { hm } from "@/lib/today";
 import { sportOf, SPORTS } from "@/lib/training";
 import { loadToPct } from "@/lib/alltagslast";
+import Icon from "@/components/ui/Icon";
 
 const WEEKDAY = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
@@ -28,7 +29,7 @@ export default function RecentActivities({ day, data }: { day: string; data: Dat
       <div className="sec-head">
         <h2 className="sec-title">Letzte Aktivitäten</h2>
         <Link href="/training#aktivitaeten" className="sec-link">
-          Alle ›
+          Alle <Icon name="weiter" size={14} />
         </Link>
       </div>
       <div className="card today-acts">
@@ -46,7 +47,7 @@ export default function RecentActivities({ day, data }: { day: string; data: Dat
                 <span className="today-act-title">{sport === "sonstiges" && a.name ? a.name : SPORTS[sport].label}</span>
                 <span className="today-act-sub">{parts.join(" · ")}</span>
               </span>
-              <span className="today-act-chev" aria-hidden="true">›</span>
+              <span className="today-act-chev" aria-hidden="true"><Icon name="weiter" size={18} /></span>
             </Link>
           );
         })}

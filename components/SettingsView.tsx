@@ -19,6 +19,7 @@ import PushRows from "@/components/settings/PushRows";
 import WaterGoalRows from "@/components/settings/WaterGoalRows";
 import { disablePush } from "@/lib/push";
 import { loadSettings, saveSettings } from "@/lib/training";
+import Icon from "@/components/ui/Icon";
 
 // Einstellungen: nur, was du einmal einrichtest. Gruppen: Konto & Sicherheit, Funktionen & Gewohnheiten,
 // Geräte, Coach & Mitteilungen, Daten, Hilfe. Auswertungen (Verlauf, Muster) stehen in ihren Bereichen.
@@ -259,7 +260,7 @@ export function Row({ label, value, note, href, onClick }: { label: string; valu
         {note && <span className="meta">{note}</span>}
       </span>
       {value && <span className="meta settings-value">{value}</span>}
-      {(href || onClick) && <span className="settings-chevron" aria-hidden="true">›</span>}
+      {(href || onClick) && <span className="settings-chevron" aria-hidden="true"><Icon name="weiter" size={18} /></span>}
     </>
   );
   if (href) {

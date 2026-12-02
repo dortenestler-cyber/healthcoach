@@ -7,6 +7,7 @@ import { CHECKIN_LEVELS } from "@/lib/catalog";
 import { loadInsightData } from "@/lib/insightData";
 import { computeTarget, dayLoad, type Data } from "@/lib/insights";
 import { hm, sleepNeed } from "@/lib/today";
+import Icon from "@/components/ui/Icon";
 
 // Tagesabschluss (freigegeben 25.11.): Belastung gegen das Ziel, Schlafbedarf mit „ins Bett bis“,
 // Check-out (Energie und Stimmung am Abend, 5 Stufen, checkins.energy_evening / mood_evening), ein Wort zum Tag (diary_entries.note). Gewohnheiten, Symptome und Einnahmen stehen darunter im Tagebuch.
@@ -103,7 +104,7 @@ export default function AbschlussCard({ day }: { day: string }) {
       ))}
       <label htmlFor="tag-wort" className="row-label">Ein Wort zum Tag</label>
       <input id="tag-wort" className="input" value={word} maxLength={40} placeholder="z. B. ruhig, voll, gut" onChange={(e) => change(e.target.value)} onBlur={() => save(word.trim())} />
-      <span className="meta" role="status" aria-live="polite">{status === "speichert" ? "Speichert …" : status === "gespeichert" ? "✓ Gespeichert" : ""}</span>
+      <span className="meta" role="status" aria-live="polite">{status === "speichert" ? "Speichert …" : status === "gespeichert" ? <><Icon name="haken" size={14} /> Gespeichert</> : ""}</span>
       {msg && <p className="meta-warn" role="alert">{msg}</p>}
     </section>
   );

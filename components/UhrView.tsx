@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { shortDate } from "@/lib/dates";
 import PageHead from "@/components/PageHead";
+import Icon from "@/components/ui/Icon";
 
 type Token = { id: string; label: string; created_at: string; last_used_at: string | null };
 
@@ -87,7 +88,7 @@ export default function UhrView() {
 
   return (
     <>
-      <Link href="/" className="back-link">‹ Heute</Link>
+      <Link href="/" className="back-link"><Icon name="zurueck" size={16} /> Heute</Link>
       <PageHead title="Uhr verbinden" />
       {error && <p className="alert">{error}</p>}
 

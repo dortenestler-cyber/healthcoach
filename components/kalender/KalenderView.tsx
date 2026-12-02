@@ -9,6 +9,7 @@ import { loadInsightData } from "@/lib/insightData";
 import { useRefresh } from "@/lib/refresh";
 import type { Data } from "@/lib/insights";
 import type { Von } from "@/lib/kalender";
+import Icon from "@/components/ui/Icon";
 
 // Zentraler Kalender (Konzept docs/konzept-einfach.md, Paket 3). Kein eigener Navigationspunkt:
 // Er öffnet sich über das Datum auf Heute und über das Kalender-Symbol im Kopf jedes Bereichs.
@@ -38,7 +39,7 @@ export default function KalenderView({ von, tag }: { von: Von; tag?: string }) {
   const [href, wort] = VORWAHL[von].zurueck;
   return (
     <>
-      <Link href={href} className="back-link kal-zurueck">‹ {wort}</Link>
+      <Link href={href} className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> {wort}</Link>
       <PageHead title="Kalender" />
       {error && <p className="alert" role="alert">{error}</p>}
       <CalendarSection

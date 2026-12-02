@@ -6,6 +6,7 @@
 // Natives <dialog>: Fokus bleibt im Bogen, Esc schließt.
 
 import { useEffect, useRef, type ReactNode } from "react";
+import Icon from "@/components/ui/Icon";
 
 type Props = {
   title: string;
@@ -45,7 +46,7 @@ export default function EditSheet({ title, open, onClose, onSave, onDelete, inst
         <div className="card-row">
           <h2>{title}</h2>
           <button type="button" className="icon-btn" aria-label="Schließen" onClick={onClose}>
-            ✕
+            <Icon name="schliessen" size={18} />
           </button>
         </div>
         {children}

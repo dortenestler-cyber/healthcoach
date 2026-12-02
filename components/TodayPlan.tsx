@@ -8,6 +8,7 @@ import { isoDay } from "@/lib/dates";
 import { activityLabel, durationText, loadActivityOverrides, withOverrides, type Activity } from "@/lib/garmin";
 import type { Illness, Injury } from "@/lib/health";
 import { healthEffect, sportOf, SPORTS, type Session } from "@/lib/training";
+import Icon from "@/components/ui/Icon";
 
 // Training heute: Einheiten des Tages mit Hinweis aus Gesundheit und Garmin. Teil der Karte „Heute steht an“.
 // children: z. B. die Zeile zur Belastung.
@@ -52,7 +53,7 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
     return (
       <div className="agenda-part">
         <button type="button" className="card-row fold-row" onClick={() => setExpanded(true)} aria-expanded={false}>
-          <span className="row-label"><span className="fold-ok" aria-hidden="true">✓</span> Training erledigt · {text}</span>
+          <span className="row-label"><span className="fold-ok" aria-hidden="true"><Icon name="haken" size={14} /></span> Training erledigt · {text}</span>
           <span className="link-small">Anzeigen ⌄</span>
         </button>
         {children}
@@ -64,7 +65,7 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
     <div className="agenda-part">
       <div className="card-row">
         <h3>Training</h3>
-        <Link href="/kalender?von=training" className="link-small">Kalender ›</Link>
+        <Link href="/kalender?von=training" className="link-small">Kalender <Icon name="weiter" size={14} /></Link>
       </div>
       {!open.length && !acts.length && <p>Heute ist frei.</p>}
       {open.map((s) => {
@@ -83,7 +84,7 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
             </div>
             {eff && <span className="meta meta-warn">{eff.text}</span>}
             {!done && s.sport === "kettlebell" && !eff && (
-              <Link href="/training/kettlebell" className="link-small">Einheit starten ›</Link>
+              <Link href="/training/kettlebell" className="link-small">Einheit starten <Icon name="weiter" size={14} /></Link>
             )}
             {!done && s.sport === "karate" && eff?.kind !== "pause" && eff?.kind !== "gesperrt" && <KarateUebenZeile tag={s.day} />}
           </div>
@@ -99,7 +100,7 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
             </span>
             <span className="meta">
               {durationText(a.duration_s)} · Garmin
-              <span className="row-chev" aria-hidden="true">›</span>
+              <span className="row-chev" aria-hidden="true"><Icon name="weiter" size={18} /></span>
             </span>
           </Link>
         ))}

@@ -6,6 +6,7 @@ import { ILLNESSES } from "@/lib/health";
 import { loadHabits, type Habit } from "@/lib/habits";
 import type { Data } from "@/lib/insights";
 import EditSheet from "@/components/ui/EditSheet";
+import Icon from "@/components/ui/Icon";
 
 // Mehrere Tage im zentralen Kalender (Konzept docs/konzept-einfach.md, Paket 6, Logbuch 25.11.):
 // Periode eintragen · Krank von–bis · Gewohnheit für diese Tage · Vergleichen.
@@ -142,7 +143,7 @@ export default function ZeitraumLeiste({ von, bis, today, data, onDone, onCancel
             Fertig
           </button>
         </div>
-        {msg && <p className="meta zeitraum-ok" role="status">✓ {msg}</p>}
+        {msg && <p className="meta zeitraum-ok" role="status"><Icon name="haken" size={14} /> {msg}</p>}
         <div className="zeitraum-aktionen">
           <button type="button" className="pill" onClick={() => setAktion("periode")}>Periode eintragen</button>
           <button type="button" className="pill" onClick={() => setAktion("krank")}>Krank von–bis</button>

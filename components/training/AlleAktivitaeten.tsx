@@ -11,6 +11,7 @@ import { sportOf, SPORTS, type Sport } from "@/lib/training";
 import type { Activity } from "@/lib/garmin";
 import SportIcon from "@/components/ui/SportIcon";
 import { Pille, PillenZeile } from "@/components/ui/Pille";
+import Icon from "@/components/ui/Icon";
 
 // „Alle Aktivitäten“ am Ende von Training (Konzept docs/konzept-einfach.md, Paket 2):
 // alle Einheiten, neueste oben, nach Woche gruppiert, Filter nach Sportart (gemerkt) und Suche.
@@ -198,7 +199,7 @@ export default function AlleAktivitaeten() {
                       <span className="today-act-title">{z.titel}</span>
                       <span className="today-act-sub">{teile.join(" · ")}</span>
                     </span>
-                    {z.href && <span className="today-act-chev" aria-hidden="true">›</span>}
+                    {z.href && <span className="today-act-chev" aria-hidden="true"><Icon name="weiter" size={18} /></span>}
                   </>
                 );
                 return z.href ? (

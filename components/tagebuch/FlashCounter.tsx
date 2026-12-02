@@ -3,11 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { atFor } from "@/lib/intakes";
+import { ErfassenZeile } from "@/components/ui/Erfassen";
+import EditSheet from "@/components/ui/EditSheet";
+import Icon from "@/components/ui/Icon";
 
-// Hitzewallungen eines Tages zählen und nachtragen. Heute mit Uhrzeit jetzt, an vergangenen Tagen um 12:00.
+// Hitzewallungen eines Tages (Paket F): Zeile mit Anzahl, Blatt mit − und +. Zählen und nachtragen. Heute mit Uhrzeit jetzt, an vergangenen Tagen um 12:00.
 export default function FlashCounter({ day }: { day: string }) {
   const [rows, setRows] = useState<{ id: string; at: string }[]>([]);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -40,19 +44,15 @@ export default function FlashCounter({ day }: { day: string }) {
   };
 
   return (
-    <section className="card">
-      <div className="card-row">
-        <div className="stack">
-          <h2>Hitzewallungen</h2>
-          <span className="big-number">{rows.length}</span>
-          <span className="meta">an diesem Tag</span>
+    <>
+      <ErfassenZeile icon="sun" ton="zyklus" titel="Hitzewallungen" text={rows.length ? "an diesem Tag" : "Keine"} wert={rows.length ? String(rows.length) : undefined} rechts={rows.length ? "weiter" : "leer"} onClick={() => setOpen(true)} />
+      <EditSheet title="Hitzewallungen" open={open} onClose={() => setOpen(false)} instant error={error}>
+        <div className="zaehler">
+          <button type="button" className="schritt-knopf" disabled={!rows.length} aria-label="Eine Hitzewallung entfernen" onClick={remove}><Icon name="minus" /></button>
+          <div className="zaehler-wert"><span className="big-number">{rows.length}</span><span className="meta">an diesem Tag</span></div>
+          <button type="button" className="schritt-knopf" aria-label="Eine Hitzewallung eintragen" onClick={add}><Icon name="plus" /></button>
         </div>
-        <div className="counter">
-          <button type="button" className="btn btn-soft btn-44" disabled={!rows.length} aria-label="Eine Hitzewallung entfernen" onClick={remove}>−</button>
-          <button type="button" className="btn btn-soft btn-44" aria-label="Eine Hitzewallung eintragen" onClick={add}>+ Eintragen</button>
-        </div>
-      </div>
-      {error && <p className="alert alert-inline">{error}</p>}
-    </section>
+      </EditSheet>
+    </>
   );
 }

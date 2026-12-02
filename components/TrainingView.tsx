@@ -25,6 +25,7 @@ import SportIcon from "@/components/ui/SportIcon";
 import { useAbschnitte } from "@/components/ui/Pille";
 import { sportOf, SPORTS, type Sport } from "@/lib/training";
 import { SPORT_SEITEN } from "@/lib/sportSeiten";
+import Icon from "@/components/ui/Icon";
 
 // Training (Konzept docs/konzept-einfach.md, Paket 4): zwei Reiter statt sechs.
 // Übersicht: Status kompakt · Diese Woche (Streifen + Tagesblatt) · Deine Sportarten · Alle Aktivitäten.
@@ -114,9 +115,9 @@ export default function TrainingView({ initial }: { initial: string }) {
         <>
           {data && <RatioCard today={isoDay()} data={data} alltag={withAlltag} zusatz={alltagSchalter} />}
           <CalendarSection data={data} kompakt woche />
-          <Link href="/training/plan" className="card plan-link" aria-label="Trainingsplan öffnen">
+          <Link href="/training/plan" className="card card-link-row" aria-label="Trainingsplan öffnen">
             <b>Trainingsplan</b>
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
           </Link>
           {sportarten.length > 0 && (
             <section className="card" aria-label="Deine Sportarten">

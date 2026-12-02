@@ -7,6 +7,7 @@ import Link from "next/link";
 import PageHead from "@/components/PageHead";
 import { getCoachPrefs, useCoachPrefs } from "@/lib/prefs";
 import { daysAgo, isoDay } from "@/lib/dates";
+import Icon from "@/components/ui/Icon";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Chat = { id: string; title: string; updated_at: string };
@@ -252,7 +253,7 @@ export default function CoachView({ panel, onClose }: { panel?: boolean; onClose
           <p>Solange er aus ist, gehen keine Fragen an Claude und es entstehen keine Kosten.</p>
           <Link href="/einstellungen" className="btn btn-dark">In den Einstellungen einschalten</Link>
         </section>
-        <Link href="/coach/hinweise" className="settings-link">Frühere Hinweise des Coachs ansehen ›</Link>
+        <Link href="/coach/hinweise" className="settings-link">Frühere Hinweise des Coachs ansehen <Icon name="weiter" size={14} /></Link>
       </>
     );
   }
@@ -263,14 +264,14 @@ export default function CoachView({ panel, onClose }: { panel?: boolean; onClose
       <Link href="/coach/hinweise" className="link-small">Hinweise</Link>
       {onClose && (
         <button type="button" className="btn btn-soft btn-44" onClick={onClose} aria-label="Coach einklappen">
-          Einklappen ›
+          Einklappen <Icon name="weiter" size={14} />
         </button>
       )}
     </div>
   ) : (
     <>
       <PageHead title="Coach" />
-      <Link href="/coach/hinweise" className="settings-link">Alle Hinweise des Coachs ansehen ›</Link>
+      <Link href="/coach/hinweise" className="settings-link">Alle Hinweise des Coachs ansehen <Icon name="weiter" size={14} /></Link>
     </>
   );
 

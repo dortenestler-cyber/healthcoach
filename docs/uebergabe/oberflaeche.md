@@ -10,6 +10,12 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Einträge schlanker, Paket F Rest angleichen (2.12., Entwurfs-PR)
+- Textzeichen › ‹ ✕ ✓ in 30 Dateien durch `Icon` (weiter, zurueck, schliessen, haken) ersetzt; Rest nur noch Karate-Markierungen (`MARK`) und Texte in Row-Notizen.
+- Tagebuch: neue Gruppe „Gesundheit“ mit Zeilen Medikamente (`DayIntakes`, Blatt mit Liste und Bedarfs-Zählern), Wadenzucken und Krämpfe (`MuscleSection`, Blatt, Einträge als eigene Blätter), Krank oder verletzt (`KrankRow`, öffnet Gesundheit › Krank & verletzt). Hitzewallungen jetzt Zeile in der Gruppe Körper (`FlashCounter`, Blatt mit − und +).
+- Keine Migration, keine Funktion. Noch offen: `--radius-control` (12) und alte Schriftgrößen, Pillen-Varianten, Uhr-Fassung, Jahresring-Poster (eigene Pakete).
+- Nächster Schritt: nach Prüfung Rest-Skalierung von Größen und Radien. Wartet auf: Merge von Dodo.
+
 ## Einträge schlanker, Paket E Coach-Trainingsplan (2.12., Entwurfs-PR)
 - Seite `/training/plan` (`components/training/PlanView.tsx`), Einstieg als Zeile auf Training › Übersicht. Fünf Fragen (Ziel, Tage, Dauer, Favoriten, Einschränkungen) plus Länge 4/8/12 Wochen.
 - `lib/trainingsplan.ts`: ruft `coach` mit `mode: "plan"` auf (Coach-Kontext mit Zyklus, Schlaf, Erholung, Symptomen, Verletzungen), prüft die JSON-Antwort (nur Katalog-Sportarten, gültige Tage, 10–180 Min, Wochenzahl). Plan liegt in `settings.data.trainingPlan`, keine Migration.

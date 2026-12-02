@@ -17,6 +17,7 @@ import Tagesblatt from "@/components/tag/Tagesblatt";
 import ZeitraumLeiste from "@/components/kalender/Zeitraum";
 import TwoCol from "@/components/ui/TwoCol";
 import { sportOf, SPORTS, type Session, type Sport } from "@/lib/training";
+import Icon from "@/components/ui/Icon";
 
 const monthBounds = (d: Date) => [isoDay(new Date(d.getFullYear(), d.getMonth(), 1)), isoDay(new Date(d.getFullYear(), d.getMonth() + 1, 0))] as const;
 const weekBounds = (d: Date) => {
@@ -252,7 +253,7 @@ function WochenStreifen({ first, today, selected, punkte, onPick, onShift }: { f
         <button type="button" className="icon-btn" aria-label="Woche davor" onClick={() => onShift(-1)}>‹</button>
         <h2>{titel}</h2>
         <button type="button" className="icon-btn" aria-label="Woche danach" onClick={() => onShift(1)}>›</button>
-        <Link href="/kalender?von=training" className="sec-link woche-kal">Kalender ›</Link>
+        <Link href="/kalender?von=training" className="sec-link woche-kal">Kalender <Icon name="weiter" size={14} /></Link>
       </div>
       <div className="woche-tage">
         {tage.map((d, i) => {

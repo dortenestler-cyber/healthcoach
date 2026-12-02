@@ -10,6 +10,7 @@ import { Details, Pille, PillenZeile } from "@/components/ui/Pille";
 import Zielkarte from "@/components/training/Zielkarte";
 import KarateUeben from "@/components/training/KarateUeben";
 import { GRUPPEN, HINWEISE, KUERZEL, NEXT, QUELLE, STATUS_WORT, grad, satz, stand, type Punkt, type Status } from "@/lib/karate/programm";
+import Icon from "@/components/ui/Icon";
 
 type Item = { id: string; label: string; category: string; status: Status; kyu: number };
 const CATEGORIES = ["Kihon", "Kata", "Anwendung", "Kumite", "Begriffe", "Sonstiges"];
@@ -228,7 +229,7 @@ export default function KarateSection() {
         <PillenZeile label="Kyu wählen">
           {KYUS.map((k) => (
             <Pille key={k} an={k === kyu} onClick={() => setSel(k)} label={`${k}. Kyu${k > ziel ? ", bestanden" : k === ziel ? ", nächste Prüfung" : ""}`}>
-              {k}. Kyu{k > ziel ? " ✓" : ""}
+              {k}. Kyu{k > ziel ? <> <Icon name="haken" size={14} /></> : ""}
             </Pille>
           ))}
         </PillenZeile>

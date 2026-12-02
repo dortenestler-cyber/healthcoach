@@ -19,6 +19,7 @@ import AbschlussCard from "@/components/tagebuch/AbschlussCard";
 import DayIntakes from "@/components/tagebuch/DayIntakes";
 import FlashCounter from "@/components/tagebuch/FlashCounter";
 import MuscleSection from "@/components/tagebuch/MuscleSection";
+import KrankRow from "@/components/tagebuch/KrankRow";
 import DrinkSection from "@/components/tagebuch/DrinkSection";
 import WeightRow from "@/components/tagebuch/WeightRow";
 import TrainingRow from "@/components/tagebuch/TrainingRow";
@@ -28,6 +29,7 @@ import EditSheet from "@/components/ui/EditSheet";
 import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
 import { BlutungBlatt, StaerkeBlatt, GewohnheitenBlatt } from "@/components/tagebuch/EintragBlaetter";
 import Monatskalender from "@/components/kalender/Monatskalender";
+import Icon from "@/components/ui/Icon";
 
 type Entry = { day: string; bleeding: number; symptoms: Record<string, number>; influences: string[] };
 
@@ -228,7 +230,7 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
           <button type="button" className="btn btn-link btn-44" onClick={() => go(today)}>Zurück zu heute</button>
         ) : <span />}
         <span className="meta tb-status" role="status" aria-live="polite">
-          {status === "speichert" || dirty ? "Speichert …" : status === "gespeichert" ? "✓ Gespeichert" : ""}
+          {status === "speichert" || dirty ? "Speichert …" : status === "gespeichert" ? <><Icon name="haken" size={14} /> Gespeichert</> : ""}
         </span>
       </div>
       <EditSheet title="Tag wählen" open={blatt} onClose={() => setBlatt(false)} instant>
@@ -264,11 +266,10 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
         />
         <ErfassenZeile icon="warnung" ton="warnung" titel="Symptome" text={zusammen(SYMPTOMS, symptoms)} rechts={hatSym ? "weiter" : "leer"} onClick={() => setBlatt2("symptome")} />
         <ErfassenZeile icon="puls" ton="warnung" titel="Anzeichen" text={zusammen(SIGNS, symptoms)} rechts={hatSign ? "weiter" : "leer"} onClick={() => setBlatt2("anzeichen")} />
+        {feat.perimenopause && <FlashCounter key={"f" + day} day={day} />}
         <WeightRow key={"w" + day} day={day} />
       </ErfassenGruppe>
-      {feat.zyklus && <Link href="/zyklus#perioden" className="settings-link">Frühere Perioden nachtragen ›</Link>}
-
-      {feat.perimenopause && <FlashCounter key={"f" + day} day={day} />}
+      {feat.zyklus && <Link href="/zyklus#perioden" className="settings-link">Frühere Perioden nachtragen <Icon name="weiter" size={14} /></Link>}
 
       <ErfassenGruppe titel="Tag">
         <DrinkSection key={"d" + day} day={day} />
@@ -281,7 +282,13 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
           onClick={() => setBlatt2("gewohnheiten")}
         />
       </ErfassenGruppe>
-      <Link href="/einstellungen/gewohnheiten" className="settings-link">Gewohnheiten verwalten ›</Link>
+      <Link href="/einstellungen/gewohnheiten" className="settings-link">Gewohnheiten verwalten <Icon name="weiter" size={14} /></Link>
+
+      <ErfassenGruppe titel="Gesundheit">
+        <DayIntakes key={"i" + day} day={day} />
+        {feat.muskeln && <MuscleSection key={"m" + day} day={day} />}
+        <KrankRow />
+      </ErfassenGruppe>
 
       <BlutungBlatt
         open={blatt2 === "blutung"}
@@ -318,15 +325,11 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
         }
         right={
           <>
-      <DayIntakes key={"i" + day} day={day} />
-
-      {feat.muskeln && <MuscleSection key={"m" + day} day={day} />}
-
       <Link href="/kalender?von=tagebuch" className="card card-link-row">
         <span className="stack">
           <span className="row-strong">Verlauf im Kalender</span>
         </span>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
       </Link>
           </>
         }
