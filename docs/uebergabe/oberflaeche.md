@@ -13,7 +13,8 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 ## Einträge schlanker, Paket F Rest angleichen (2.12., Entwurfs-PR)
 - Textzeichen › ‹ ✕ ✓ in 30 Dateien durch `Icon` (weiter, zurueck, schliessen, haken) ersetzt; Rest nur noch Karate-Markierungen (`MARK`) und Texte in Row-Notizen.
 - Tagebuch: neue Gruppe „Gesundheit“ mit Zeilen Medikamente (`DayIntakes`, Blatt mit Liste und Bedarfs-Zählern), Wadenzucken und Krämpfe (`MuscleSection`, Blatt, Einträge als eigene Blätter), Krank oder verletzt (`KrankRow`, öffnet Gesundheit › Krank & verletzt). Hitzewallungen jetzt Zeile in der Gruppe Körper (`FlashCounter`, Blatt mit − und +).
-- Keine Migration, keine Funktion. Noch offen: `--radius-control` (12) und alte Schriftgrößen, Pillen-Varianten, Uhr-Fassung, Jahresring-Poster (eigene Pakete).
+- Skala: `globals.css` nutzt für Schrift jetzt nur `--fs-group/small/call/body/head/title/display` (305 Stellen; 12–13,5 → 13, 14–15 → 15, 16–17 → 16, 18–22 → 20, 24–34 → 28, 40–46 → 44) und für Radien `--radius-control/tile/card/pill` (kleine Radien ≤ 8 px an Balken bleiben). Große Zahlen 52/56 px bleiben.
+- Keine Migration, keine Funktion. Noch offen: Pillen-Varianten (`.pill`, `.chip`) zusammenführen, Uhr-Fassung, Jahresring-Poster (eigene Pakete).
 - Nächster Schritt: nach Prüfung Rest-Skalierung von Größen und Radien. Wartet auf: Merge von Dodo.
 
 ## Einträge schlanker, Paket E Coach-Trainingsplan (2.12., Entwurfs-PR)
