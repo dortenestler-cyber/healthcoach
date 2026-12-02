@@ -10,6 +10,11 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Pillen-Varianten zusammengeführt (2.12., Entwurfs-PR)
+- Auswahl: eine Familie `.pill` (44 px, Kachelgrund `--card-2`, gewählt hell `--primary`, Warn-Ton `.pill-warn`), `ChipWahl` nutzt sie; `.chip-w*` und die tote `.pill.chip` sind weg, `.pill-sm` (36 px) und `.pill-box` bleiben als Formen. Alle 72 Stellen mit `.pill` sehen jetzt gleich aus (kein Rand mehr, höher, 15 px).
+- Kennzeichen (nicht antippbar): eine Familie `.chip` mit Farben `chip-ok/warn/muted/cycle/training`; `.chip-sm` ist entfallen.
+- Ungeprüft am Bildschirm: Tagebuch, Gesundheit, Zyklus (nur Plan und Training angesehen). Nächster Schritt: nach Prüfung; Rest nur Feinschliff.
+
 ## Jahresring-Poster (2.12., Entwurfs-PR)
 - Seite `/zyklus/jahresring` (`components/zyklus/Jahresring.tsx`, `lib/jahresring.ts`), Einstieg als Zeile unten auf Zyklus. Ein Ring je Zyklus (älterster innen, bis 13), Zyklus = voller Kreis, Tag 1 oben, Helligkeit = Readiness (`computeTarget` + `readinessFrom` je Tag), rosa Punkte an Blutungstagen, kommende Tage als Mulde. Überschrift nennt den Zyklustag mit dem besten Schnitt (ab 3 Zyklen).
 - „Als Bild teilen“: SVG mit festen Farben auf Canvas (1080 × 1350), Teilen-Blatt oder Download. Daten: `loadInsightData(430)`. Keine Migration, keine Funktion.
