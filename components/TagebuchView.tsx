@@ -20,6 +20,8 @@ import DayIntakes from "@/components/tagebuch/DayIntakes";
 import FlashCounter from "@/components/tagebuch/FlashCounter";
 import MuscleSection from "@/components/tagebuch/MuscleSection";
 import DrinkSection from "@/components/tagebuch/DrinkSection";
+import WeightRow from "@/components/tagebuch/WeightRow";
+import TrainingRow from "@/components/tagebuch/TrainingRow";
 import { useFeatures } from "@/lib/prefs";
 import EditSheet from "@/components/ui/EditSheet";
 import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
@@ -258,12 +260,15 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
         />
         <ErfassenZeile icon="warnung" ton="warnung" titel="Symptome" text={zusammen(SYMPTOMS, symptoms)} rechts={hatSym ? "weiter" : "leer"} onClick={() => setBlatt2("symptome")} />
         <ErfassenZeile icon="puls" ton="warnung" titel="Anzeichen" text={zusammen(SIGNS, symptoms)} rechts={hatSign ? "weiter" : "leer"} onClick={() => setBlatt2("anzeichen")} />
+        <WeightRow key={"w" + day} day={day} />
       </ErfassenGruppe>
       {feat.zyklus && <Link href="/zyklus#perioden" className="settings-link">Frühere Perioden nachtragen ›</Link>}
 
       {feat.perimenopause && <FlashCounter key={"f" + day} day={day} />}
 
       <ErfassenGruppe titel="Tag">
+        <DrinkSection key={"d" + day} day={day} />
+        <TrainingRow key={"t" + day} day={day} />
         <ErfassenZeile
           icon="ziel"
           titel="Gewohnheiten"
@@ -309,8 +314,6 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
         }
         right={
           <>
-      <DrinkSection key={"d" + day} day={day} />
-
       <DayIntakes key={"i" + day} day={day} />
 
       {feat.muskeln && <MuscleSection key={"m" + day} day={day} />}

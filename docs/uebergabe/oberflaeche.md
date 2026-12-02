@@ -10,6 +10,11 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Einträge schlanker, Paket C Getränke, Training, Gewicht (2.12., Entwurfs-PR)
+- `DrinkSection` als Zeile mit Kachel-Blatt (Rückgängig 5 s), `WeightRow` (Schritt-Wähler, body_measurements), `TrainingRow` (Favoriten, Dauer, Anstrengung, Katalog `lib/sportKatalog.ts` mit ca. 63 Sportarten, Stern speichert `settings.data.favSports`). Alles in der Tagebuch-Gruppe „Körper“ bzw. „Tag“.
+- Eigene Sportnamen: Spalte `planned_sessions.sport_label` fehlt noch (Migration durch Daten, in AUFGABEN.md). Ohne Spalte fällt der Insert ohne Namen zurück, die Einheit steht als „Sonstiges“. Katalogsportarten außerhalb der fünf Bereiche zählen als „sonstiges“.
+- `StufenRegler`-Nachfolger und Rest siehe Paket B. Noch alt: Hitzewallungen, Einnahmen, Muskelkrämpfe, Tagesblatt-Training (`TagTraining`). Nächster Schritt: Paket D (Rosette und ＋-Halbmond) nach Prüfung.
+
 ## Einträge schlanker, Paket B Check-in und Tagebuch (2.12., Entwurfs-PR)
 - Bauplan: A Fundament (gemergt #209) · B Check-in und Tagebuch · C Getränke, Training (Katalog ca. 60 Sportarten, Sterne), Gewicht · D Rosette und ＋-Halbmond · E Coach-Trainingsplan (vermutlich Migration) · F Rest angleichen. Strikt nacheinander, je ein PR.
 - B: `CheckinCard` als Zeile „Morgens“ mit Blatt und `SegmentWahl` (speichert jede Antwort sofort), `AbschlussCard` ebenfalls Segmente, `StufenRegler` samt CSS entfernt. `TagebuchView`: Gruppen „Körper“ (Blutung, Symptome, Anzeichen) und „Tag“ (Gewohnheiten) als Zeilen, Blätter in `components/tagebuch/EintragBlaetter.tsx`. Hitzewallungen, Getränke, Einnahmen, Muskeln bleiben bis Paket C/F alte Karten.

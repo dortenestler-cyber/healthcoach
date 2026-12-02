@@ -79,7 +79,7 @@ export default function TagTraining({ day, sessions, acts, illness, injuries, on
             <div className="card-row">
               <span className="row-strong tag-act">
                 <span className="today-act-icon is-training" aria-hidden="true"><SportIcon sport={s.sport} size={18} /></span>
-                {SPORTS[s.sport].label}
+                {s.sport_label || SPORTS[s.sport].label}
                 {s.duration_min ? " · " + s.duration_min + " min" : ""}
                 {s.rpe ? " · Anstrengung " + s.rpe : ""}
               </span>
