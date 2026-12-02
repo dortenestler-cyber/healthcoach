@@ -92,6 +92,8 @@ export default function HeuteView() {
         </p>
       )}
 
+      {data && rule && feat.zyklus && rule.cycle.cycleDay !== null && <Rosette day={day} data={data} rule={rule} />}
+
       {isToday && <HeuteDrinkCard day={day} />}
       {isToday && <HinweisKarte />}
 
@@ -102,7 +104,6 @@ export default function HeuteView() {
         // Heute schreibt der Coach die Empfehlung; bei Warnzeichen und an anderen Tagen bleibt der Satz nach festen Regeln
         return isToday && rule.level !== "warnzeichen" ? <Tagesempfehlung tag={day} ersatz={satz} /> : satz;
       })()}
-      {data && rule && feat.zyklus && rule.cycle.cycleDay !== null && <Rosette day={day} data={data} rule={rule} />}
       {isToday && data && <SignHintCard data={data} today={day} onSaved={loadData} />}
 
       {twoCols ? (

@@ -10,6 +10,10 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Rosette ganz oben auf Heute (2.12., Entwurfs-PR, Wunsch der Nutzerin)
+- `HeuteView`: Karte „Dein Rhythmus“ steht jetzt direkt unter dem Kopf (Gruß und Datum) und den Hinweisen, vor Getränken, Hinweiskarte und Ringen. Ohne Zyklusdaten oder mit ausgeschaltetem Zyklus fällt sie weg, dann beginnt Heute wie vorher.
+- Dazu in `Rosette.tsx`: feine Umrisse der zwei Zyklen davor als Linie an den Blattspitzen (offener Punkt aus Paket D). Nur mit künstlichen Daten angesehen.
+
 ## Pillen-Varianten zusammengeführt (2.12., Entwurfs-PR)
 - Auswahl: eine Familie `.pill` (44 px, Kachelgrund `--card-2`, gewählt hell `--primary`, Warn-Ton `.pill-warn`), `ChipWahl` nutzt sie; `.chip-w*` und die tote `.pill.chip` sind weg, `.pill-sm` (36 px) und `.pill-box` bleiben als Formen. Alle 72 Stellen mit `.pill` sehen jetzt gleich aus (kein Rand mehr, höher, 15 px).
 - Kennzeichen (nicht antippbar): eine Familie `.chip` mit Farben `chip-ok/warn/muted/cycle/training`; `.chip-sm` ist entfallen.

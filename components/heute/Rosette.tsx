@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { computeTarget, type Data } from "@/lib/insights";
+import { computeTarget, periodStarts, type Data } from "@/lib/insights";
 import { PHASES, readinessFrom, type DayRule } from "@/lib/cycle";
 import Icon from "@/components/ui/Icon";
 
 // Rhythmus-Rosette (Paket D, Pitch Stufe 2 „Lebendig“ mit den Zustandsmarken aus Stufe 3):
 // ein Blatt je Zyklustag, Länge und Helligkeit sind die Readiness dieses Tages (mehr ist heller), heute steht oben,
 // kommende Tage sind Punkte. Marken: Funke am Eisprung (geschätzt), Amber-Punkt an Symptomtagen, heller Halo am Bestwert,
-// rosa Fuß an Blutungstagen. Bewegung: Aufblühen beim Öffnen, sanfte Welle im Atemtakt, der Kern schlägt im Takt des Ruhepulses.
+// rosa Fuß an Blutungstagen, feine Umrisse der zwei Zyklen davor. Bewegung: Aufblühen beim Öffnen, sanfte Welle im Atemtakt, der Kern schlägt im Takt des Ruhepulses.
 // Bei „Bewegung reduzieren“ steht alles still, die Marken bleiben. Zahl und Wort stehen immer in der Mitte.
 const addDays = (iso: string, n: number) => {
   const d = new Date(iso + "T12:00:00");
@@ -47,6 +47,29 @@ export default function Rosette({ day, data, rule }: { day: string; data: Data; 
     });
   }, [day, data, c.cycleDay, L]);
 
+  // Feine Umrisse der beiden Zyklen davor: Readiness je Zyklustag als Linie an den Blattspitzen (leiser als das aktuelle Muster)
+  const umrisse = useMemo(() => {
+    if (c.cycleDay === null) return [] as string[];
+    const starts = periodStarts(data.diary).filter((x) => x <= addDays(day, -(c.cycleDay as number)));
+    const out: string[] = [];
+    for (let z = 1; z <= 2 && starts.length - z >= 0; z++) {
+      const start = starts[starts.length - z];
+      const ende = z === 1 ? addDays(day, -(c.cycleDay as number) + 1) : starts[starts.length - z + 1];
+      const lang = Math.round((new Date(ende + "T12:00:00").getTime() - new Date(start + "T12:00:00").getTime()) / 864e5);
+      if (lang < 15 || lang > 60) continue;
+      const pts: (readonly [number, number])[] = [];
+      for (let n = 1; n <= lang; n++) {
+        const t = computeTarget(addDays(start, n - 1), data);
+        const r = readinessFrom(t);
+        if (t.pause || r.missing) continue;
+        const a = ((n / lang) * L - (c.cycleDay as number)) * (360 / L);
+        pts.push(pol(a, R0 + 12 + (r.value / 10) * 50));
+      }
+      if (pts.length >= 5) out.push("M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L"));
+    }
+    return out;
+  }, [day, data, c.cycleDay, L]);
+
   if (c.cycleDay === null || !tage.length) return null;
   const werte = tage.filter((t) => t.wert !== null);
   const best = werte.length >= 3 ? werte.reduce((a, b) => ((b.wert as number) > (a.wert as number) ? b : a)) : null;
@@ -71,6 +94,7 @@ export default function Rosette({ day, data, rule }: { day: string; data: Data; 
       <div className="rosette" style={{ ["--aura" as string]: aura, ["--takt" as string]: takt.toFixed(2) + "s" }}>
         <svg viewBox="0 0 240 240" role="group" aria-label={`Rhythmus-Rosette, ${L} Zyklustage, heute Tag ${c.cycleDay}`}>
           <circle className="rosette-kern" cx={C} cy={C} r="30" fill="none" stroke="var(--recovery-fg)" strokeWidth="1" opacity="0.35" />
+          {umrisse.map((d, i) => <path key={i} d={d} fill="none" stroke="var(--text-2)" strokeWidth="0.8" strokeLinejoin="round" opacity={i === 0 ? 0.4 : 0.22} />)}
           <g className="rosette-atem">
             {tage.map((t) => {
               const a = winkel(t.n);
