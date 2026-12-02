@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import EditSheet from "@/components/ui/EditSheet";
+import ChipWahl from "@/components/ui/ChipWahl";
 import { supabase } from "@/lib/supabase";
 import { daysAgo } from "@/lib/dates";
 import { interactionNotes, MED_NOTES, MED_PRESETS, normTime, usualRange, weeklyCounts, weekStart, type Medication } from "@/lib/health";
@@ -255,14 +256,8 @@ function MedSheet({ med, onSave, onClose, onDelete }: { med: Medication | null; 
         <span className="label">Name</span>
         <input id={"n" + id} className="input" value={name} onChange={(e) => setName(e.target.value)} />
       </label>
-      <div className="pills wrap" role="group" aria-label="Art">
-        <button type="button" className="pill btn-44" aria-pressed={kind === "medikament"} onClick={() => setKind("medikament")}>Medikament</button>
-        <button type="button" className="pill btn-44" aria-pressed={kind === "supplement"} onClick={() => setKind("supplement")}>Supplement</button>
-      </div>
-      <div className="pills wrap" role="group" aria-label="Wann">
-        <button type="button" className="pill btn-44" aria-pressed={regular} onClick={() => setRegular(!regular)}>Regelmäßig</button>
-        <button type="button" className="pill btn-44" aria-pressed={asNeeded} onClick={() => setAsNeeded(!asNeeded)}>Bei Bedarf</button>
-      </div>
+      <ChipWahl label="Art" optionen={[{ key: "medikament", label: "Medikament" }, { key: "supplement", label: "Supplement" }]} gewaehlt={[kind]} onChange={(g) => g[0] && setKind(g[0] as typeof kind)} />
+      <ChipWahl label="Wann" mehrfach optionen={[{ key: "regelmaessig", label: "Regelmäßig" }, { key: "bedarf", label: "Bei Bedarf" }]} gewaehlt={[...(regular ? ["regelmaessig"] : []), ...(asNeeded ? ["bedarf"] : [])]} onChange={(g) => { setRegular(g.includes("regelmaessig")); setAsNeeded(g.includes("bedarf")); }} />
       {regular && (
         <label className="field">
           <span className="label">Uhrzeiten</span>
