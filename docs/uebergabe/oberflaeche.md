@@ -7,6 +7,12 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 - Unter der Rosette eine Zeile je Ring mit Punkt in der Ringfarbe, Name und Zahl, Tipp öffnet die Detailseite.
 - `HeuteView` zeigt `RingRow` (Rondell) nur noch, wenn keine Rosette da ist (kein Zyklus oder kein Zyklustag). Der Zielkorridor der Belastung steht nicht mehr im Kreis, nur auf der Detailseite.
 
+## Neues UI überall, Teil 2: Gesundheit
+- Krank: „Wie stark?“ als `SegmentWahl` (leicht bis sehr stark), Ja/Nein, „Schon vorbei?“ und „Ende“ als `ChipWahl` (44 px), frühere Krankheiten als `ErfassenGruppe` mit `ErfassenZeile` statt aufklappbarer Liste.
+- Verletzt: Stelle, Art, Wobei und Ende als `ChipWahl`, frühere Verletzungen als `ErfassenGruppe`.
+- Medikamente (Art, Wann) und Körper (Messwert, Zeitraum) auf `ChipWahl`.
+- Noch alt: reine Anzeigezeilen mit `.list-line` (Medikamentenliste, Waden, Gewichtsverlauf, Fitnessalter), Reiter als `.segmented-tabs`.
+
 ## Getränke-Tab und Gewicht neu (30.11., Wunsch der Nutzerin nach WaterMinder, Mockup freigegeben, PR #206)
 - Getränke: Tab `/getraenke` (`components/getraenke/`): Glas füllt sich (`DrinkGlass`), Schnelltasten Glas 250 ml, Flasche 500 ml, Kaffee 200 ml, „Mehr“ (`DrinkQuick`: ein Tipp trägt ein mit Rückgängig, langes Drücken öffnet das Blatt für Getränk und Menge), Wochenleiste, Serie ab 2 Tagen, Verlauf mit Löschen und Rückgängig. Karte `HeuteDrinkCard` oben auf Heute (nur heute) mit Link „Gewicht eintragen“. Zahl am Reiter = Flüssigkeit heute (`useDrinkBadge`). Leiste unten hat 6 Plätze. Neue Farbe `--water` `#8fb8d8`.
 - `lib/useDrinks.ts` gemeinsamer Hook (auch im Tagebuch `DrinkSection`), Ziel nach Training wie bisher.
