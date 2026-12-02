@@ -12,12 +12,14 @@
 //   { action: "key" }   öffentlichen Schlüssel für die App liefern (mit Login)
 //   { action: "test" }  Testmitteilung an die eigenen Geräte (mit Login)
 //   { action: "due" }   fälligen Tagesstart, Tagesabschluss und Getränke-Erinnerung verschicken (nur Zeitplan, mit x-cron-secret)
-//   (in "due" auch: samstags ab 10 Uhr der Saunahinweis, einmal am Tag)
+//   (in "due" auch: samstags ab 10 Uhr der Saunahinweis, einmal am Tag; Koffein- und Infekt-Hinweise)
+//   Hinweise werden zusätzlich in coach_hinweise gespeichert (hinweise.ts), die App zeigt sie als Karte
 //   { action: "training" } neue Einheiten melden (garmin-sync nach dem Abruf, mit x-cron-secret)
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { isSaturday, saunaHinweis } from "./sauna.ts";
+import { infektHinweis, koffeinHinweis, mitHinweis, speichern, hinweisUrl } from "./hinweise.ts";
 import { tagesabschluss, tagesstart, trainingMessages } from "./nachrichten.ts";
 
 const cors = {
@@ -100,6 +102,8 @@ Deno.serve(async (req) => {
       const evening = new Map<string, Awaited<ReturnType<typeof tagesabschluss>>>();
       const sauna = new Map<string, Awaited<ReturnType<typeof saunaHinweis>>>();
       const lastDrink = new Map<string, string | null>();
+      const koffein = new Map<string, Awaited<ReturnType<typeof koffeinHinweis>>>();
+      const infekt = new Map<string, Awaited<ReturnType<typeof infektHinweis>> | null>();
       for (const s of (data ?? []) as Sub[]) {
         const tz = safeTz(s.time_zone);
         const today = localDay(tz);
@@ -108,7 +112,7 @@ Deno.serve(async (req) => {
         if (s.evening_push && s.evening_at && s.evening_sent_on !== today && now >= s.evening_at && now < "23:30") {
           const key = s.user_id + today;
           if (!evening.has(key)) evening.set(key, await tagesabschluss(admin, s.user_id, today));
-          const m = evening.get(key)!;
+          const m = await mitHinweis(admin, s.user_id, evening.get(key)!.full, evening.get(key)!.quiet, evening.get(key)!.hinweis);
           await admin.from("push_subscriptions").update({ evening_sent_on: today }).eq("id", s.id);
           if (await send(admin, s, s.show_values === false ? m.quiet : m.full)) sent++;
         }
@@ -116,9 +120,39 @@ Deno.serve(async (req) => {
         if ("sauna_sent_on" in s && s.sauna_push !== false && s.sauna_sent_on !== today && isSaturday(today) && now >= "10:00" && now < "14:00") {
           const key = s.user_id + today;
           if (!sauna.has(key)) sauna.set(key, await saunaHinweis(admin, s.user_id, today));
-          const m = sauna.get(key)!;
+          const m = await mitHinweis(admin, s.user_id, sauna.get(key)!.full, sauna.get(key)!.quiet, sauna.get(key)!.hinweis);
           await admin.from("push_subscriptions").update({ sauna_sent_on: today }).eq("id", s.id);
           if (await send(admin, s, s.show_values === false ? m.quiet : m.full)) sent++;
+        }
+        // Coach-Hinweise zur Gesundheit: Kaffee nach 14 Uhr (ab dem Eintrag) und Infektverdacht (ab der Tagesstart-Zeit).
+        // Gespeichert für Heute und Gesundheit, die Mitteilung geht nur beim ersten Mal raus.
+        if (now < "23:00") {
+          const kk = s.user_id + today + "k";
+          if (!koffein.has(kk)) koffein.set(kk, await koffeinHinweis(admin, s.user_id, today, (at) => localTime(tz, new Date(at))));
+          const kh = koffein.get(kk);
+          if (kh) {
+            const r = await speichern(admin, s.user_id, kh);
+            if (r?.neu && s.drink_push !== false) {
+              const url2 = hinweisUrl(kh, r.id);
+              const m = { title: kh.titel, body: kh.text, url: url2 };
+              if (await send(admin, s, s.show_values === false ? { ...m, body: "Ein Hinweis zu deinem Koffein wartet in der App." } : m)) sent++;
+            }
+          }
+        }
+        if (s.checkin_reminder && now >= s.remind_at && now < "20:00") {
+          const ik = s.user_id + today + "i";
+          if (!infekt.has(ik)) {
+            const { data: have } = await admin.from("coach_hinweise").select("id").eq("user_id", s.user_id).eq("schluessel", `infekt:${today}`).maybeSingle();
+            infekt.set(ik, have ? null : await infektHinweis(admin, s.user_id, today).catch(() => null));
+          }
+          const ih = infekt.get(ik);
+          if (ih) {
+            const r = await speichern(admin, s.user_id, ih);
+            if (r?.neu) {
+              const m = { title: ih.titel, body: ih.text, url: hinweisUrl(ih, r.id) };
+              if (await send(admin, s, s.show_values === false ? { ...m, body: "Ein Hinweis zu deiner Gesundheit wartet in der App." } : m)) sent++;
+            }
+          }
         }
         // Getränke-Erinnerung: zwischen 8 und 20 Uhr, wenn seit 3 Stunden nichts getrunken oder erinnert wurde
         if (s.drink_push !== false && now >= "08:00" && now < "20:00") {
@@ -158,9 +192,10 @@ Deno.serve(async (req) => {
       let sent = 0;
       for (const m of msgs) {
         const { data: subs } = await admin.from("push_subscriptions").select("*").eq("user_id", m.user_id);
+        const h = await mitHinweis(admin, m.user_id, m.full, m.quiet, m.hinweis);
         for (const s of (subs ?? []) as Sub[]) {
           if (s.training_push === false) continue;
-          if (await send(admin, s, s.show_values === false ? m.quiet : m.full)) sent++;
+          if (await send(admin, s, s.show_values === false ? h.quiet : h.full)) sent++;
         }
       }
       return json(200, { ok: true, units: msgs.length, sent });

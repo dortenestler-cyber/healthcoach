@@ -2,6 +2,7 @@
 // Gerechnet wird ohne KI: Readiness wie auf der Uhr (watch/today.ts), Abschnitte wie in der App (_shared/abschnitte.ts).
 
 import { today } from "../watch/today.ts";
+import type { Hinweis } from "./hinweise.ts";
 import { actLoad, dayLoadRaw, loadToPct } from "../watch/target.ts";
 import { bewertung } from "../_shared/bewertung.ts";
 import { countWord, detect, learnScale, SEGMENT_RULES, type Example } from "../_shared/abschnitte.ts";
@@ -100,7 +101,7 @@ export function sleepPlan(day: string, rows: { day: string; sleep_seconds?: numb
   return { hours, bed: wake === null ? null : clock(wake + 24 * 60 - hours * 60) };
 }
 
-export async function tagesabschluss(sb: Any, uid: string, day: string): Promise<{ full: Msg; quiet: Msg }> {
+export async function tagesabschluss(sb: Any, uid: string, day: string): Promise<{ full: Msg; quiet: Msg; hinweis: Hinweis }> {
   const t = await today(sb, uid, day);
   const back = new Date(Date.parse(day + "T12:00:00Z") - 31 * 864e5).toISOString().slice(0, 10);
   const { data } = await sb.from("garmin_daily").select("day, sleep_seconds, sleep_end_min").eq("user_id", uid).gte("day", back);
@@ -115,9 +116,11 @@ export async function tagesabschluss(sb: Any, uid: string, day: string): Promise
     open.length ? `Offen: ${[...new Set(open)].join(", ")}` : null,
   ].filter(Boolean);
   const url = "/tagebuch?abschluss=1";
+  const full = { title: `Tagesabschluss · Belastung ${load} %`, body: lines.join("\n"), url };
   return {
-    full: { title: `Tagesabschluss · Belastung ${load} %`, body: lines.join("\n"), url },
+    full,
     quiet: { title: "Tagesabschluss", body: "Dein Tag ist bereit für den Abschluss.", url },
+    hinweis: { schluessel: `abend:${day}`, art: "abend", bereich: "heute", wichtigkeit: 4, titel: full.title, text: full.body, ursache: { link: { href: url, label: "Zum Tagesabschluss" } }, stunden: 10 },
   };
 }
 
@@ -156,7 +159,7 @@ function pulseOf(daily: Any[], day: string, maxHr: number | null): { rest: numbe
   return { rest, max };
 }
 
-export async function trainingMessages(sb: Any): Promise<{ user_id: string; full: Msg; quiet: Msg }[]> {
+export async function trainingMessages(sb: Any): Promise<{ user_id: string; full: Msg; quiet: Msg; hinweis: Hinweis }[]> {
   const { data, error } = await sb
     .from("garmin_activities")
     .select("user_id, activity_id, type_key, sport_override, sport_label, name, start_local, duration_s, avg_hr, max_hr, training_load, hr_zones, hr_fine, garmin_sets")
@@ -165,7 +168,7 @@ export async function trainingMessages(sb: Any): Promise<{ user_id: string; full
     .limit(10);
   if (error) throw new Error(error.message);
   const now = berlinNowMs();
-  const out: { user_id: string; full: Msg; quiet: Msg }[] = [];
+  const out: { user_id: string; full: Msg; quiet: Msg; hinweis: Hinweis }[] = [];
   for (const a of (data ?? []) as Any[]) {
     // Gleich als gemeldet markieren, damit kein zweiter Lauf dieselbe Einheit meldet
     await sb.from("garmin_activities").update({ notified_at: new Date().toISOString() }).eq("user_id", a.user_id).eq("activity_id", a.activity_id);
@@ -233,10 +236,12 @@ export async function trainingMessages(sb: Any): Promise<{ user_id: string; full
     }
 
     const url = `/training/einheit/${a.activity_id}`;
+    const full = { title: `${label} · ${durText(a.duration_s ?? 0)}`, body: [parts.join(" · "), ...coach].filter(Boolean).join("\n"), url };
     out.push({
       user_id: a.user_id,
-      full: { title: `${label} · ${durText(a.duration_s ?? 0)}`, body: [parts.join(" · "), ...coach].filter(Boolean).join("\n"), url },
+      full,
       quiet: { title: "Training ausgewertet", body: "Tippen für die Zusammenfassung.", url },
+      hinweis: { schluessel: `training:${a.activity_id}`, art: "training", bereich: "heute", wichtigkeit: 3, titel: full.title, text: full.body, ursache: { link: { href: url, label: "Zur Einheit" } }, stunden: 18 },
     });
   }
   return out;

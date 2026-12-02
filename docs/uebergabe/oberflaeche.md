@@ -1,11 +1,23 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
+Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+
+## Getränke-Tab und Gewicht neu (30.11., Wunsch der Nutzerin nach WaterMinder, Mockup freigegeben, PR #206)
+- Getränke: Tab `/getraenke` (`components/getraenke/`): Glas füllt sich (`DrinkGlass`), Schnelltasten Glas 250 ml, Flasche 500 ml, Kaffee 200 ml, „Mehr“ (`DrinkQuick`: ein Tipp trägt ein mit Rückgängig, langes Drücken öffnet das Blatt für Getränk und Menge), Wochenleiste, Serie ab 2 Tagen, Verlauf mit Löschen und Rückgängig. Karte `HeuteDrinkCard` oben auf Heute (nur heute) mit Link „Gewicht eintragen“. Zahl am Reiter = Flüssigkeit heute (`useDrinkBadge`). Leiste unten hat 6 Plätze. Neue Farbe `--water` `#8fb8d8`.
+- `lib/useDrinks.ts` gemeinsamer Hook (auch im Tagebuch `DrinkSection`), Ziel nach Training wie bisher.
+- Gewicht (`BodySection`): Eintragen im Blatt mit großem Wert, ± 0,1 und Zahlenfeld, Tag über „anderer Tag“, danach „x kg weniger/mehr als zuletzt“; Trend als Pfeil ohne Wertung; Schnitt über 7 Tage mit Einzelpunkten; 4 Wochen · 3 Monate · 1 Jahr; freundlicher Leerzustand. `?eintragen=gewicht` öffnet das Blatt. Keine Migration. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
+- Offen: Standardgrößen in Einstellungen, Wischen zum Löschen (jetzt ×-Knopf), Zielgewicht, Apple-Health-Import, Morgenerinnerung für Gewicht, schwebender Plus-Knopf (kollidiert mit Coach-Knopf).
+
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
 ## Einträge schlanker, Paket A Fundament (2.12., Wunsch der Nutzerin, freigegeben, Pakete strikt nacheinander)
 - Konzept: `docs/konzept-eintraege-schlanker.md`. Paket A ist rein additiv: Skala in `app/globals.css` (`--fs-*`, `--sp-*`, `--shadow-*`, `--dur-*`), `components/ui/Icon`, `Erfassen` (Gruppe, Zeile), `SegmentWahl`, `ChipWahl`, `Schrittwahl`, Ansicht `/bausteine` (Beispieldaten). Keine bestehende Seite geändert.
 - Nächster Schritt: Paket B (Check-in auf Segmente, Tagebuch als Zeilen) erst nach Prüfung von Paket A durch die Nutzerin.
 - Offen in Paket D: `--radius-control` (12) und alte Schriftgrößen, Pillen-Varianten, Textzeichen (› ✓ ×) auf die Skala ziehen.
+
+## Coach-Hinweise auf Heute und in Gesundheit (1.12., PR #208, Wunsch der Nutzerin)
+- `lib/hinweise.ts` (laden, gelesen, „Verstanden“), `components/heute/HinweisKarte.tsx` (Karte unter dem Gruß, wichtigster offen, „+ n weitere“, getippter Hinweis zuerst), `components/gesundheit/HinweisUrsache.tsx` (oben in Überblick: Wert, üblich, Kurve, Empfehlung, Warnhinweis), Punkt am Gesundheit-Symbol (`lib/navBadges.ts`), Coach › Hinweise mit Reiter „Mitteilungen“. Keine Karte für Tagesstart und Getränke.
+- Ohne die Tabelle (Migration) bleibt alles leer, nichts bricht. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
 
 ## Einrichtung beim ersten Start (30.11., Wunsch der Nutzerin „Ja so umsetzen“)
 - `components/SetupGate.tsx` (in `AuthGate`): 3 Schritte (Geburtsjahr, Bereiche, Wasserziel), jeweils „Später“, „Alles überspringen“. Kommt nur, wenn in `settings.data` weder `setupDone`, `birthYear`, `waterGoal` noch `features` stehen, also nie für das bestehende Konto (Geburtsjahr 1986 bleibt).
