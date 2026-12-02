@@ -2,6 +2,11 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 
+## Ringe in der Rosette (Heute)
+- `components/heute/ringItems.ts`: Werte aller Ringe (aus `RingRow` herausgelöst, gemeinsam genutzt). `Rosette` bekommt `ringe` (Energie, Schlaf, Belastung, Intensität, Stress; Readiness steht als Zahl in der Mitte, Zyklus ist die Rosette selbst) und zeichnet sie als dünne Kreise (3 px, Abstand 6) zwischen Kern und Blättern. Blattfuß `R0` und Zeichnung wachsen mit der Ringzahl, ohne Ringe (Zyklus-Seite) bleibt die Rosette wie vorher. Blätter sind kürzer (max. 52 statt 62).
+- Unter der Rosette eine Zeile je Ring mit Punkt in der Ringfarbe, Name und Zahl, Tipp öffnet die Detailseite.
+- `HeuteView` zeigt `RingRow` (Rondell) nur noch, wenn keine Rosette da ist (kein Zyklus oder kein Zyklustag). Der Zielkorridor der Belastung steht nicht mehr im Kreis, nur auf der Detailseite.
+
 ## Neues UI überall, Teil 2: Gesundheit
 - Krank: „Wie stark?“ als `SegmentWahl` (leicht bis sehr stark), Ja/Nein, „Schon vorbei?“ und „Ende“ als `ChipWahl` (44 px), frühere Krankheiten als `ErfassenGruppe` mit `ErfassenZeile` statt aufklappbarer Liste.
 - Verletzt: Stelle, Art, Wobei und Ende als `ChipWahl`, frühere Verletzungen als `ErfassenGruppe`.

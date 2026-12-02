@@ -14,6 +14,7 @@ import RecentActivities from "@/components/heute/RecentActivities";
 import ActivityQuestion from "@/components/heute/ActivityQuestion";
 import HinweisKarte from "@/components/heute/HinweisKarte";
 import Rosette from "@/components/heute/Rosette";
+import { ringItems } from "@/components/heute/ringItems";
 import SignHintCard from "@/components/heute/SignHintCard";
 import TwoCol, { useTwoCols } from "@/components/ui/TwoCol";
 import PullToRefresh from "@/components/ui/PullToRefresh";
@@ -84,7 +85,7 @@ export default function HeuteView() {
 
   return (
     <PullToRefresh onRefresh={refresh} busy={gsync.busy}>
-      {rosetteDa && <Rosette day={day} data={data!} rule={rule!} />}
+      {rosetteDa && <Rosette day={day} data={data!} rule={rule!} ringe={ringItems(day, data!, rule!, nowMinute, { showLoad: feat.tagesziel, showGarmin: feat.garmin, showCycle: false }).filter((it) => it.key !== "readiness")} />}
       <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} unten={rosetteDa} />
       {error && <p className="alert" role="alert">{error}</p>}
       {gsync.error && <p className="alert" role="alert">{gsync.error}</p>}
@@ -97,7 +98,7 @@ export default function HeuteView() {
       {isToday && <HeuteDrinkCard day={day} />}
       {isToday && <HinweisKarte />}
 
-      {data && rule && <RingRow day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} onCenter={setFocus} />}
+      {data && rule && !rosetteDa && <RingRow day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} onCenter={setFocus} />}
 
       {data && rule && (() => {
         const satz = <DaySentence focus={focus} day={day} data={data} rule={rule} nowMinute={nowMinute} isToday={isToday} showLoad={feat.tagesziel} />;
