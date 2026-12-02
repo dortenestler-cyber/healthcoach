@@ -370,7 +370,7 @@ function AfterCard({ unit, data, today }: { unit: Unit; data: Data; today: strin
               <span className="unit-after-value">
                 <strong>{r.value}</strong>
                 {r.range && (
-                  <span className={`chip-sm ${r.pos === "im" ? "chip-ok" : "chip-muted"}`}>
+                  <span className={`chip ${r.pos === "im" ? "chip-ok" : "chip-muted"}`}>
                     {r.pos ? `${r.pos === "im" ? "im Bereich" : r.pos === "unter" ? "unter" : "über"} ${r.range}` : r.range}
                   </span>
                 )}
@@ -382,7 +382,7 @@ function AfterCard({ unit, data, today }: { unit: Unit; data: Data; today: strin
       {cyc && (
         <div className="card-row list-line">
           <span>Zyklus am Trainingstag</span>
-          <span className="chip-sm chip-cycle">{cyc}</span>
+          <span className="chip chip-cycle">{cyc}</span>
         </div>
       )}
     </section>

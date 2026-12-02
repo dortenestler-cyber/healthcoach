@@ -366,19 +366,25 @@ button {
   gap: 8px;
 }
 
+/* Auswahl-Pille: eine Familie für alle Auswahlen (Paket F). Ruhe: Kachelgrund, gewählt: hell auf dunkel. */
 .pill {
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--text);
+  border: 0;
+  background: var(--card-2);
+  color: var(--text-2);
   border-radius: var(--radius-pill);
-  min-height: 36px;
-  padding: 0 12px;
-  font-size: var(--fs-small);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  font-family: inherit;
+  font-size: var(--fs-call);
+  font-weight: 500;
   cursor: pointer;
+  transition: background var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
+.pill:active { transform: scale(0.97); }
+.pill.pill-warn[aria-pressed="true"], .pill.pill-warn[aria-checked="true"] { background: var(--warn-bg); color: var(--warn-fg); }
 
 .pill-sm {
-  min-height: 32px;
+  min-height: 36px;
   font-size: var(--fs-small);
   padding: 0 10px;
 }
@@ -390,16 +396,15 @@ button {
   font-size: var(--fs-small);
 }
 
-.pill[aria-pressed="true"] {
-  background: var(--text);
-  border-color: var(--text);
+.pill[aria-pressed="true"], .pill[aria-checked="true"] {
+  background: var(--primary);
   color: var(--on-primary);
+  font-weight: 600;
 }
 
-/* Tap-Fläche mindestens 44 px, auch wenn die Pille kleiner aussieht */
-.pill { position: relative; }
-.pill::after { content: ""; position: absolute; inset: -4px 0; }
-.pill-sm::after { inset: -6px 0; }
+/* Tap-Fläche mindestens 44 px, auch bei der kleinen Pille */
+.pill-sm { position: relative; }
+.pill-sm::after { content: ""; position: absolute; inset: -4px 0; }
 
 /* Baustein Pille (components/ui/Pille.tsx, Konzept Einfach Paket 1) */
 .pille { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
@@ -1540,18 +1545,6 @@ button {
   color: var(--training-fg);
 }
 
-.pill.chip {
-  min-height: 44px;
-  padding: 0 14px;
-}
-
-.pill.chip[aria-pressed="true"] {
-  background: var(--warn-bg);
-  border-color: var(--warn-bg);
-  color: var(--warn-fg);
-  font-weight: 600;
-}
-
 .chart-card {
   text-decoration: none;
   color: var(--text);
@@ -2360,8 +2353,9 @@ body { overflow-x: clip; }
 .status-word { font-size: var(--fs-title); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--training); }
 .status-means { flex: 1; gap: 8px; min-width: 0; }
 .status-text { font-size: var(--fs-call); font-weight: 600; line-height: 1.4; color: var(--text); }
-.chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-pill); padding: 6px 12px; font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
-.chip-training { background: var(--training-bg); color: var(--training-fg); }
+/* Kennzeichen (nicht antippbar): eine Familie, Farbe über chip-ok, chip-warn, chip-muted, chip-cycle, chip-training */
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-pill); padding: 4px 12px; font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
+.chip-training { align-self: flex-start; background: var(--training-bg); color: var(--training-fg); }
 .chip-training strong { color: var(--text); }
 .contrib { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
 .contrib-row { display: flex; align-items: center; gap: 12px; background: var(--fill); border-radius: var(--radius-tile); padding: 10px 12px; min-height: 56px; }
@@ -2972,7 +2966,6 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .seg-step { width: 44px; padding: 0; font-size: var(--fs-head); }
 .seg-count { min-width: 2.2em; text-align: center; font-size: var(--fs-title); font-weight: 700; font-variant-numeric: tabular-nums; }
 .unit-after-value { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; text-align: right; }
-.chip-sm { display: inline-block; border-radius: var(--radius-pill); padding: 3px 10px; font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
 .chip-ok { background: var(--recovery-bg); color: var(--recovery-fg); }
 .chip-warn { background: var(--warn-bg); color: var(--warn-fg); }
 .chip-muted { background: var(--fill); color: var(--text-2); }
@@ -3312,11 +3305,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 
 /* Chips */
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.chip-w { min-height: 44px; padding: 0 var(--sp-4); border: 0; border-radius: var(--radius-pill); background: var(--card-2); color: var(--text-2); font-family: inherit; font-size: var(--fs-call); font-weight: 500; cursor: pointer; transition: background var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-.chip-w:active { transform: scale(0.97); }
-.chip-w-an { background: var(--primary); color: var(--on-primary); font-weight: 600; }
-.chip-w-an.chip-w-warn { background: var(--warn-bg); color: var(--warn-fg); }
-.chip-w:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.pill:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 /* Schritt-Wähler */
 .schritt { display: flex; align-items: center; justify-content: space-between; margin: var(--sp-2) 0; }
@@ -3327,8 +3316,8 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .schritt-zahl small { font-size: var(--fs-head); font-weight: 500; letter-spacing: 0; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  .seg-feld, .chip-w, .schritt-knopf, .erf-zeile, .erf-leiste i { transition: none; }
-  .seg-feld:active, .chip-w:active, .schritt-knopf:active { transform: none; }
+  .seg-feld, .pill, .schritt-knopf, .erf-zeile, .erf-leiste i { transition: none; }
+  .seg-feld:active, .pill:active, .schritt-knopf:active { transform: none; }
 }
 /* Getränke neu: Glas, Schnelltasten, Wochenleiste, Hinweis mit Rückgängig */
 .drink-glass { width: 96px; height: 132px; }

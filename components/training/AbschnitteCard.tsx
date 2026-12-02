@@ -121,7 +121,7 @@ export default function AbschnitteCard({ unit, data, onSaved }: { unit: Unit; da
         {dirty ? (
           <button type="button" className="btn btn-primary btn-44" disabled={busy} onClick={() => save(shown)}>Stimmt</button>
         ) : (
-          <span className="chip-sm chip-ok">bestätigt</span>
+          <span className="chip chip-ok">bestätigt</span>
         )}
       </div>
       <span className="meta">

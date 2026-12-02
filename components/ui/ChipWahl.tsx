@@ -1,7 +1,7 @@
 "use client";
 
 // Auswahl-Chips (Paket A): eine Familie für Sportart, Dauer, Symptome, Gewohnheiten.
-// einzeln: genau einer gewählt (wie Radio). mehrfach: beliebig viele. Mindestens 44 px hoch.
+// einzeln: genau einer gewählt (wie Radio). mehrfach: beliebig viele. Familie `.pill` (globals.css), mindestens 44 px hoch.
 export type Chip = { key: string; label: string; ton?: "warnung" };
 
 type Props = {
@@ -28,7 +28,7 @@ export default function ChipWahl({ optionen, gewaehlt, onChange, mehrfach, label
             role={mehrfach ? undefined : "radio"}
             aria-checked={mehrfach ? undefined : an}
             aria-pressed={mehrfach ? an : undefined}
-            className={"chip-w" + (an ? " chip-w-an" : "") + (an && o.ton === "warnung" ? " chip-w-warn" : "")}
+            className={"pill" + (o.ton === "warnung" ? " pill-warn" : "")}
             onClick={() => toggle(o.key)}
           >
             {o.label}
