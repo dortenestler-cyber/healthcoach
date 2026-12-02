@@ -2,6 +2,10 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 
+## Neues UI überall, Teil 4: Einstellungen, Kalender, Periode
+- `ChipWahl` statt eigener Pill-Gruppen: Fragen pro Tag (Einstellungen), Stärke der Periode (Nachtragen und Kalender), Krankheit und Gewohnheit im Kalender-Zeitraum.
+- Bewusst geblieben: native Auswahllisten für Uhrzeiten und CSV-Bereich (viele Einträge, iOS-Auswahl passt), `.segmented` für Umschalter und Reiter, `.pill`-Marken im Coach (Vorschläge, „Neu“, „Verstanden“) als Aktionen und Labels, `btn-soft` für „Abbrechen“.
+
 ## Neues UI überall, Teil 3: Training-Unterseiten
 - Bouldern (Schwierigkeit, Ergebnis), Karate (Bereich für neue Punkte), Kettlebell (Leichter/Wie geplant) und Auswertung (Sportart) nutzen `ChipWahl` statt eigener Pill-Gruppen.
 - Noch alt: Umschalter mit `.segmented` (Belastung, Ziel, Karate-Filter), Sportart-Zuordnung in `UnitDetail`, `.list-line` als reine Anzeigezeilen, `btn-soft` in `PlanView`.
