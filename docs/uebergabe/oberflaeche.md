@@ -10,6 +10,11 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Einträge schlanker, Paket A Fundament (2.12., Wunsch der Nutzerin, freigegeben, Pakete strikt nacheinander)
+- Konzept: `docs/konzept-eintraege-schlanker.md`. Paket A ist rein additiv: Skala in `app/globals.css` (`--fs-*`, `--sp-*`, `--shadow-*`, `--dur-*`), `components/ui/Icon`, `Erfassen` (Gruppe, Zeile), `SegmentWahl`, `ChipWahl`, `Schrittwahl`, Ansicht `/bausteine` (Beispieldaten). Keine bestehende Seite geändert.
+- Nächster Schritt: Paket B (Check-in auf Segmente, Tagebuch als Zeilen) erst nach Prüfung von Paket A durch die Nutzerin.
+- Offen in Paket D: `--radius-control` (12) und alte Schriftgrößen, Pillen-Varianten, Textzeichen (› ✓ ×) auf die Skala ziehen.
+
 ## Coach-Hinweise auf Heute und in Gesundheit (1.12., PR #208, Wunsch der Nutzerin)
 - `lib/hinweise.ts` (laden, gelesen, „Verstanden“), `components/heute/HinweisKarte.tsx` (Karte unter dem Gruß, wichtigster offen, „+ n weitere“, getippter Hinweis zuerst), `components/gesundheit/HinweisUrsache.tsx` (oben in Überblick: Wert, üblich, Kurve, Empfehlung, Warnhinweis), Punkt am Gesundheit-Symbol (`lib/navBadges.ts`), Coach › Hinweise mit Reiter „Mitteilungen“. Keine Karte für Tagesstart und Getränke.
 - Ohne die Tabelle (Migration) bleibt alles leer, nichts bricht. Geprüft: `tsc`, `npm run build`. Nicht im Browser.

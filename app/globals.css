@@ -3251,6 +3251,101 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .fokus-line-prog { stroke: var(--zone-3); stroke-dasharray: 2 5; opacity: 0.7; }
 .fokus-tipps { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 
+/* ===== Fundament Paket A (docs/konzept-eintraege-schlanker.md) =====
+   Skala für Schrift, Abstände, Tiefe und Bewegung. Neue Bausteine nutzen nur diese Stufen.
+   Bestehende Seiten werden in Paket B bis D umgestellt, hier ändert sich noch nichts Sichtbares. */
+:root {
+  --fs-display: 44px; /* 44/48 · 700 */
+  --fs-title: 28px; /* 28/34 · 700 */
+  --fs-head: 20px; /* 20/26 · 600 */
+  --fs-body: 16px; /* 16/22 */
+  --fs-call: 15px; /* 15/20 · 600 */
+  --fs-small: 13px; /* 13/18 */
+  --fs-group: 11px; /* 11/14 · 600 · Versalien */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --radius-pill: 999px;
+  --edge-top: inset 0 1px 0 rgba(255, 255, 255, 0.045); /* Lichtkante oben auf Karten */
+  --shadow-card: var(--edge-top), 0 0 0 1px rgba(255, 255, 255, 0.035);
+  --shadow-sheet: 0 -24px 64px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --dur-fast: 120ms;
+  --dur-mid: 200ms;
+  --dur-sheet: 280ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --water: #8fb8d8; /* Getränke */
+  --water-bg: #18252f;
+  --track: #12151a; /* Mulde hinter Segmenten */
+}
+
+.ic { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Gruppe und Zeile */
+.erf-gruppe { margin: 0 0 var(--sp-6); }
+.erf-kopf { display: flex; justify-content: space-between; margin: 0 var(--sp-2) var(--sp-2); font-size: var(--fs-group); line-height: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.erf-karte { background: var(--card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
+.erf-zeile { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: var(--sp-3) var(--sp-4); border: 0; background: transparent; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
+.erf-zeile + .erf-zeile::before { content: ""; position: absolute; top: 0; left: 70px; right: 0; border-top: 1px solid var(--line-soft); }
+.erf-zeile:active { background: rgba(255, 255, 255, 0.045); }
+.erf-zeile:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.erf-gedimmt { opacity: 0.5; }
+.erf-ico { width: 40px; height: 40px; border-radius: var(--radius-control); display: flex; align-items: center; justify-content: center; flex: none; background: var(--fill); color: var(--text-2); }
+.erf-ton-erholung { background: var(--recovery-bg); color: var(--recovery-fg); }
+.erf-ton-zyklus { background: var(--cycle-bg); color: var(--cycle-fg); }
+.erf-ton-blutung { background: var(--menses-bg); color: var(--menses-fg); }
+.erf-ton-training { background: var(--training-bg); color: var(--training-fg); }
+.erf-ton-warnung { background: var(--warn-bg); color: var(--warn-fg); }
+.erf-ton-wasser { background: var(--water-bg); color: var(--water); }
+.erf-ton-medikament { background: var(--mobility-bg); color: var(--mobility-fg); }
+.erf-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.erf-text b { font-size: var(--fs-body); line-height: 22px; font-weight: 600; }
+.erf-text > span { font-size: var(--fs-small); line-height: 18px; color: var(--muted); }
+.erf-leiste { display: block; height: 4px; margin-top: var(--sp-2); border-radius: 2px; background: var(--fill); overflow: hidden; }
+.erf-leiste i { display: block; height: 100%; border-radius: 2px; background: var(--water); transition: width var(--dur-mid) var(--ease-out); }
+.erf-wert { text-align: right; font-size: var(--fs-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+.erf-wert small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.erf-ok, .erf-plus { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+.erf-ok { background: var(--recovery-bg); color: var(--recovery-fg); }
+.erf-plus { box-shadow: inset 0 0 0 1.5px var(--line); color: var(--text-2); }
+.erf-weiter { color: var(--axis); display: flex; flex: none; }
+
+/* Segmente */
+.seg-block { margin: var(--sp-4) 0; }
+.seg-kopf { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.seg-kopf b { font-size: var(--fs-body); font-weight: 600; }
+.seg-wort { font-size: 14px; font-weight: 600; color: var(--recovery-fg); }
+.seg-offen { color: var(--muted); font-weight: 400; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--track); border-radius: var(--radius-tile); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4); }
+.seg-feld { flex: 1; min-height: 48px; border: 0; border-radius: 14px; background: transparent; color: var(--axis); font-family: inherit; font-size: var(--fs-call); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.seg-kompakt .seg-feld { min-height: 36px; font-size: var(--fs-small); }
+.seg-feld:active { transform: scale(0.97); }
+.seg-feld[aria-checked="true"] { background: var(--primary); color: var(--on-primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+.seg-feld:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.seg-enden { display: flex; justify-content: space-between; padding: 6px 6px 0; font-size: 12px; color: var(--muted); }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.chip-w { min-height: 44px; padding: 0 var(--sp-4); border: 0; border-radius: var(--radius-pill); background: var(--card-2); color: var(--text-2); font-family: inherit; font-size: var(--fs-call); font-weight: 500; cursor: pointer; transition: background var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.chip-w:active { transform: scale(0.97); }
+.chip-w-an { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.chip-w-an.chip-w-warn { background: var(--warn-bg); color: var(--warn-fg); }
+.chip-w:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Schritt-Wähler */
+.schritt { display: flex; align-items: center; justify-content: space-between; margin: var(--sp-2) 0; }
+.schritt-knopf { width: 64px; height: 64px; border: 0; border-radius: 20px; background: var(--fill); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; transition: transform var(--dur-fast) var(--ease-out); }
+.schritt-knopf:active { transform: scale(0.95); }
+.schritt-knopf:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.schritt-zahl { font-size: 56px; line-height: 60px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.schritt-zahl small { font-size: 18px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-feld, .chip-w, .schritt-knopf, .erf-zeile, .erf-leiste i { transition: none; }
+  .seg-feld:active, .chip-w:active, .schritt-knopf:active { transform: none; }
+}
 /* Getränke neu: Glas, Schnelltasten, Wochenleiste, Hinweis mit Rückgängig */
 .drink-glass { width: 96px; height: 132px; }
 .drink-glass-small { width: 58px; height: 80px; flex: none; }
