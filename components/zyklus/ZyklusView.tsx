@@ -243,6 +243,13 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
 
       {zeigt("perioden") && <CycleHistory teil="perioden" today={today} diary={longDiary} flashes={flashes} showFlashes={showFlashes} />}
 
+      <Link href="/zyklus/jahresring" className="card card-link-row">
+        <span className="stack">
+          <span className="row-strong">Jahresring</span>
+        </span>
+        <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
+      </Link>
+
       <Link href="/gesundheit" className="card card-link-row">
         <span className="stack">
           <span className="row-strong">Weitere Muster und Gewohnheiten</span>

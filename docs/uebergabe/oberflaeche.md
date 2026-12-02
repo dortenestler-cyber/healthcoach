@@ -10,6 +10,11 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Jahresring-Poster (2.12., Entwurfs-PR)
+- Seite `/zyklus/jahresring` (`components/zyklus/Jahresring.tsx`, `lib/jahresring.ts`), Einstieg als Zeile unten auf Zyklus. Ein Ring je Zyklus (älterster innen, bis 13), Zyklus = voller Kreis, Tag 1 oben, Helligkeit = Readiness (`computeTarget` + `readinessFrom` je Tag), rosa Punkte an Blutungstagen, kommende Tage als Mulde. Überschrift nennt den Zyklustag mit dem besten Schnitt (ab 3 Zyklen).
+- „Als Bild teilen“: SVG mit festen Farben auf Canvas (1080 × 1350), Teilen-Blatt oder Download. Daten: `loadInsightData(430)`. Keine Migration, keine Funktion.
+- Ungeprüft: echte Daten (Test mit künstlichen Zyklen), Teilen auf dem iPhone. Nächster Schritt: Uhr-Fassung (`watchface/`, Rolle Daten) nach Freigabe. Wartet auf: Merge von Dodo.
+
 ## Einträge schlanker, Paket F Rest angleichen (2.12., Entwurfs-PR)
 - Textzeichen › ‹ ✕ ✓ in 30 Dateien durch `Icon` (weiter, zurueck, schliessen, haken) ersetzt; Rest nur noch Karate-Markierungen (`MARK`) und Texte in Row-Notizen.
 - Tagebuch: neue Gruppe „Gesundheit“ mit Zeilen Medikamente (`DayIntakes`, Blatt mit Liste und Bedarfs-Zählern), Wadenzucken und Krämpfe (`MuscleSection`, Blatt, Einträge als eigene Blätter), Krank oder verletzt (`KrankRow`, öffnet Gesundheit › Krank & verletzt). Hitzewallungen jetzt Zeile in der Gruppe Körper (`FlashCounter`, Blatt mit − und +).
