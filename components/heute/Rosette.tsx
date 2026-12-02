@@ -1,0 +1,113 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { computeTarget, type Data } from "@/lib/insights";
+import { PHASES, readinessFrom, type DayRule } from "@/lib/cycle";
+
+// Rhythmus-Rosette (Paket D, Pitch Stufe 2 „Lebendig“ mit den Zustandsmarken aus Stufe 3):
+// ein Blatt je Zyklustag, Länge und Helligkeit sind die Readiness dieses Tages (mehr ist heller), heute steht oben,
+// kommende Tage sind Punkte. Marken: Funke am Eisprung (geschätzt), Amber-Punkt an Symptomtagen, heller Halo am Bestwert,
+// rosa Fuß an Blutungstagen. Bewegung: Aufblühen beim Öffnen, sanfte Welle im Atemtakt, der Kern schlägt im Takt des Ruhepulses.
+// Bei „Bewegung reduzieren“ steht alles still, die Marken bleiben. Zahl und Wort stehen immer in der Mitte.
+const addDays = (iso: string, n: number) => {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+const de1 = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const C = 120;
+const R0 = 40; // Fuß der Blätter
+const pol = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)] as const;
+const farbe = (v: number) => (v < 3 ? "var(--recovery-1)" : v < 5 ? "var(--recovery-2)" : v < 6.5 ? "var(--recovery-3)" : v < 8.5 ? "var(--recovery-4)" : "var(--recovery-5)");
+
+type Tag = { n: number; iso: string; art: "vorbei" | "heute" | "kommt"; wert: number | null; blut: boolean; symptom: boolean };
+
+export default function Rosette({ day, data, rule }: { day: string; data: Data; rule: DayRule }) {
+  const c = rule.cycle;
+  const [wahl, setWahl] = useState<number | null>(null);
+  const L = Math.max(21, Math.min(45, c.length), c.cycleDay ?? 0);
+
+  const tage = useMemo<Tag[]>(() => {
+    if (c.cycleDay === null) return [];
+    return Array.from({ length: L }, (_, k) => {
+      const n = k + 1;
+      const iso = addDays(day, n - (c.cycleDay as number));
+      const art: Tag["art"] = n < c.cycleDay! ? "vorbei" : n === c.cycleDay ? "heute" : "kommt";
+      let wert: number | null = null;
+      if (art !== "kommt") {
+        const t = computeTarget(iso, data);
+        const r = readinessFrom(t);
+        wert = t.pause || r.missing ? null : r.value;
+      }
+      const e = data.diary.find((d) => d.day === iso && !d.garminOnly);
+      const d2 = data.diary.find((d) => d.day === iso);
+      return { n, iso, art, wert, blut: (d2?.bleeding ?? 0) > 0, symptom: !!e && Object.values(e.symptoms ?? {}).some((v) => v > 0) };
+    });
+  }, [day, data, c.cycleDay, L]);
+
+  if (c.cycleDay === null || !tage.length) return null;
+  const werte = tage.filter((t) => t.wert !== null);
+  const best = werte.length >= 3 ? werte.reduce((a, b) => ((b.wert as number) > (a.wert as number) ? b : a)) : null;
+  const ruhepuls = data.daily.find((r) => r.day === day)?.resting_hr ?? null;
+  const takt = ruhepuls && ruhepuls > 35 && ruhepuls < 140 ? 60 / ruhepuls : 1.1;
+  const aktiv = tage.find((t) => t.n === (wahl ?? c.cycleDay)) ?? tage[0];
+  const warn = rule.level === "warnzeichen";
+  const mitte = warn || rule.readiness.missing ? "–" : de1(rule.readiness.value);
+  const aura = c.phase === "menstruation" ? "var(--menses-bg)" : c.phase === "luteal-frueh" || c.phase === "luteal-spaet" ? "var(--cycle-bg)" : "var(--recovery-bg)";
+  const winkel = (n: number) => ((n - (c.cycleDay as number)) * 360) / L;
+
+  const text = (t: Tag) =>
+    [`Zyklustag ${t.n}`, t.art === "kommt" ? "noch offen" : t.wert === null ? "kein Wert" : `Readiness ${de1(t.wert)}`, t.symptom ? "Symptome" : "", t.blut ? "Blutung" : "", c.ovDay === t.n ? "Eisprung (geschätzt)" : "", best?.n === t.n ? "Bestwert" : ""].filter(Boolean).join(" · ");
+
+  return (
+    <section className="card rosette-karte" aria-label="Dein Rhythmus">
+      <div className="card-row">
+        <h2>Dein Rhythmus</h2>
+        <Link href="/zyklus" className="settings-link">Zyklus ›</Link>
+      </div>
+      <span className="meta">Zyklustag {c.cycleDay} von {L}{c.phase ? " · " + PHASES[c.phase].label : ""}</span>
+      <div className="rosette" style={{ ["--aura" as string]: aura, ["--takt" as string]: takt.toFixed(2) + "s" }}>
+        <svg viewBox="0 0 240 240" role="group" aria-label={`Rhythmus-Rosette, ${L} Zyklustage, heute Tag ${c.cycleDay}`}>
+          <circle className="rosette-kern" cx={C} cy={C} r="30" fill="none" stroke="var(--recovery-fg)" strokeWidth="1" opacity="0.35" />
+          <g className="rosette-atem">
+            {tage.map((t) => {
+              const a = winkel(t.n);
+              if (t.art === "kommt") {
+                const [x, y] = pol(a, 64);
+                return <circle key={t.n} cx={x} cy={y} r="1.8" fill="var(--axis)" />;
+              }
+              const len = t.wert === null ? 8 : 12 + (t.wert / 10) * 50;
+              const [x1, y1] = pol(a, R0);
+              const [x2, y2] = pol(a, R0 + len);
+              const [hx, hy] = pol(a, R0 + len);
+              return (
+                <g key={t.n} className="rosette-blatt" style={{ ["--i" as string]: t.n }}>
+                  {best?.n === t.n && <circle cx={hx} cy={hy} r="9" fill="var(--recovery-fg)" opacity="0.28" />}
+                  {t.blut && (() => { const [bx, by] = pol(a, 31); return <line x1={bx} y1={by} x2={x1} y2={y1} stroke="var(--menses-fg)" strokeWidth="5.5" strokeLinecap="round" />; })()}
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={t.wert === null ? "var(--fill)" : farbe(t.wert)} strokeWidth="5.5" strokeLinecap="round" />
+                  {t.art === "heute" && <circle cx={pol(a, R0 + len + 11)[0]} cy={pol(a, R0 + len + 11)[1]} r="2.6" fill="var(--text)" />}
+                </g>
+              );
+            })}
+          </g>
+          {tage.map((t) => {
+            const a = winkel(t.n);
+            return (
+              <g key={"m" + t.n}>
+                {t.symptom && <circle cx={pol(a, 110)[0]} cy={pol(a, 110)[1]} r="3" fill="var(--warn)" />}
+                {c.ovDay === t.n && (() => { const [sx, sy] = pol(a, 118); return <path d={`M${sx} ${sy - 6}L${sx + 1.6} ${sy - 1.6}L${sx + 6} ${sy}L${sx + 1.6} ${sy + 1.6}L${sx} ${sy + 6}L${sx - 1.6} ${sy + 1.6}L${sx - 6} ${sy}L${sx - 1.6} ${sy - 1.6}Z`} fill="var(--cycle-fg)" />; })()}
+                <circle cx={pol(a, 74)[0]} cy={pol(a, 74)[1]} r="15" fill="transparent" tabIndex={0} role="button" aria-label={text(t)} aria-pressed={aktiv.n === t.n} className="rosette-treffer" onClick={() => setWahl(t.n)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setWahl(t.n); } }} />
+              </g>
+            );
+          })}
+        </svg>
+        <div className="rosette-mitte">
+          <b>{mitte}</b>
+          <span>{warn ? "Hinweis" : rule.readiness.label}</span>
+        </div>
+      </div>
+      <p className="rosette-text" role="status">{text(aktiv)}</p>
+    </section>
+  );
+}

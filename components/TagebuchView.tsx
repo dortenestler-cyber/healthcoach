@@ -23,6 +23,7 @@ import DrinkSection from "@/components/tagebuch/DrinkSection";
 import WeightRow from "@/components/tagebuch/WeightRow";
 import TrainingRow from "@/components/tagebuch/TrainingRow";
 import { useFeatures } from "@/lib/prefs";
+import { useBlatt } from "@/lib/useBlatt";
 import EditSheet from "@/components/ui/EditSheet";
 import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
 import { BlutungBlatt, StaerkeBlatt, GewohnheitenBlatt } from "@/components/tagebuch/EintragBlaetter";
@@ -114,6 +115,9 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
   }, [load]);
 
   const changed = () => setDirty(true);
+  useBlatt("symptome", () => setBlatt2("symptome"));
+  useBlatt("blutung", () => setBlatt2("blutung"));
+  useBlatt("gewohnheiten", () => setBlatt2("gewohnheiten"));
   const setLevel = (key: string, v: number) => {
     setSymptoms((s) => ({ ...s, [key]: v }));
     changed();

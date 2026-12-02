@@ -6,6 +6,7 @@ import { useDrinks } from "@/lib/useDrinks";
 import { ErfassenZeile } from "@/components/ui/Erfassen";
 import EditSheet from "@/components/ui/EditSheet";
 import Icon, { type IconName } from "@/components/ui/Icon";
+import { useBlatt } from "@/lib/useBlatt";
 import { amountText, DRINK_LABEL, fmtAmount, isLate, timeOf, type DrinkKind } from "@/lib/drinks";
 
 // Getränke eines Tages (Paket C): eine Zeile mit Stand gegen das Ziel, Tipp öffnet das Blatt mit Kacheln.
@@ -26,6 +27,7 @@ export default function DrinkSection({ day }: { day: string }) {
   const [zeit, setZeit] = useState(false);
   const [letzte, setLetzte] = useState<{ id: string; text: string } | null>(null);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  useBlatt("getraenke", () => setOpen(true));
   useEffect(() => {
     if (!letzte) return;
     const t = setTimeout(() => setLetzte(null), 5000);

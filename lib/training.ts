@@ -53,7 +53,7 @@ export const isoWeekday = (d: Date) => ((d.getDay() + 6) % 7) + 1;
 export const fromIso = (s: string) => new Date(s + "T12:00:00");
 
 // trainingDaysGoal: Trainingstage pro Woche (Karte Trainingstage), Startwert 4
-export type Settings = { trainingDaysGoal?: number; examDate?: string; favSports?: string[]; [k: string]: unknown };
+export type Settings = { trainingDaysGoal?: number; examDate?: string; favSports?: string[]; quickActions?: string[]; [k: string]: unknown };
 export const DEFAULT_TRAINING_DAYS = 4;
 
 export async function loadSettings(sb: SupabaseClient): Promise<Settings> {
