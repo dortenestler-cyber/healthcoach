@@ -10,6 +10,11 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Neues UI überall, Teil 1: Zyklus (2.12., Entwurfs-PR, Wunsch der Nutzerin)
+- Reihenfolge der Umstellung: 1 Zyklus, 2 Gesundheit, 3 Training-Unterseiten, 4 Einstellungen, Kalender, Verlauf, Wert-Seiten.
+- Zyklus: Rosette (`Rosette`, Link „Jahresring“) ersetzt Phasenring und Phasen-Symbole; die große Überschrift „Zyklustag | Phase“ ist durch eine Zeile „Nächste Periode“ (`ErfassenZeile`) ersetzt, die Phasenkarte hat ein Kennzeichen „Du bist hier“, die Messwert-Auswahl nutzt `ChipWahl`. Der Link-Block „Jahresring“ unten entfällt (steht im Kopf der Rosette).
+- Toter Code: CSS `.cycle-title*`, `.phase-card*`, `.ring-hero` und `CycleRing` (Datei bleibt für `arcs4`/`phase4Of`) können später raus.
+
 ## Heute ohne Gruß, Rosette zuerst (2.12., Entwurfs-PR, Wunsch der Nutzerin)
 - `DayHead`: Der Gruß ist nur noch für Screenreader (`sr-only`). Mit Rosette steht sie als erste Karte, darunter der Kopf mit Datum ‹ ›, Zahnrad und Sync-Punkt (`unten`, ohne Farbverlauf); ohne Zyklusdaten steht der Kopf wie bisher oben.
 - CLAUDE.md, Absatz Heute, angepasst.
