@@ -7,6 +7,7 @@ import DayHead from "@/components/heute/DayHead";
 import RingRow from "@/components/heute/RingRow";
 import DaySentence from "@/components/heute/DaySentence";
 import Tagesempfehlung from "@/components/heute/Tagesempfehlung";
+import HeuteDrinkCard from "@/components/getraenke/HeuteDrinkCard";
 import GlanceTiles from "@/components/heute/GlanceTiles";
 import TodayAgenda from "@/components/heute/TodayAgenda";
 import RecentActivities from "@/components/heute/RecentActivities";
@@ -90,6 +91,7 @@ export default function HeuteView() {
         </p>
       )}
 
+      {isToday && <HeuteDrinkCard day={day} />}
       {isToday && <HinweisKarte />}
 
       {data && rule && <RingRow day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} onCenter={setFocus} />}

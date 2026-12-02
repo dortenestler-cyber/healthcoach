@@ -69,6 +69,11 @@
   /* Schlaf: neutral, keine eigene Bedeutungsfarbe */
   --sleep: #e5e7eb;
 
+  /* Getränke: ruhiges Hellblau, nur für Wasser und Flüssigkeit */
+  --water: #8fb8d8;
+  --water-2: #6f9cbf;
+  --water-bg: #18252f;
+
   /* Stress: Türkis, höher = heller. Nie allein, immer mit Zahl und Wort */
   --stress: #45c4c0;
   --stress-bg: #12302f;
@@ -231,8 +236,9 @@ button {
   max-width: 480px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 8px 6px 10px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 8px 2px 10px;
 }
 
 .tab {
@@ -3245,6 +3251,40 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .fokus-line-prog { stroke: var(--zone-3); stroke-dasharray: 2 5; opacity: 0.7; }
 .fokus-tipps { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 
+/* Getränke neu: Glas, Schnelltasten, Wochenleiste, Hinweis mit Rückgängig */
+.drink-glass { width: 96px; height: 132px; }
+.drink-glass-small { width: 58px; height: 80px; flex: none; }
+.drink-glass-edge { fill: none; stroke: var(--line); stroke-width: 2.5; }
+.drink-glass-fill { fill: var(--water); }
+.drink-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.drink-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: inherit; text-decoration: none; }
+.drink-card .drink-keys { margin-top: 12px; }
+.drink-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.drink-key { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; border: 0; border-radius: 18px; background: var(--card-2); color: var(--text); cursor: pointer; font: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.drink-key strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.drink-key span { font-size: 12px; color: var(--muted); }
+.drink-key:active { background: var(--fill); }
+.drink-keys-compact .drink-key { min-height: 52px; }
+.drink-week { display: flex; justify-content: space-between; }
+.drink-week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.drink-ring-track { fill: none; stroke: var(--ring-track); stroke-width: 3.5; }
+.drink-ring { fill: none; stroke: var(--water); stroke-width: 3.5; stroke-linecap: round; }
+.nav-badge-water { background: var(--water); }
+.toast { position: fixed; z-index: 30; left: 16px; right: 16px; max-width: 448px; margin: 0 auto; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+.toast-action { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--water); font: inherit; font-weight: 600; cursor: pointer; }
+@media (min-width: 768px) { .toast { bottom: 24px; } }
+
+/* Gewicht: Eingabeblatt mit großem Wert */
+.weight-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.weight-value { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.weight-value input { width: 100%; max-width: 190px; text-align: center; border: 0; background: none; color: var(--text); font: inherit; font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.weight-value input:focus { outline: 2px solid var(--line-strong); border-radius: 12px; }
+.weight-step { width: 56px; height: 56px; border-radius: 28px; border: 0; background: var(--fill); color: var(--text); font-size: 26px; cursor: pointer; }
+.weight-sub { text-align: center; }
+.weight-arrow { font-size: 22px; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.chart-dot { fill: var(--muted); opacity: 0.7; }
+.unit { font-size: 16px; font-weight: 500; color: var(--muted); }
+.drink-weight-link { margin-top: 0; text-decoration: none; }
 /* Coach-Hinweise (Heute, Gesundheit): Rand in der Farbe des Themas, Text immer dabei */
 .hinweis { gap: 10px; border: 1px solid var(--line-soft); }
 .hinweis[data-bereich="gesundheit"] { border-color: var(--warn-mid); }
