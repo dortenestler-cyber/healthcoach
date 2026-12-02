@@ -22,6 +22,7 @@ Einstellungen in Garmin Connect:
 - Layout
 - Wert für jedes Feld
 - Farbmodus: Einfarbig, Bedeutung (jeder Wert in der Farbe seiner Familie) oder Nacht
+- Zyklus-Rosette am Rand: ein Strich je Zyklustag, Länge und Helligkeit zeigen die Erholung des Tages, heute steht oben (aus)
 - Nacht automatisch zur Schlafenszeit
 - Ort für die Sonnenzeiten, falls die Uhr keine Position kennt
 

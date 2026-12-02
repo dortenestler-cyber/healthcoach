@@ -1,6 +1,12 @@
 # Übergabe · Daten (DA)
 Belegt: frei
-Zuletzt aktualisiert: 2026-11-28 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
+Zuletzt aktualisiert: 2026-12-02 · Sitzung: https://claude.ai/code/session_017zWr1UokKQcrMm9FtYMWK1
+
+## Uhr-Fassung der Rosette (2.12., Entwurfs-PR, Wunsch der Nutzerin, von der Oberflächen-Sitzung gebaut)
+- `watch` `today`/`compact` liefert `rosette` (Zeichenkette, eine Ziffer 0–9 je Zyklustag bis heute, `-` ohne Daten) und `cycleLen`. Rechnung wie `targetScore` für heute; vergangene Tage ohne Check-in, daher leichte Abweichung zur App. Scheitert sie, bleibt `rosette` null.
+- Zifferblatt: Schalter `rosette` (Garmin Connect, Standard aus), `FaceView.drawRosette` zeichnet einen Strich je Zyklustag am Rand, heute oben, kommende Tage Punkte; Farbmodus Bedeutung = Salbei, sonst Grau, Nacht dimmt.
+- Store: Screenshot `6-zyklus-rosette.jpg` (Vorschau `watchface/tools/datenraster.html?rosette=1`, Beispieldaten), Beschreibung ergänzt.
+- Ungeprüft: Kompilieren (Lauf „Uhr-App bauen“), `deno check`, Lesbarkeit an der Uhr (Strich-Anzeigen links/rechts und Linien nahe am Rand). Wartet auf: Merge, Läufe Funktionen und Uhr-App, Upload durch Nutzerin.
 
 ## Coach-Hinweise speichern (1.12., PR #208, Wunsch der Nutzerin)
 - Migration `20261205090000_coach_hinweise`: Tabelle `coach_hinweise` (schluessel eindeutig je Konto, art, bereich heute/gesundheit, wichtigkeit, titel, text, ursache jsonb, gueltig_bis, gelesen_am, erledigt_am), RLS.

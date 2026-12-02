@@ -15,6 +15,9 @@
     <setting propertyKey="@Properties.nauto" title="@Strings.N_nauto">
         <settingConfig type="boolean"/>
     </setting>
+    <setting propertyKey="@Properties.rosette" title="@Strings.N_rosette">
+        <settingConfig type="boolean"/>
+    </setting>
     <setting propertyKey="@Properties.f_o1" title="@Strings.N_f_o1">
         <settingConfig type="list">
             <listEntry value="0">@Strings.T0</listEntry>

@@ -47,6 +47,7 @@ class FaceView extends WatchUi.WatchFace {
     // Farbmodus: 0 Einfarbig, 1 Bedeutung (Farbe aus der Familie des Werts), 2 Nacht (alles gedimmt)
     var cmode = 0;
     var nightAuto = false;
+    var rosetteOn = false;
     var night = false;
     var gaugeL = 1;
     var gaugeR = 2;
@@ -90,6 +91,13 @@ class FaceView extends WatchUi.WatchFace {
             na = null;
         }
         nightAuto = (na == true);
+        var ro = null;
+        try {
+            ro = Application.Properties.getValue("rosette");
+        } catch (e) {
+            ro = null;
+        }
+        rosetteOn = (ro == true);
         gaugeL = prop("g_l", 1);
         gaugeR = prop("g_r", 2);
         loc = null;
@@ -205,6 +213,9 @@ class FaceView extends WatchUi.WatchFace {
         }
         ctx[:loc] = loc;
 
+        if (rosetteOn) {
+            drawRosette(dc, w, hc);
+        }
         var t = hhmm(clock.hour, clock.min, settings.is24Hour);
         var noKey = hc == null && !hasToken();
         if (layout == 1) {
@@ -212,6 +223,66 @@ class FaceView extends WatchUi.WatchFace {
         } else {
             drawA(dc, w, cx, hc, ctx, now, t, clock, noKey);
         }
+    }
+
+    // ---------- Zyklus-Rosette: ein Strich je Zyklustag am Rand, heute oben.
+    // Länge und Helligkeit = Readiness (Ziffer 0–9 aus der Kurzübersicht), "-" ohne Daten, kommende Tage als Punkte.
+    // Der Farbmodus "Bedeutung" färbt in Salbei, sonst Grau. Nacht dimmt wie alles andere.
+    function drawRosette(dc, w, hc) {
+        if (hc == null) {
+            return;
+        }
+        var s = hc["rosette"];
+        var len = hc["cycleLen"];
+        var cd = hc["cycleDay"];
+        if (!(s instanceof String) || len == null || cd == null) {
+            return;
+        }
+        var n = len.toNumber();
+        var today = cd.toNumber();
+        if (n < today) {
+            n = today;
+        }
+        if (n < 21) {
+            n = 21;
+        }
+        if (n > 45) {
+            n = 45;
+        }
+        var cx = w / 2;
+        var ro = w / 2 - S(3);
+        var step = 2.0 * Math.PI / n;
+        var sage = [0x34775A, 0x34775A, 0x3F9068, 0x3F9068, 0x52B788, 0x52B788, 0x8FD5B0, 0x8FD5B0, 0xC2EBD5, 0xC2EBD5];
+        var gray = [0x34353A, 0x3E3F44, 0x4A4B50, 0x5A5C61, 0x6C6E73, 0x7E8085, 0x9C9EA3, 0xB4B5B3, 0xCFD0CB, 0xE4E5DF];
+        dc.setPenWidth(S(3));
+        for (var i = 1; i <= n; i++) {
+            var a = (i - today) * step;
+            var sn = Math.sin(a);
+            var cs = Math.cos(a);
+            if (i > today) {
+                dc.setColor(C(GHOST), Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(cx + (ro - S(2)) * sn, cx - (ro - S(2)) * cs, 1);
+                continue;
+            }
+            var d = -1;
+            if (i <= s.length()) {
+                var v = s.substring(i - 1, i).toNumber();
+                if (v != null) {
+                    d = v;
+                }
+            }
+            var ln = S(4 + (d < 0 ? 0 : d) * 0.9);
+            var col = SEG_OFF;
+            if (d >= 0) {
+                col = (cmode == 1) ? sage[d] : gray[d];
+            }
+            if (i == today) {
+                col = (cmode == 1) ? 0xC2EBD5 : TIME_ON;
+            }
+            dc.setColor(C(col), Graphics.COLOR_TRANSPARENT);
+            dc.drawLine(cx + (ro - ln) * sn, cx - (ro - ln) * cs, cx + ro * sn, cx - ro * cs);
+        }
+        dc.setPenWidth(1);
     }
 
     // ---------- Layout A: Ruhiges Raster

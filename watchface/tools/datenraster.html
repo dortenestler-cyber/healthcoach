@@ -6,7 +6,7 @@
 <!--
   Zeichnet das Zifferblatt "Datenraster" (Layout A und C) mit denselben Maßen wie watchface/source/FaceView.mc
   (344-px-Raster, skaliert auf 454 px). Nur für die Store-Screenshots (tools/store_bilder.js), Werte sind Beispieldaten.
-  Aufruf: datenraster.html?layout=A|C&color=mono|meaning|night&aod=1
+  Aufruf: datenraster.html?layout=A|C&color=mono|meaning|night&aod=1&rosette=1
 -->
 <style>
 @font-face { font-family: "Share Tech Mono"; src: url("ShareTechMono-Regular.ttf"); }
@@ -105,6 +105,26 @@ body { margin: 0; background: #000; }
     add(`<div class="a" style="left:0;right:0;top:${cy}px;transform:translateY(-50%);text-align:center;font-size:${FONT.mono}px;line-height:1;white-space:pre;letter-spacing:0.1em">` +
       `<span style="position:relative"><span style="position:absolute;left:0;color:${GHOST}">   88.88</span><span style="position:relative;color:${dim(BRIGHT)}">DO 26.11</span></span></div>`);
   }
+
+  // Zyklus-Rosette wie FaceView.drawRosette (Beispiel: Zyklustag 17 von 28)
+  function rosette() {
+    const str = "77534556778896427", n = 28, today = 17;
+    const sage = ["#34775A", "#34775A", "#3F9068", "#3F9068", "#52B788", "#52B788", "#8FD5B0", "#8FD5B0", "#C2EBD5", "#C2EBD5"];
+    const gray = ["#34353A", "#3E3F44", "#4A4B50", "#5A5C61", "#6C6E73", "#7E8085", "#9C9EA3", "#B4B5B3", "#CFD0CB", "#E4E5DF"];
+    const ro = W / 2 - S(3), step = 2 * Math.PI / n;
+    let svg = "";
+    for (let i = 1; i <= n; i++) {
+      const a = (i - today) * step, sn = Math.sin(a), cs = Math.cos(a);
+      if (i > today) { svg += `<circle cx="${W / 2 + (ro - S(2)) * sn}" cy="${W / 2 - (ro - S(2)) * cs}" r="1" fill="${GHOST}"/>`; continue; }
+      const ch = str[i - 1], d = ch === undefined || ch === "-" ? -1 : Number(ch);
+      const ln = S(4 + (d < 0 ? 0 : d) * 0.9);
+      let c = d >= 0 ? (COLOR === "meaning" ? sage[d] : gray[d]) : SEG_OFF;
+      if (i === today) c = COLOR === "meaning" ? "#C2EBD5" : TIME_ON;
+      svg += `<line x1="${W / 2 + (ro - ln) * sn}" y1="${W / 2 - (ro - ln) * cs}" x2="${W / 2 + ro * sn}" y2="${W / 2 - ro * cs}" stroke="${dim(c)}" stroke-width="${S(3)}"/>`;
+    }
+    add(`<svg class="a" style="left:0;top:0" width="${W}" height="${W}">${svg}</svg>`);
+  }
+  if (q.get("rosette") === "1" && !AOD) rosette();
 
   if (AOD) {
     const u = W / 454;

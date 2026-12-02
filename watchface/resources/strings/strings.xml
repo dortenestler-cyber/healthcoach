@@ -70,5 +70,6 @@
     <string id="M0">Einfarbig</string>
     <string id="M1">Bedeutung</string>
     <string id="M2">Nacht</string>
+    <string id="N_rosette">Zyklus-Rosette am Rand</string>
     <string id="N_nauto">Nacht automatisch zur Schlafenszeit</string>
 </strings>
