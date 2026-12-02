@@ -1,5 +1,6 @@
 "use client";
 
+import ChipWahl from "@/components/ui/ChipWahl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -133,13 +134,7 @@ export default function PeriodBackfill({ onChanged }: { onChanged: () => void })
       </div>
       <div className="card-row">
         <span className="row-label">Stärke</span>
-        <div className="pills">
-          {STRENGTH.map(([v, l]) => (
-            <button key={v} type="button" className="pill btn-44" aria-pressed={strength === v} onClick={() => setStrength(v)}>
-              {l}
-            </button>
-          ))}
-        </div>
+        <ChipWahl label="Stärke" optionen={STRENGTH.map(([v, l]) => ({ key: String(v), label: l }))} gewaehlt={[String(strength)]} onChange={(g) => g[0] && setStrength(Number(g[0]))} />
       </div>
       <button type="button" className="btn btn-dark btn-44" disabled={busy || !start} onClick={add}>
         {editing ? "Änderung speichern" : "Periode eintragen"}

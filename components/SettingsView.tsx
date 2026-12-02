@@ -1,5 +1,6 @@
 "use client";
 
+import ChipWahl from "@/components/ui/ChipWahl";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
@@ -209,13 +210,7 @@ function CoachGroup() {
             <span className="row-label">Fragen pro Tag</span>
             <span className="meta">{today === null ? "…" : `Heute ${today} von ${prefs.dailyLimit}`}</span>
           </span>
-          <div className="pills" role="radiogroup" aria-label="Fragen pro Tag">
-            {COACH_LIMITS.map((n) => (
-              <button key={n} type="button" role="radio" className="pill pill-sm" aria-checked={prefs.dailyLimit === n} aria-pressed={prefs.dailyLimit === n} onClick={() => setCoachPrefs({ dailyLimit: n })}>
-                {n}
-              </button>
-            ))}
-          </div>
+          <ChipWahl label="Fragen pro Tag" optionen={COACH_LIMITS.map((n) => ({ key: String(n), label: String(n) }))} gewaehlt={[String(prefs.dailyLimit)]} onChange={(g) => g[0] && setCoachPrefs({ dailyLimit: Number(g[0]) })} />
         </div>
       )}
       <Row

@@ -1,5 +1,6 @@
 "use client";
 
+import ChipWahl from "@/components/ui/ChipWahl";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { ILLNESSES } from "@/lib/health";
@@ -154,27 +155,15 @@ export default function ZeitraumLeiste({ von, bis, today, data, onDone, onCancel
 
       <EditSheet title={`Periode · ${zeitraumText(von, bis)}`} open={aktion === "periode"} onClose={schliessen} onSave={speichern} saving={busy} error={error} saveLabel="Eintragen">
         <span className="row-strong">Stärke</span>
-        <div className="pills wrap">
-          {STAERKE.map(([v, l]) => (
-            <button key={v} type="button" className="pill" aria-pressed={staerke === v} onClick={() => setStaerke(v)}>{l}</button>
-          ))}
-        </div>
+        <ChipWahl label="Stärke" optionen={STAERKE.map(([v, l]) => ({ key: String(v), label: l }))} gewaehlt={[String(staerke)]} onChange={(g) => g[0] && setStaerke(Number(g[0]))} />
       </EditSheet>
 
       <EditSheet title={`Krank · ${bis < today ? zeitraumText(von, bis) : `seit ${kurz(von)}`}`} open={aktion === "krank"} onClose={schliessen} onSave={speichern} saving={busy} error={error} saveLabel="Eintragen" canSave={!!krank}>
-        <div className="pills wrap">
-          {ILLNESSES.map((i) => (
-            <button key={i.key} type="button" className="pill" aria-pressed={krank === i.key} onClick={() => setKrank(i.key)}>{i.label}</button>
-          ))}
-        </div>
+        <ChipWahl label="Krankheit" optionen={ILLNESSES.map((i) => ({ key: i.key, label: i.label }))} gewaehlt={krank ? [krank] : []} onChange={(g) => g[0] && setKrank(g[0])} />
       </EditSheet>
 
       <EditSheet title={`Gewohnheit · ${zeitraumText(von, bis)}`} open={aktion === "gewohnheit"} onClose={schliessen} onSave={speichern} saving={busy} error={error} saveLabel="Eintragen" canSave={!!habit}>
-        <div className="pills wrap">
-          {habits.map((h) => (
-            <button key={h.key} type="button" className="pill" aria-pressed={habit === h.key} onClick={() => setHabit(h.key)}>{h.label}</button>
-          ))}
-        </div>
+        <ChipWahl label="Gewohnheit" optionen={habits.map((h) => ({ key: h.key, label: h.label }))} gewaehlt={habit ? [habit] : []} onChange={(g) => g[0] && setHabit(g[0])} />
       </EditSheet>
 
       <EditSheet title={`Vergleichen · ${zeitraumText(von, bis)}`} open={aktion === "vergleich"} onClose={schliessen} instant>
