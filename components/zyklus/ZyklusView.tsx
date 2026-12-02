@@ -4,13 +4,16 @@ import { useState } from "react";
 import TwoCol from "@/components/ui/TwoCol";
 import Link from "next/link";
 import { DivergingBars } from "@/components/charts";
-import CycleRing, { arcs4, PHASE4, PHASE4_LABEL, PhaseIcon, phase4Of } from "@/components/zyklus/CycleRing";
+import { arcs4, phase4Of } from "@/components/zyklus/CycleRing";
+import Rosette from "@/components/heute/Rosette";
+import ChipWahl from "@/components/ui/ChipWahl";
+import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
 import ZyklusWoche from "@/components/zyklus/ZyklusWoche";
 import { Details } from "@/components/ui/Pille";
 import CycleDayChart from "@/components/zyklus/CycleDayChart";
 import CycleHistory from "@/components/zyklus/CycleHistory";
 import StimmungKarte from "@/components/zyklus/StimmungKarte";
-import { cycleToday, PHASES, windowText } from "@/lib/cycle";
+import { cycleToday, dayRule, PHASES, windowText } from "@/lib/cycle";
 import { METRICS, type MetricKey } from "@/lib/garmin";
 import type { Data, Diary } from "@/lib/insights";
 import { symptomHeat } from "@/lib/zyklusAuswertung";
@@ -38,11 +41,7 @@ type Props = { today: string; data: Data; longDiary: Diary[]; flashes: string[];
 export default function ZyklusView({ today, data, longDiary, flashes, showFlashes, extra, zeile, zeigt = () => true }: Props) {
   const [metric, setMetric] = useState<MetricKey>("hrv");
   const ct = cycleToday(today, longDiary);
-  const cycleStart = (t: string, cd: number) => {
-    const d = new Date(t + "T12:00:00");
-    d.setDate(d.getDate() - (cd - 1));
-    return d.toISOString().slice(0, 10);
-  };
+  const rule = ct.cycleDay !== null ? dayRule(today, { ...data, diary: longDiary }) : null;
   const phase = ct.phase ? PHASES[ct.phase] : null;
   const p4 = phase4Of(ct.phase);
   // Zeitraum der heutigen Phase (geschätzt)
@@ -112,45 +111,30 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
 
   return (
     <>
-      <div className="cycle-title">
-        <h2 className="cycle-title-main">
-          {ct.cycleDay !== null ? `Zyklustag ${ct.cycleDay}` : "Zyklustag unbekannt"}
-          {phase && <> <span className="cycle-title-sep">|</span> <span className="cycle-title-phase">{phase.label}</span></>}
-        </h2>
-        <span className="cycle-title-sub">
-          {phase ? (ct.fromGarmin ? "Geschätzt · Beginn aus Garmin" : "Geschätzt") : "Trag deine Periode im Tagebuch ein, dann schätzt die App die Phase."}
-          {ct.window ? ` · ${windowText(ct.window, today)} (${ct.window.earliest === ct.window.latest ? date(ct.window.earliest) : `${date(ct.window.earliest)}–${date(ct.window.latest)}`})` : ct.cycleDay !== null ? " · Periodenfenster ab 2 Zyklen" : ""}
-        </span>
-        {(!phase || !ct.window) && <Link href="#perioden" className="settings-link">Perioden nachtragen <Icon name="weiter" size={14} /></Link>}
-      </div>
+      <ErfassenGruppe titel="Nächste Periode">
+        <ErfassenZeile
+          icon="tropfen"
+          ton="blutung"
+          titel={ct.window ? windowText(ct.window, today) : "Noch kein Fenster"}
+          text={[ct.window ? (ct.window.earliest === ct.window.latest ? date(ct.window.earliest) : `${date(ct.window.earliest)}–${date(ct.window.latest)}`) : ct.cycleDay !== null ? "Periodenfenster ab 2 Zyklen" : "Trag deine Periode im Tagebuch ein, dann schätzt die App die Phase.", ct.fromGarmin ? "Beginn aus Garmin" : ""].filter(Boolean).join(" · ")}
+          rechts="weiter"
+          onClick={() => { location.hash = "perioden"; }}
+        />
+      </ErfassenGruppe>
 
       <TwoCol
         left={
           <>
-      <section className="card">
-        <div className="ring-hero">
-          <CycleRing cycleDay={ct.cycleDay} length={ct.length} phase={p4} today={today} ovDay={ct.ovDay} start={ct.cycleDay !== null ? cycleStart(today, ct.cycleDay) : null} />
-        </div>
-        <div className="phase-icons">
-          {PHASE4.map((k) => (
-            <div key={k} className={`phase-icon cyc4-text-${k}`} data-on={k === p4}>
-              <PhaseIcon phase={k} />
-              <span>{PHASE4_LABEL[k]}</span>
-            </div>
-          ))}
-        </div>
-        {phase && (
-          <div className="phase-card">
-            <div className="phase-card-head">
-              <span className="phase-card-title">{phase.label}</span>
-              <span className="here-badge">● Du bist hier</span>
-            </div>
-            {span && <span className="phase-card-dates">{date(span.from)} – {date(span.to)} · geschätzt</span>}
-            <p>{phase.pattern}</p>
-            <p className="meta">Vorschlag: {phase.suggestion}. Anstrengung (1–10): {phase.rpe}. {phase.hint}</p>
-          </div>
-        )}
-      </section>
+      {rule && ct.cycleDay !== null && <Rosette day={today} data={{ ...data, diary: longDiary }} rule={rule} weiter={{ href: "/zyklus/jahresring", label: "Jahresring" }} />}
+
+      {phase && (
+        <section className="card">
+          <h2>{phase.label}</h2>
+          <span className="chip chip-cycle">Du bist hier{span ? ` · ${date(span.from)} – ${date(span.to)}` : ""}</span>
+          <p>{phase.pattern}</p>
+          <p className="meta">Vorschlag: {phase.suggestion}. Anstrengung (1–10): {phase.rpe}. {phase.hint}</p>
+        </section>
+      )}
 
       <ZyklusWoche today={today} diary={longDiary} />
           </>
@@ -187,13 +171,7 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
       <section className="card">
         <span className="meta">{m.label} nach Zyklustag · dieser Zyklus und frühere</span>
         <h2>{curSentence}</h2>
-        <div className="pills scroll">
-          {CYCLE_METRICS.map((k) => (
-            <button key={k} type="button" className="pill" aria-pressed={metric === k} onClick={() => setMetric(k)}>
-              {METRICS[k].label}
-            </button>
-          ))}
-        </div>
+        <ChipWahl label="Messwert" optionen={CYCLE_METRICS.map((k) => ({ key: k, label: METRICS[k].label }))} gewaehlt={[metric]} onChange={(k) => k[0] && setMetric(k[0] as MetricKey)} />
         {ct.cycleDay !== null ? (
           <CycleDayChart d={bcd} fmt={m.fmt} tone={tone(metric)} label={`${m.label} nach Zyklustag: dieser Zyklus gegen den Schnitt von ${bcd.cycles} früheren Zyklen`} />
         ) : (
@@ -242,13 +220,6 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
       )}
 
       {zeigt("perioden") && <CycleHistory teil="perioden" today={today} diary={longDiary} flashes={flashes} showFlashes={showFlashes} />}
-
-      <Link href="/zyklus/jahresring" className="card card-link-row">
-        <span className="stack">
-          <span className="row-strong">Jahresring</span>
-        </span>
-        <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
-      </Link>
 
       <Link href="/gesundheit" className="card card-link-row">
         <span className="stack">

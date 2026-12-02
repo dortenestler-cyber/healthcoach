@@ -24,7 +24,7 @@ const farbe = (v: number) => (v < 3 ? "var(--recovery-1)" : v < 5 ? "var(--recov
 
 type Tag = { n: number; iso: string; art: "vorbei" | "heute" | "kommt"; wert: number | null; blut: boolean; symptom: boolean };
 
-export default function Rosette({ day, data, rule }: { day: string; data: Data; rule: DayRule }) {
+export default function Rosette({ day, data, rule, weiter = { href: "/zyklus", label: "Zyklus" } }: { day: string; data: Data; rule: DayRule; weiter?: { href: string; label: string } }) {
   const c = rule.cycle;
   const [wahl, setWahl] = useState<number | null>(null);
   const L = Math.max(21, Math.min(45, c.length), c.cycleDay ?? 0);
@@ -88,7 +88,7 @@ export default function Rosette({ day, data, rule }: { day: string; data: Data; 
     <section className="card rosette-karte" aria-label="Dein Rhythmus">
       <div className="card-row">
         <h2>Dein Rhythmus</h2>
-        <Link href="/zyklus" className="settings-link">Zyklus <Icon name="weiter" size={14} /></Link>
+        <Link href={weiter.href} className="settings-link">{weiter.label} <Icon name="weiter" size={14} /></Link>
       </div>
       <span className="meta">Zyklustag {c.cycleDay} von {L}{c.phase ? " · " + PHASES[c.phase].label : ""}</span>
       <div className="rosette" style={{ ["--aura" as string]: aura, ["--takt" as string]: takt.toFixed(2) + "s" }}>
