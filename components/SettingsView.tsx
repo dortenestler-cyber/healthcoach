@@ -18,6 +18,7 @@ import PageHead from "@/components/PageHead";
 import PushRows from "@/components/settings/PushRows";
 import WaterGoalRows from "@/components/settings/WaterGoalRows";
 import { disablePush } from "@/lib/push";
+import { loadSettings, saveSettings } from "@/lib/training";
 
 // Einstellungen: nur, was du einmal einrichtest. Gruppen: Konto & Sicherheit, Funktionen & Gewohnheiten,
 // Geräte, Coach & Mitteilungen, Daten, Hilfe. Auswertungen (Verlauf, Muster) stehen in ihren Bereichen.
@@ -54,6 +55,10 @@ export default function SettingsView() {
         <Row label="Abmelden" note="PIN und Face ID auf diesem Gerät werden dabei gelöscht." onClick={signOut} />
       </Group>
 
+      <Group title="Über dich">
+        <BirthYearRow />
+      </Group>
+
       <Group title="Funktionen & Gewohnheiten">
         <Row
           label="Funktionen"
@@ -83,6 +88,45 @@ export default function SettingsView() {
           Health Coach stellt keine Diagnosen und schlägt keine Dosierungen vor. Bei Warnzeichen bitte ärztlich abklären lassen.
         </p>
       </Group>
+    </>
+  );
+}
+
+function BirthYearRow() {
+  const [year, setYear] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const sb = supabase();
+    if (!sb) return;
+    loadSettings(sb).then((s) => {
+      if (typeof s.birthYear === "number") setYear(s.birthYear);
+      setLoaded(true);
+    });
+  }, []);
+
+  const save = async (v: number) => {
+    setYear(v);
+    const sb = supabase();
+    if (!sb) return;
+    const s = await loadSettings(sb);
+    const { error: e } = await saveSettings(sb, { ...s, birthYear: v });
+    setError(e ? "Speichern hat nicht geklappt: " + e.message : "");
+  };
+
+  const shown = year ?? new Date().getFullYear() - 40;
+  return (
+    <>
+      <div className="settings-row">
+        <span className="row-label">Geburtsjahr</span>
+        <div className="stepper">
+          <button type="button" aria-label="Früher" disabled={!loaded} onClick={() => save(shown - 1)}>−</button>
+          <span>{year ?? "–"}</span>
+          <button type="button" aria-label="Später" disabled={!loaded} onClick={() => save(shown + 1)}>+</button>
+        </div>
+      </div>
+      {error && <p className="settings-note" role="alert">{error}</p>}
     </>
   );
 }

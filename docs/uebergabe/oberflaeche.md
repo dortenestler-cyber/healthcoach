@@ -8,6 +8,18 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 - Gewicht (`BodySection`): Eintragen im Blatt mit großem Wert, ± 0,1 und Zahlenfeld, Tag über „anderer Tag“, danach „x kg weniger/mehr als zuletzt“; Trend als Pfeil ohne Wertung; Schnitt über 7 Tage mit Einzelpunkten; 4 Wochen · 3 Monate · 1 Jahr; freundlicher Leerzustand. `?eintragen=gewicht` öffnet das Blatt. Keine Migration. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
 - Offen: Standardgrößen in Einstellungen, Wischen zum Löschen (jetzt ×-Knopf), Zielgewicht, Apple-Health-Import, Morgenerinnerung für Gewicht, schwebender Plus-Knopf (kollidiert mit Coach-Knopf).
 
+Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
+
+## Coach-Hinweise auf Heute und in Gesundheit (1.12., PR #208, Wunsch der Nutzerin)
+- `lib/hinweise.ts` (laden, gelesen, „Verstanden“), `components/heute/HinweisKarte.tsx` (Karte unter dem Gruß, wichtigster offen, „+ n weitere“, getippter Hinweis zuerst), `components/gesundheit/HinweisUrsache.tsx` (oben in Überblick: Wert, üblich, Kurve, Empfehlung, Warnhinweis), Punkt am Gesundheit-Symbol (`lib/navBadges.ts`), Coach › Hinweise mit Reiter „Mitteilungen“. Keine Karte für Tagesstart und Getränke.
+- Ohne die Tabelle (Migration) bleibt alles leer, nichts bricht. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
+
+## Einrichtung beim ersten Start (30.11., Wunsch der Nutzerin „Ja so umsetzen“)
+- `components/SetupGate.tsx` (in `AuthGate`): 3 Schritte (Geburtsjahr, Bereiche, Wasserziel), jeweils „Später“, „Alles überspringen“. Kommt nur, wenn in `settings.data` weder `setupDone`, `birthYear`, `waterGoal` noch `features` stehen, also nie für das bestehende Konto (Geburtsjahr 1986 bleibt).
+- Funktionen liegen jetzt zusätzlich im Konto (`settings.data.features`, `lib/prefs.ts` `persistFeatures`/`applyRemoteFeatures`), localStorage bleibt Kopie. Bestehende Konten übernehmen beim ersten Start die lokale Auswahl.
+- Zyklus-Tab (`useTabs` in `TabBar`) nur mit Schalter „Zyklus“; Seite /zyklus zeigt sonst Hinweis mit Link. Schalter „Perimenopause“ heißt jetzt „Hitzewallungen“ und blendet sie in Tagebuch, Heute und Zyklus aus (Zyklus-Tab aus: Hitzewallungen bleiben im Tagebuch).
+- Geburtsjahr nur noch in der Einrichtung und unter Einstellungen › Über dich; Fitness-Alter-Karte fragt nicht mehr, sie verweist dorthin.
+- Geprüft: `tsc`, `npm run build`. Nicht im Browser. Kein Migration nötig. Nächster Schritt: Schritt 4 (Garmin, Mitteilungen) und Schnelltasten-Größen nach Getränke-Konzept. Kleines Risiko: `BodySection` speichert Einstellungen als Ganzes und kann `features` überschreiben, wenn es veraltet geladen war.
 
 ## Fitness halten und steigern (29.11., Wunsch der Nutzerin „Ja“)
 - `lib/formAuswertung.ts`: `prognoseOhneTraining` (Fitness klingt mit 42 Tagen ab, gestrichelt 4 Wochen in `FitnessFormCard`), `wochenZiel` (Haltewert = 7 × Fitness in Garmin-Last bis Sonntag der Vorwoche, Ziel +5 % in 4 Wochen ≈ +10 % über dem Haltewert, Stand erreicht/auf Kurs/offen ohne Ampelfarben), `empfehlungen` (Pulszonen-Mangel, HRV/Ruhepuls, Schlaf der letzten 3 Nächte, Form). `WochenZielCard` in `FormKarten.tsx`. Keine Migration. Geprüft: `tsc`, `npm run build`, Rechenprobe. Nicht im Browser.

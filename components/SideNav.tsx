@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { clearPin } from "@/lib/pin";
-import { tabs } from "@/components/TabBar";
+import { useTabs } from "@/components/TabBar";
 import { useHealthBadge } from "@/lib/navBadges";
 import { fmtAmount } from "@/lib/drinks";
 import { useDrinkBadge } from "@/lib/useDrinks";
@@ -19,6 +19,7 @@ export default function SideNav() {
   const pathname = usePathname();
   const health = useHealthBadge();
   const water = useDrinkBadge();
+  const tabs = useTabs();
   const [lastSync, setLastSync] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);

@@ -4,6 +4,7 @@ import { markAutoRows } from "@/lib/insights";
 import { useRefresh } from "@/lib/refresh";
 import { useCallback, useEffect, useState } from "react";
 import { loadOvulation, withOvulation } from "@/lib/ovulation";
+import Link from "next/link";
 import PageHead from "@/components/PageHead";
 import ZyklusView, { type ZyklusAbschnitt } from "@/components/zyklus/ZyklusView";
 import { useAbschnitte } from "@/components/ui/Pille";
@@ -81,6 +82,18 @@ export default function ZyklusPage() {
     setTimeout(() => document.getElementById("perioden")?.scrollIntoView(), 50);
     setZiel(false);
   }, [ziel, data, longDiary, abschnitte]);
+
+  if (!feat.zyklus) {
+    return (
+      <>
+        <PageHead title="Zyklus" tone="zyklus" />
+        <section className="card">
+          <p>Der Bereich Zyklus ist ausgeblendet.</p>
+          <Link href="/einstellungen/funktionen" className="btn btn-dark">Unter Funktionen einschalten</Link>
+        </section>
+      </>
+    );
+  }
 
   return (
     <>

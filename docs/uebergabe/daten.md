@@ -2,6 +2,12 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-28 · Sitzung: https://claude.ai/code/session_017zWr1WikVp35JDLSBfpPWt
 
+## Coach-Hinweise speichern (1.12., PR #208, Wunsch der Nutzerin)
+- Migration `20261205090000_coach_hinweise`: Tabelle `coach_hinweise` (schluessel eindeutig je Konto, art, bereich heute/gesundheit, wichtigkeit, titel, text, ursache jsonb, gueltig_bis, gelesen_am, erledigt_am), RLS.
+- `push/hinweise.ts`: `speichern`, `mitHinweis` (Mitteilung öffnet `/?hinweis=<id>` bzw. `/gesundheit?hinweis=<id>`), `koffeinHinweis` (Kaffee ab 14 Uhr aus `drink_log`, einmal am Tag, Mitteilung bei `drink_push`), `infektHinweis` (`today().infection` mit Ruhepuls/HRV gegen Median 28 Tage, ab Tagesstart-Zeit bis 20 Uhr). Training, Abend und Sauna speichern ihren Text mit. Fehlt die Tabelle, geht alles wie bisher raus.
+- Gültigkeit: Training 18 h, Sauna und Abend 10 h, Koffein 12 h, Infekt 72 h.
+- Geprüft: Syntax (Transpile), `tsc`. Ungeprüft: `deno check`, echte Mitteilung. Wartet auf: Freigabe und Merge, Läufe „Migrationen“ und „Funktionen hochladen“.
+
 
 ## Samstags-Saunahinweis (29.11., im PR #205, Wunsch der Nutzerin)
 - Migration `20261204090000_saunahinweis`: `push_subscriptions.sauna_push` (an), `sauna_sent_on`. `push` `due` (alle 15 Min.) sendet samstags 10–14 Uhr Ortszeit einmal; ohne die Spalte sendet er nichts.

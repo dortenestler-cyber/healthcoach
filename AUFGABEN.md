@@ -277,6 +277,9 @@ Enthält eine Migration und ändert die Funktionen `garmin-sync` und `watch`, de
 ### 19. Uhr-App zeigt Fehler beim Laden (DA)
 - [ ] Nach dem Merge `upload-uhr-app` neu hochladen. Die Uhr zeigt dann den echten Fehlercode („FEHLER −300“ usw.), vorher war „Zeitüberschreitung“ auch für „Antwort unlesbar“ beschriftet. Bitte Foto schicken, falls der Fehler bleibt
 
+### 20. Coach-Hinweise speichern und zeigen (DA)
+- [ ] PR #208 mergen, danach Lauf „Supabase-Migrationen ausführen“ (Tabelle `coach_hinweise`) und „Supabase-Funktionen hochladen“. Erst dann stehen Hinweise auf Heute und in Gesundheit
+
 ## Erledigt
 - [x] PR #33 gemergt (Einstellungen, Backup, Push)
 - [x] PR #34, #35, #36, #37 gemergt (Konzept, `CLAUDE.md`, Fundament, Merge-Regel)

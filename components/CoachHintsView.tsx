@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import PageHead from "@/components/PageHead";
+import type { CoachHinweis } from "@/lib/hinweise";
+import { ART_LABEL } from "@/components/heute/HinweisKarte";
 
 type Msg = { role: "user" | "assistant"; content: string; created_at: string };
 type Hint = { at: string; question: string; answer: string };
@@ -19,6 +21,21 @@ export default function CoachHintsView() {
   const [seen, setSeen] = useState("");
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<"antworten" | "mitteilungen">("antworten");
+  const [mitt, setMitt] = useState<CoachHinweis[]>([]);
+
+  // Gespeicherte Mitteilungen des Coachs (auch erledigte), neueste zuerst
+  useEffect(() => {
+    const sb = supabase();
+    if (!sb) return;
+    sb.from("coach_hinweise")
+      .select("id, art, bereich, wichtigkeit, titel, text, ursache, erstellt_am, gueltig_bis, gelesen_am, erledigt_am")
+      .order("erstellt_am", { ascending: false })
+      .limit(100)
+      .then(({ data, error: e }) => {
+        if (!e) setMitt((data ?? []) as CoachHinweis[]);
+      });
+  }, []);
 
   const load = async (before?: string) => {
     const sb = supabase();
@@ -60,15 +77,38 @@ export default function CoachHintsView() {
     <>
       <PageHead title="Hinweise" sub={fresh ? `${fresh} neu seit deinem letzten Besuch` : undefined} />
       {error && <p className="alert">{error}</p>}
-      <input className="input" type="search" placeholder="Suchen, z. B. Kettlebell" aria-label="Hinweise durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} />
-      {!hints.length && !error && (
+      <div className="segmented segmented-tabs">
+        <button type="button" aria-pressed={tab === "antworten"} onClick={() => setTab("antworten")}>Antworten</button>
+        <button type="button" aria-pressed={tab === "mitteilungen"} onClick={() => setTab("mitteilungen")}>Mitteilungen</button>
+      </div>
+      {tab === "mitteilungen" && (
+        <>
+          {!mitt.length && (
+            <section className="card">
+              <h2>Noch keine Mitteilungen</h2>
+            </section>
+          )}
+          {mitt.map((h) => (
+            <section key={h.id} className="card hinweis" data-art={h.art} data-bereich={h.bereich}>
+              <div className="card-row">
+                <span className="meta">{new Date(h.erstellt_am).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {ART_LABEL[h.art] ?? "Hinweis"}</span>
+                {h.erledigt_am && <span className="pill pill-sm">Verstanden</span>}
+              </div>
+              <p className="row-strong">{h.titel}</p>
+              <p className="hint-text">{h.text}</p>
+            </section>
+          ))}
+        </>
+      )}
+      {tab === "antworten" && <input className="input" type="search" placeholder="Suchen, z. B. Kettlebell" aria-label="Hinweise durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} />}
+      {tab === "antworten" && !hints.length && !error && (
         <section className="card">
           <h2>Noch keine Hinweise</h2>
           <p>Sobald du dem Coach eine Frage stellst, steht seine Antwort hier.</p>
           <Link href="/coach" className="btn btn-dark">Coach öffnen</Link>
         </section>
       )}
-      {shown.map((h) => (
+      {tab === "antworten" && shown.map((h) => (
         <section key={h.at} className="card">
           <div className="card-row">
             <span className="meta">{new Date(h.at).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
@@ -78,7 +118,7 @@ export default function CoachHintsView() {
           <p className="hint-text">{h.answer}</p>
         </section>
       ))}
-      {more && !q && (
+      {tab === "antworten" && more && !q && (
         <button type="button" className="btn btn-soft" onClick={() => load(hints[hints.length - 1]?.at)}>
           Ältere laden
         </button>

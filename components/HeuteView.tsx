@@ -12,6 +12,7 @@ import GlanceTiles from "@/components/heute/GlanceTiles";
 import TodayAgenda from "@/components/heute/TodayAgenda";
 import RecentActivities from "@/components/heute/RecentActivities";
 import ActivityQuestion from "@/components/heute/ActivityQuestion";
+import HinweisKarte from "@/components/heute/HinweisKarte";
 import SignHintCard from "@/components/heute/SignHintCard";
 import TwoCol, { useTwoCols } from "@/components/ui/TwoCol";
 import PullToRefresh from "@/components/ui/PullToRefresh";
@@ -91,6 +92,7 @@ export default function HeuteView() {
       )}
 
       {isToday && <HeuteDrinkCard day={day} />}
+      {isToday && <HinweisKarte />}
 
       {data && rule && <RingRow day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} onCenter={setFocus} />}
 
