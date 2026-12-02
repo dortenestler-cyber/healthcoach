@@ -3415,15 +3415,20 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 
 /* Rhythmus-Rosette (Paket D) */
 .rosette-karte { display: flex; flex-direction: column; gap: var(--sp-2); }
-.rosette { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: var(--sp-2) auto 0; background: radial-gradient(closest-side, var(--aura) 0%, transparent 78%); border-radius: 50%; }
+.rosette { position: relative; width: min(100%, 340px); aspect-ratio: 1; margin: var(--sp-2) auto 0; background: radial-gradient(closest-side, var(--aura) 0%, transparent 78%); border-radius: 50%; }
 .rosette svg { width: 100%; height: 100%; overflow: visible; }
 .rosette-mitte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
 .rosette-mitte b { font-size: var(--fs-display); line-height: 48px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .rosette-mitte span { max-width: 90px; font-size: var(--fs-small); line-height: 16px; color: var(--muted); }
+.rosette-ringe { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--sp-1); }
+.rosette-ringe-zeile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--sp-2); align-items: center; min-height: 44px; padding: var(--sp-1) var(--sp-2); border-radius: var(--radius-tile); background: var(--card-2); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.rosette-ringe-punkt { grid-row: 1 / 3; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--text-2)); }
+.rosette-ringe-name { font-size: var(--fs-group); color: var(--muted); line-height: 14px; }
+.rosette-ringe-zeile b { font-size: var(--fs-call); font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
 .rosette-text { margin: 0; text-align: center; font-size: var(--fs-small); color: var(--text-2); min-height: 18px; }
 .rosette-treffer { cursor: pointer; outline: none; }
 .rosette-treffer:focus-visible { stroke: var(--text); stroke-width: 2; }
-.rosette-blatt, .rosette-atem, .rosette-kern { transform-origin: 120px 120px; transform-box: view-box; }
+.rosette-blatt, .rosette-atem, .rosette-kern { transform-origin: var(--ursprung, 140px) var(--ursprung, 140px); transform-box: view-box; }
 .rosette-blatt { animation: rosette-ein 700ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 18ms); }
 .rosette-atem { animation: rosette-atem 6s ease-in-out infinite; }
 .rosette-kern { animation: rosette-puls var(--takt, 1.1s) ease-in-out infinite; }
