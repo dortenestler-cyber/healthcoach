@@ -14,6 +14,7 @@ import { announceNewData } from "@/lib/refresh";
 import { KATALOG, STANDARD_FAVORITEN } from "@/lib/sportKatalog";
 import { healthEffect, WEEKDAY_LABELS } from "@/lib/training";
 import { DAUERN, WOCHEN, ZIELE, einheitTag, inKalender, ladePlan, planErstellen, speicherePlan, sportCore, sportLabel, type PlanAntworten, type TrainingPlan } from "@/lib/trainingsplan";
+import Icon from "@/components/ui/Icon";
 
 const TAGE = WEEKDAY_LABELS.map((l, i) => ({ key: String(i + 1), label: l }));
 const kurz = (day: string) => new Date(day + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
@@ -117,7 +118,7 @@ export default function PlanView() {
 
   return (
     <>
-      <Link href="/training" className="back-link kal-zurueck">‹ Training</Link>
+      <Link href="/training" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Training</Link>
       <PageHead title="Trainingsplan" tone="training" />
       {!supabase() && <p className="alert">Keine Verbindung.</p>}
       {fehler && <p className="alert" role="alert">{fehler}</p>}

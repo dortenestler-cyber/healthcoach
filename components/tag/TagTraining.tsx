@@ -14,6 +14,7 @@ import { activityLabel, durationText, type Activity } from "@/lib/garmin";
 import type { Illness, Injury } from "@/lib/health";
 import { announceNewData } from "@/lib/refresh";
 import { fromIso, healthEffect, sportOf, SPORTS, type Session, type Sport } from "@/lib/training";
+import Icon from "@/components/ui/Icon";
 
 const ADDABLE: Sport[] = ["karate", "kettlebell", "klettern", "ausdauer"];
 const DURATIONS = [30, 45, 60, 90];
@@ -109,7 +110,7 @@ export default function TagTraining({ day, sessions, acts, illness, injuries, on
           </span>
           <span className="meta">
             {[durationText(a.duration_s), a.avg_hr ? "Puls Ø " + a.avg_hr : ""].filter(Boolean).join(" · ")} · Garmin
-            <span className="row-chev" aria-hidden="true">›</span>
+            <span className="row-chev" aria-hidden="true"><Icon name="weiter" size={18} /></span>
           </span>
         </Link>
       ))}

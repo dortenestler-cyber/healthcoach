@@ -14,6 +14,7 @@ import { METRICS, type Daily, type MetricKey } from "@/lib/garmin";
 import type { Diary } from "@/lib/insights";
 import { axisLabels, buildPoints, spanOf, summarize, type Span } from "@/lib/verlauf";
 import { metricTone } from "@/components/verlauf/VerlaufDetail";
+import Icon from "@/components/ui/Icon";
 
 export type GroupKey = "schlaf" | "herz" | "energie" | "bewegung";
 
@@ -87,7 +88,7 @@ export default function VerlaufGroup({ group, span, rows, diary, sick, onOpen, m
             <button type="button" className="verlauf-mini-head" onClick={() => onOpen(c.key)}>
               <span className="meta">{c.m.label}</span>
               <span className="verlauf-mini-sentence">{c.sum.sentence}</span>
-              <span className="verlauf-mini-more" aria-hidden="true">›</span>
+              <span className="verlauf-mini-more" aria-hidden="true"><Icon name="weiter" size={18} /></span>
             </button>
             {span === "heute" ? (
               <RangeRow

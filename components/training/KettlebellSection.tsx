@@ -8,6 +8,7 @@ import { weekStart } from "@/lib/health";
 import { kbZiel } from "@/lib/ziele";
 import Zielkarte from "@/components/training/Zielkarte";
 import { fromIso, KB_TEMPLATE, kgText, planWeek, targetKg, type KbItem, type KbPlan, type KbSet } from "@/lib/training";
+import Icon from "@/components/ui/Icon";
 
 type Entry = { reps: number; kg: number; done: boolean };
 
@@ -218,7 +219,7 @@ export default function KettlebellSection() {
                     <span className="meta">Körpergewicht</span>
                   )}
                   <button type="button" className={e.done ? "pill pill-sm pill-done" : "pill pill-sm"} onClick={() => setEntry(it.id, i, { done: !e.done })}>
-                    {e.done ? "✓" : "Satz"}
+                    {e.done ? <Icon name="haken" size={14} /> : "Satz"}
                   </button>
                 </div>
               ))}

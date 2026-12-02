@@ -140,7 +140,7 @@ export default function TrainingRow({ day }: { day: string }) {
           <>
             <p className="blatt-label">Favoriten</p>
             <ChipWahl label="Sportart" optionen={optionen} gewaehlt={wahl} onChange={setWahl} />
-            <button type="button" className="btn btn-link blatt-mehr" onClick={() => setKatalog(true)}>Alle Sportarten ›</button>
+            <button type="button" className="btn btn-link blatt-mehr" onClick={() => setKatalog(true)}>Alle Sportarten <Icon name="weiter" size={14} /></button>
             <p className="blatt-label">Dauer in Minuten</p>
             <ChipWahl label="Dauer in Minuten" optionen={DAUER.map((k) => ({ key: k, label: k }))} gewaehlt={dauer} onChange={setDauer} />
             <p className="blatt-label">Anstrengung · 1 sehr leicht, 10 maximal</p>

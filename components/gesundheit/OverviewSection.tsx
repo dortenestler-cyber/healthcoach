@@ -23,6 +23,7 @@ import { signAnalysis } from "@/lib/anzeichen";
 import { MIN_EVENT_DAYS } from "@/lib/muster";
 import { ZusammenhangListe } from "@/components/ui/Zusammenhang";
 import { deinMonat } from "@/lib/deinMonat";
+import Icon from "@/components/ui/Icon";
 
 const ms = (v: number) => `${Math.round(v)} ms`;
 
@@ -103,12 +104,12 @@ export default function OverviewSection() {
             <span className="meta">{!intake ? "lädt …" : !intake.total ? "keine geplant" : intake.done === intake.total ? "alle erledigt" : `${intake.total - intake.done} offen`}</span>
           </Link>
           <Link href="/gesundheit?t=krankverl" className="glance-tile">
-            <span className={`glance-badge${illness ? " glance-warn" : " glance-ok"}`} aria-hidden="true">{illness ? "!" : "✓"}</span>
+            <span className={`glance-badge${illness ? " glance-warn" : " glance-ok"}`} aria-hidden="true">{illness ? "!" : <Icon name="haken" size={14} />}</span>
             <span className="row-strong">Krankheit</span>
             <span className="meta">{illness ? ILLNESSES.find((x) => x.key === illness.kind)?.label ?? "eingetragen" : "keine"}</span>
           </Link>
           <Link href="/gesundheit?t=krankverl" className="glance-tile">
-            <span className={`glance-badge${injury ? " glance-warn" : " glance-ok"}`} aria-hidden="true">{injury ? "Reha" : "✓"}</span>
+            <span className={`glance-badge${injury ? " glance-warn" : " glance-ok"}`} aria-hidden="true">{injury ? "Reha" : <Icon name="haken" size={14} />}</span>
             <span className="row-strong">Verletzung</span>
             <span className="meta">{injury ? SPOTS[injury.spot]?.label ?? "eingetragen" : "keine"}</span>
           </Link>
@@ -142,7 +143,7 @@ export default function OverviewSection() {
         <div className="pills wrap">
           {habits.filter((h) => h.on).map((h) => (
             <Link key={h.key} href={`/wert/gewohnheit-${encodeURIComponent(h.key)}`} className="pill pill-sm habit-link">
-              {h.label} ›
+              {h.label} <Icon name="weiter" size={14} />
             </Link>
           ))}
         </div>

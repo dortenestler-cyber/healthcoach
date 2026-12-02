@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { loadSettings, saveSettings } from "@/lib/training";
 import { NEXT, STATUS_WORT, stand, type Punkt, type Status } from "@/lib/karate/programm";
 import { uebenFuer, type KarateMerk } from "@/lib/karate/ueben";
+import Icon from "@/components/ui/Icon";
 
 // „Heute üben“ (Heute, Karate-Seite) und „Was saß heute?“ (nach einer Karate-Einheit), Konzept Einfach, Paket 9.
 // Ein Tipp setzt die Stufe weiter (offen → übe ich → sitzt) und merkt sich den Tag als „zuletzt dran“.
@@ -60,7 +61,7 @@ export function KarateUebenZeile({ tag }: { tag: string }) {
   return (
     <Link href="/training/karate" className="link-small karate-ueben-zeile">
       Heute üben: {punkte.slice(0, 2).map((p) => p.name.replace(/^\d+\.\s*/, "").replace(/,.*$/, "")).join(", ")}
-      {punkte.length > 2 ? ` und ${punkte.length - 2} weitere` : ""} ›
+      {punkte.length > 2 ? ` und ${punkte.length - 2} weitere` : ""} <Icon name="weiter" size={14} />
     </Link>
   );
 }
@@ -97,7 +98,7 @@ export default function KarateUeben({ tag, art, onChanged }: { tag: string; art:
         </>
       )}
       {art !== "naechstes" && (
-        <Link href="/training/karate" className="settings-link">Ganzes Prüfungsprogramm ›</Link>
+        <Link href="/training/karate" className="settings-link">Ganzes Prüfungsprogramm <Icon name="weiter" size={14} /></Link>
       )}
     </section>
   );

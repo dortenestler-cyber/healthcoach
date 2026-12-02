@@ -4,6 +4,7 @@ import Link from "next/link";
 import { projectedPhase } from "@/lib/cycle";
 import type { Diary } from "@/lib/insights";
 import { phase4Of, PHASE4_LABEL, type Phase4 } from "@/components/zyklus/CycleRing";
+import Icon from "@/components/ui/Icon";
 
 // Zyklus › Diese Woche (Konzept docs/konzept-einfach.md, Paket 5): sieben Tage mit Phasenfarbe und Wort.
 // Ersetzt den Monatskalender auf der Seite; „Kalender ›“ öffnet den zentralen Kalender mit Zyklus und Symptomen.
@@ -35,7 +36,7 @@ export default function ZyklusWoche({ today, diary }: { today: string; diary: Di
     <section className="card woche zyklus-woche">
       <div className="woche-kopf">
         <h2 style={{ textAlign: "left" }}>Diese Woche</h2>
-        <Link href="/kalender?von=zyklus" className="sec-link woche-kal">Kalender ›</Link>
+        <Link href="/kalender?von=zyklus" className="sec-link woche-kal">Kalender <Icon name="weiter" size={14} /></Link>
       </div>
       <div className="woche-tage">
         {tage.map((x, i) => (

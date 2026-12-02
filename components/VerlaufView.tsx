@@ -21,6 +21,7 @@ import SpanSwitch from "@/components/ui/SpanSwitch";
 import { STANDARD } from "@/lib/zeitraum";
 import type { Diary } from "@/lib/insights";
 import { loadGarminCycles, mergeGarminCycles } from "@/lib/garminZyklus";
+import Icon from "@/components/ui/Icon";
 
 // Verlauf: vier Gruppen mit kleinen Charts (Sammelliste Punkt 16), Tippen öffnet die Detailansicht eines Werts:
 // Zeitraum T · W · M · 6M · J, persönlicher Bereich als Band, Zyklusphasen, Vergleich nach Zyklusphase und Highlights. Ab 6M Wochenmittel.
@@ -110,7 +111,7 @@ export default function VerlaufView({ initial, mode = "uebersicht" }: { initial:
       <>
         {mode === "wert" ? (
           <>
-            <Link href="/verlauf" className="back-link">‹ Alle Werte</Link>
+            <Link href="/verlauf" className="back-link"><Icon name="zurueck" size={16} /> Alle Werte</Link>
             <PageHead title={METRICS[metric].label} />
           </>
         ) : (
@@ -136,7 +137,7 @@ export default function VerlaufView({ initial, mode = "uebersicht" }: { initial:
 
   return (
     <>
-      <Link href="/" className="back-link">‹ Heute</Link>
+      <Link href="/" className="back-link"><Icon name="zurueck" size={16} /> Heute</Link>
       <PageHead title="Verlauf" />
       {error && <p className="alert" role="alert">{error}</p>}
 

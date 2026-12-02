@@ -6,6 +6,7 @@ import PageHead from "@/components/PageHead";
 import { Group, Toggle } from "@/components/SettingsView";
 import { supabase } from "@/lib/supabase";
 import { DEFAULT_HABITS, HAS_DETAILS, habitKey, loadHabits, saveHabits, type Habit } from "@/lib/habits";
+import Icon from "@/components/ui/Icon";
 
 // Gewohnheiten verwalten: ein- und ausblenden, Reihenfolge, eigene Gewohnheiten.
 // Ausgeblendet heißt nur: nicht im Tagebuch angezeigt. Alte Einträge bleiben erhalten.
@@ -61,7 +62,7 @@ export default function HabitsView() {
 
   return (
     <>
-      <Link href="/tagebuch" className="back-link">‹ Tagebuch</Link>
+      <Link href="/tagebuch" className="back-link"><Icon name="zurueck" size={16} /> Tagebuch</Link>
       <PageHead title="Gewohnheiten" />
       {error && <p className="alert" role="alert">{error}</p>}
       <Group title="Im Tagebuch">

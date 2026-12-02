@@ -5,6 +5,7 @@ import { useBriefing } from "@/lib/briefing";
 import { Details } from "@/components/ui/Pille";
 import CoachText from "@/components/ui/CoachText";
 import type { MonatsZeile } from "@/lib/deinMonat";
+import Icon from "@/components/ui/Icon";
 
 // Dein Monat (Logbuch 25.11., Variante A): ein zusammenhängender Text vom Coach statt einer Liste.
 // Die einzelnen Veränderungen stehen darunter hinter „Details“. Ohne Coach: Satz und Liste wie bisher.
@@ -19,7 +20,7 @@ export default function DeinMonatKarte({ today, monat, vormonat, zeilen }: { tod
   const liste = zeilen.map((z) => (
     <Link key={z.key} href={z.href} className="card-row list-line unit-link">
       <span>{z.text}</span>
-      <span className="row-chev" aria-hidden="true">›</span>
+      <span className="row-chev" aria-hidden="true"><Icon name="weiter" size={18} /></span>
     </Link>
   ));
   const mitCoach = coachAn && n > 0 && !(fehler && !text);

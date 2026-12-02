@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { computeTarget, type Data } from "@/lib/insights";
 import { PHASES, readinessFrom, type DayRule } from "@/lib/cycle";
+import Icon from "@/components/ui/Icon";
 
 // Rhythmus-Rosette (Paket D, Pitch Stufe 2 „Lebendig“ mit den Zustandsmarken aus Stufe 3):
 // ein Blatt je Zyklustag, Länge und Helligkeit sind die Readiness dieses Tages (mehr ist heller), heute steht oben,
@@ -64,7 +65,7 @@ export default function Rosette({ day, data, rule }: { day: string; data: Data; 
     <section className="card rosette-karte" aria-label="Dein Rhythmus">
       <div className="card-row">
         <h2>Dein Rhythmus</h2>
-        <Link href="/zyklus" className="settings-link">Zyklus ›</Link>
+        <Link href="/zyklus" className="settings-link">Zyklus <Icon name="weiter" size={14} /></Link>
       </div>
       <span className="meta">Zyklustag {c.cycleDay} von {L}{c.phase ? " · " + PHASES[c.phase].label : ""}</span>
       <div className="rosette" style={{ ["--aura" as string]: aura, ["--takt" as string]: takt.toFixed(2) + "s" }}>

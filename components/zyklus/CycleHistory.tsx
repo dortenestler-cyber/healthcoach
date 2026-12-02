@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DayBars, Heatmap, LineBand, ValueHeader } from "@/components/charts";
 import type { Diary } from "@/lib/insights";
 import { avgBefore, cycleLengthView, flashesPerWeek, symptomHeat } from "@/lib/zyklusAuswertung";
+import Icon from "@/components/ui/Icon";
 
 const days = (v: number) => `${Math.round(v)} T.`;
 const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
@@ -61,7 +62,7 @@ export default function CycleHistory({ today, diary, flashes, showFlashes, muscl
             />
           )}
         </ValueHeader>
-        <Link href="#perioden" className="settings-link">Vergangene Perioden nachtragen ›</Link>
+        <Link href="#perioden" className="settings-link">Vergangene Perioden nachtragen <Icon name="weiter" size={14} /></Link>
       </section>
       )}
 

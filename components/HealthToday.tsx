@@ -7,6 +7,7 @@ import { daysAgo, isoDay } from "@/lib/dates";
 import { illnessRule, SPOTS, usualRange, weeklyCounts, weekStart, type Illness, type Injury, type Intake, type Medication } from "@/lib/health";
 import { addAsNeeded } from "@/lib/intakes";
 import IntakeChecklist from "@/components/IntakeChecklist";
+import Icon from "@/components/ui/Icon";
 
 // Heute steht an: Hinweise bei Krankheit oder Verletzung, dann children (Training), dann die Einnahmen des Tages
 // und der Einstieg „Krank oder verletzt?“. Rendert Abschnitte innerhalb der Karte, keine eigenen Karten.
@@ -67,13 +68,13 @@ export default function HealthToday({ children }: { children?: ReactNode }) {
     <>
       {illness && rule && (
         <Link href="/gesundheit?t=krankverl" className="banner">
-          <span className="row-strong">{illness.label} · Stärke {illness.severity} ›</span>
+          <span className="row-strong">{illness.label} · Stärke {illness.severity} <Icon name="weiter" size={14} /></span>
           <span>Training {rule.title}. {rule.text}</span>
         </Link>
       )}
       {injuries.map((i) => (
         <Link key={i.id} href="/gesundheit?t=krankverl" className="banner">
-          <span className="row-strong">Verletzung: {SPOTS[i.spot]?.label ?? i.spot} ›</span>
+          <span className="row-strong">Verletzung: {SPOTS[i.spot]?.label ?? i.spot} <Icon name="weiter" size={14} /></span>
           <span>{SPOTS[i.spot]?.sports.includes("klettern") ? "Klettern ist pausiert, Übungen werden ersetzt." : "Übungen werden ersetzt, Training geht angepasst weiter."}</span>
         </Link>
       ))}
@@ -84,7 +85,7 @@ export default function HealthToday({ children }: { children?: ReactNode }) {
         <div className="agenda-part">
           <div className="card-row">
             <h3>Medikamente und Supplements</h3>
-            <Link href="/gesundheit?t=med" className="link-small">Worauf achten ›</Link>
+            <Link href="/gesundheit?t=med" className="link-small">Worauf achten <Icon name="weiter" size={14} /></Link>
           </div>
           {error && <p className="alert alert-inline">{error}</p>}
           <IntakeChecklist day={day} meds={meds} intakes={today} onChanged={load} onError={setError} onBufori={setRinse} />
@@ -118,14 +119,14 @@ export default function HealthToday({ children }: { children?: ReactNode }) {
         <div className="agenda-part">
           <div className="card-row">
             <h3>Medikamente und Supplements</h3>
-            <Link href="/gesundheit?t=med" className="link-small">Anlegen ›</Link>
+            <Link href="/gesundheit?t=med" className="link-small">Anlegen <Icon name="weiter" size={14} /></Link>
           </div>
           <span className="meta">Leg unter Gesundheit deine Mittel an, dann kannst du sie hier abhaken.</span>
         </div>
       )}
 
       <div className="agenda-part">
-        <Link href="/gesundheit?t=krankverl" className="link-small agenda-foot">Krank oder verletzt? ›</Link>
+        <Link href="/gesundheit?t=krankverl" className="link-small agenda-foot">Krank oder verletzt? <Icon name="weiter" size={14} /></Link>
       </div>
     </>
   );

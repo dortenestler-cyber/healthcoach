@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Intake, Medication } from "@/lib/health";
 import { check, groupsFor, slotLabel, uncheck, type Item } from "@/lib/intakes";
+import Icon from "@/components/ui/Icon";
 
 type Props = {
   day: string;
@@ -42,7 +43,7 @@ export default function IntakeChecklist({ day, meds, intakes, onChanged, onError
   if (done === all.length && !open) {
     return (
       <button type="button" className="card-row fold-row" onClick={() => setOpen(true)} aria-expanded={false}>
-        <span className="row-label"><span className="fold-ok" aria-hidden="true">✓</span> Alles genommen · {done} von {all.length}</span>
+        <span className="row-label"><span className="fold-ok" aria-hidden="true"><Icon name="haken" size={14} /></span> Alles genommen · {done} von {all.length}</span>
         <span className="link-small">Anzeigen ⌄</span>
       </button>
     );
@@ -74,7 +75,7 @@ export default function IntakeChecklist({ day, meds, intakes, onChanged, onError
               </div>
               {g.items.every((i) => i.done) ? (
                 <button type="button" className="pill pill-done btn-44" disabled={busy} onClick={() => undo(g.items)}>
-                  ✓ alle
+                  <Icon name="haken" size={14} /> alle
                 </button>
               ) : (
                 <button type="button" className="pill btn-44" disabled={busy} onClick={() => take(g.items)}>
@@ -86,7 +87,7 @@ export default function IntakeChecklist({ day, meds, intakes, onChanged, onError
               <div key={i.key} className="card-row intake-sub">
                 <span className="row-label">{i.med.name}{i.med.amount ? <span className="meta"> · {i.med.amount}</span> : null}</span>
                 <button type="button" className={i.done ? "pill pill-done btn-44" : "pill btn-44"} disabled={busy} onClick={() => toggle(i)} aria-label={`${i.med.name} ${i.done ? "genommen, zurücknehmen" : "abhaken"}`}>
-                  {i.done ? "✓" : "Abhaken"}
+                  {i.done ? <Icon name="haken" size={14} /> : "Abhaken"}
                 </button>
               </div>
             ))}
@@ -98,7 +99,7 @@ export default function IntakeChecklist({ day, meds, intakes, onChanged, onError
               <span className="meta">Regelmäßig · {slotLabel(g.slot)}{g.items[0].med.amount ? " · " + g.items[0].med.amount : ""}</span>
             </div>
             <button type="button" className={g.items[0].done ? "pill pill-done btn-44" : "pill btn-44"} disabled={busy} onClick={() => toggle(g.items[0])}>
-              {g.items[0].done ? "✓ genommen" : "Abhaken"}
+              {g.items[0].done ? <><Icon name="haken" size={14} /> genommen</> : "Abhaken"}
             </button>
           </div>
         ),

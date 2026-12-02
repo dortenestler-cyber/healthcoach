@@ -2,6 +2,7 @@ import Link from "next/link";
 import EnergyChart from "@/components/heute/EnergyChart";
 import type { Data } from "@/lib/insights";
 import { energyDay, usualRhythm } from "@/lib/energie";
+import Icon from "@/components/ui/Icon";
 
 // Energie über den Tag: Satz, aktuelle Body Battery, Diagramm. Ohne Netzwerk.
 export default function EnergyCard({ day, data, nowMinute, hideValue = false }: { day: string; data: Data; nowMinute: number; hideValue?: boolean }) {
@@ -25,7 +26,7 @@ export default function EnergyCard({ day, data, nowMinute, hideValue = false }: 
 
   return (
     <Link href="/wert/bb" className="card chart-card">
-      <span className="eyebrow">Energie über den Tag · Body Battery ›</span>
+      <span className="eyebrow">Energie über den Tag · Body Battery <Icon name="weiter" size={14} /></span>
       <h2>{sentence}</h2>
       {!hideValue && <p className="value-big">{now ?? "–"}</p>}
       <p className="value-range">{usualNow !== null ? `Üblich um diese Zeit: ${Math.round(usualNow)} · aus ${e.usualDays} Tagen` : "Dein üblicher Tag: Median der letzten 30 Tage"}</p>

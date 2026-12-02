@@ -23,6 +23,7 @@ import { bereichWort, zielWort } from "@/lib/einordnung";
 import { vitalRows } from "@/lib/today";
 import { sleepScore } from "@/lib/schlaf";
 import type { Session } from "@/lib/training";
+import Icon from "@/components/ui/Icon";
 
 const de1 = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const LEVEL = ["", "leicht", "mittel", "stark"];
@@ -185,7 +186,7 @@ export default function Tagesblatt({ day, data, onChanged, intro, bare = false, 
           )}
           <Link href={`/tagebuch?tag=${day}`} className="add-row">
             <span className="add-row-label">Im Tagebuch bearbeiten</span>
-            <span className="add-row-plus" aria-hidden="true">›</span>
+            <span className="add-row-plus" aria-hidden="true"><Icon name="weiter" size={18} /></span>
           </Link>
         </div>
       )}

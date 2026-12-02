@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { isoDay, shiftDay, shortDate } from "@/lib/dates";
 import DayPick from "@/components/ui/DayPick";
 import EditSheet from "@/components/ui/EditSheet";
+import { ErfassenZeile } from "@/components/ui/Erfassen";
 import { gross } from "@/lib/einordnung";
 import { MUSCLE_DURATIONS, MUSCLE_LEVELS, MUSCLE_SIDES, MUSCLE_SITUATIONS, MUSCLE_SPOTS } from "@/lib/catalog";
 
@@ -37,6 +38,7 @@ const yesterday = () => {
 export default function MuscleSection({ day, onChanged }: { day: string; onChanged?: () => void }) {
   const [rows, setRows] = useState<MuscleEvent[]>([]);
   const [open, setOpen] = useState<string | null>(null);
+  const [liste, setListe] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
 
@@ -149,11 +151,9 @@ export default function MuscleSection({ day, onChanged }: { day: string; onChang
   );
 
   return (
-    <section className="card">
-      <div className="card-row">
-        <h2>Wadenzucken und Krämpfe</h2>
-        <span className="meta">{rows.length ? `${rows.length} an diesem Tag` : "Tippen speichert sofort"}</span>
-      </div>
+    <>
+      <ErfassenZeile icon="welle" ton="warnung" titel="Wadenzucken und Krämpfe" text={rows.length ? `${rows.length} an diesem Tag` : "Keine"} rechts={rows.length ? "weiter" : "leer"} onClick={() => setListe(true)} />
+      <EditSheet title="Wadenzucken und Krämpfe" open={liste} onClose={() => setListe(false)} instant error={error}>
       <div className="pills wrap">
         {MUSCLE_LEVELS.map((l) => (
           <button key={l.value} type="button" className={"pill btn-44 level-" + l.value} onClick={() => add(l.value)}>
@@ -162,7 +162,6 @@ export default function MuscleSection({ day, onChanged }: { day: string; onChang
         ))}
       </div>
       {note && <p className="meta">{note}</p>}
-      {error && <p className="alert alert-inline">{error}</p>}
 
       {rows.map((r) => (
         <div key={r.id} className="list-line">
@@ -180,6 +179,17 @@ export default function MuscleSection({ day, onChanged }: { day: string; onChang
               Ändern
             </button>
           </div>
+        </div>
+      ))}
+
+      {warn && (
+        <p className="alert alert-inline" role="alert">
+          Eine geschwollene, gerötete oder warme Wade sowie Schwäche oder Taubheit im Bein bitte zeitnah ärztlich abklären lassen. Bei plötzlicher Atemnot oder Brustschmerz: Notruf 112.
+        </p>
+      )}
+      </EditSheet>
+      {rows.map((r) => (
+        <div key={r.id}>
           {/* Eintragen-Blatt: jeder Tipp speichert sofort, unten nur „Fertig“ */}
           <EditSheet
             title={`${gross(levelLabel(r.intensity))} ändern`}
@@ -222,12 +232,6 @@ export default function MuscleSection({ day, onChanged }: { day: string; onChang
           </EditSheet>
         </div>
       ))}
-
-      {warn && (
-        <p className="alert alert-inline" role="alert">
-          Eine geschwollene, gerötete oder warme Wade sowie Schwäche oder Taubheit im Bein bitte zeitnah ärztlich abklären lassen. Bei plötzlicher Atemnot oder Brustschmerz: Notruf 112.
-        </p>
-      )}
-    </section>
+    </>
   );
 }
