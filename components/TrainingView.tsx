@@ -114,6 +114,10 @@ export default function TrainingView({ initial }: { initial: string }) {
         <>
           {data && <RatioCard today={isoDay()} data={data} alltag={withAlltag} zusatz={alltagSchalter} />}
           <CalendarSection data={data} kompakt woche />
+          <Link href="/training/plan" className="card plan-link" aria-label="Trainingsplan öffnen">
+            <b>Trainingsplan</b>
+            <span aria-hidden="true">›</span>
+          </Link>
           {sportarten.length > 0 && (
             <section className="card" aria-label="Deine Sportarten">
               <h2>Deine Sportarten</h2>
