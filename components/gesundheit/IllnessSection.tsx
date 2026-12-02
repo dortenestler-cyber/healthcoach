@@ -6,6 +6,12 @@ import { daysAgo, isoDay, shortDate } from "@/lib/dates";
 import { ILLNESSES, illnessRule, RETURN_STEPS, type Illness } from "@/lib/health";
 import DayPick from "@/components/ui/DayPick";
 import EditSheet, { EditIcon } from "@/components/ui/EditSheet";
+import SegmentWahl from "@/components/ui/SegmentWahl";
+import ChipWahl from "@/components/ui/ChipWahl";
+import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
+
+const STUFEN = ["leicht", "mild", "mittel", "stark", "sehr stark"];
+const JA_NEIN = [{ key: "ja", label: "Ja" }, { key: "nein", label: "Nein" }];
 
 const toDate = (iso: string) => new Date(iso + "T12:00:00");
 const dayText = (iso: string) => (iso === isoDay() ? "heute" : shortDate(toDate(iso)));
@@ -100,26 +106,16 @@ export default function IllnessSection() {
               <EditIcon />
             </button>
           </div>
-          <span className="label">Wie stark?</span>
-          <div className="grid-5">
-            {[1, 2, 3, 4, 5].map((v) => (
-              <button key={v} type="button" className="pill pill-box" aria-pressed={active.severity === v} onClick={() => update({ severity: v })}>
-                {v}
-              </button>
-            ))}
-          </div>
+          <SegmentWahl label="Wie stark?" levels={STUFEN} value={active.severity} onChange={(v) => update({ severity: v })} />
           {(
             [
               ["fever", "Fieber"],
               ["below_neck", "Husten oder Gliederschmerzen"],
             ] as const
           ).map(([k, l]) => (
-            <div key={k} className="card-row">
-              <span className="row-label">{l}</span>
-              <div className="pills">
-                <button type="button" className="pill pill-sm" aria-pressed={active[k]} onClick={() => update({ [k]: true } as Partial<Illness>)}>Ja</button>
-                <button type="button" className="pill pill-sm" aria-pressed={!active[k]} onClick={() => update({ [k]: false } as Partial<Illness>)}>Nein</button>
-              </div>
+            <div key={k} className="day-pick">
+              <span className="label">{l}</span>
+              <ChipWahl label={l} optionen={JA_NEIN} gewaehlt={[active[k] ? "ja" : "nein"]} onChange={(g) => g[0] && update({ [k]: g[0] === "ja" } as Partial<Illness>)} />
             </div>
           ))}
           <div className={rule.stop ? "rule rule-stop" : "rule"}>
@@ -179,14 +175,7 @@ export default function IllnessSection() {
           <DayPick label="Seit wann?" value={draft.started_on} onChange={(d) => setDraft({ ...draft, started_on: d, ended_on: draft.ended_on < d ? d : draft.ended_on })} />
           <div className="day-pick">
             <span className="label">Schon vorbei?</span>
-            <div className="pills wrap">
-              <button type="button" className="pill pill-sm" aria-pressed={!draft.over} onClick={() => setDraft({ ...draft, over: false })}>
-                Nein, noch krank
-              </button>
-              <button type="button" className="pill pill-sm" aria-pressed={draft.over} onClick={() => setDraft({ ...draft, over: true })}>
-                Ja, schon vorbei
-              </button>
-            </div>
+            <ChipWahl label="Schon vorbei?" optionen={[{ key: "nein", label: "Nein, noch krank" }, { key: "ja", label: "Ja, schon vorbei" }]} gewaehlt={[draft.over ? "ja" : "nein"]} onChange={(g) => g[0] && setDraft({ ...draft, over: g[0] === "ja" })} />
           </div>
           {draft.over && <DayPick label="Letzter Tag mit Beschwerden" value={draft.ended_on} min={draft.started_on} onChange={(d) => setDraft({ ...draft, ended_on: d })} />}
           <div className="edit-sheet-actions">
@@ -213,25 +202,12 @@ export default function IllnessSection() {
       )}
 
       {past.length > 0 && (
-        <section className="card">
-          <details className="derive">
-            <summary>Frühere Krankheiten ({past.length})</summary>
-            {past.map((i) => {
-              const days = Math.round((toDate(i.ended_on as string).getTime() - toDate(i.started_on).getTime()) / 864e5) + 1;
-              return (
-                <button key={i.id} type="button" className="card-row list-line edit-row" onClick={() => open(i)} aria-label={`${i.label}, ${shortDate(toDate(i.started_on))}, ${days} ${days === 1 ? "Tag" : "Tage"}, ändern`}>
-                  <span>{i.label}</span>
-                  <span className="edit-row-end">
-                    <span className="meta">
-                      {shortDate(toDate(i.started_on))} · {days} {days === 1 ? "Tag" : "Tage"}
-                    </span>
-                    <EditIcon />
-                  </span>
-                </button>
-              );
-            })}
-          </details>
-        </section>
+        <ErfassenGruppe titel="Frühere Krankheiten" zaehler={String(past.length)}>
+          {past.map((i) => {
+            const days = Math.round((toDate(i.ended_on as string).getTime() - toDate(i.started_on).getTime()) / 864e5) + 1;
+            return <ErfassenZeile key={i.id} icon="warnung" ton="warnung" titel={i.label} text={`${shortDate(toDate(i.started_on))} · ${days} ${days === 1 ? "Tag" : "Tage"}`} onClick={() => open(i)} />;
+          })}
+        </ErfassenGruppe>
       )}
 
       <EditSheet title="Krankheit ändern" open={!!edit} onClose={() => setEdit(null)} onSave={saveEdit} onDelete={remove} deleteQuestion="Diese Krankheit löschen?" saving={saving} canSave={!!edit?.label.trim()}>
@@ -244,36 +220,19 @@ export default function IllnessSection() {
             <DayPick label="Beginn" value={edit.started_on} onChange={(d) => setEdit({ ...edit, started_on: d })} />
             <div className="day-pick">
               <span className="label">Ende</span>
-              <div className="pills wrap">
-                <button type="button" className="pill pill-sm" aria-pressed={edit.ended_on === null} onClick={() => setEdit({ ...edit, ended_on: null })}>
-                  Noch krank
-                </button>
-                <button type="button" className="pill pill-sm" aria-pressed={edit.ended_on !== null} onClick={() => setEdit({ ...edit, ended_on: edit.ended_on ?? isoDay() })}>
-                  Vorbei
-                </button>
-              </div>
+              <ChipWahl label="Ende" optionen={[{ key: "offen", label: "Noch krank" }, { key: "vorbei", label: "Vorbei" }]} gewaehlt={[edit.ended_on === null ? "offen" : "vorbei"]} onChange={(g) => g[0] && setEdit({ ...edit, ended_on: g[0] === "offen" ? null : edit.ended_on ?? isoDay() })} />
             </div>
             {edit.ended_on !== null && <DayPick label="Letzter Tag mit Beschwerden" value={edit.ended_on} min={edit.started_on} onChange={(d) => setEdit({ ...edit, ended_on: d })} />}
-            <span className="label">Wie stark?</span>
-            <div className="grid-5">
-              {[1, 2, 3, 4, 5].map((v) => (
-                <button key={v} type="button" className="pill pill-box" aria-pressed={edit.severity === v} onClick={() => setEdit({ ...edit, severity: v })}>
-                  {v}
-                </button>
-              ))}
-            </div>
+            <SegmentWahl label="Wie stark?" levels={STUFEN} value={edit.severity} onChange={(v) => setEdit({ ...edit, severity: v })} />
             {(
               [
                 ["fever", "Fieber"],
                 ["below_neck", "Husten oder Gliederschmerzen"],
               ] as const
             ).map(([k, l]) => (
-              <div key={k} className="card-row">
-                <span className="row-label">{l}</span>
-                <div className="pills">
-                  <button type="button" className="pill pill-sm" aria-pressed={edit[k]} onClick={() => setEdit({ ...edit, [k]: true })}>Ja</button>
-                  <button type="button" className="pill pill-sm" aria-pressed={!edit[k]} onClick={() => setEdit({ ...edit, [k]: false })}>Nein</button>
-                </div>
+              <div key={k} className="day-pick">
+                <span className="label">{l}</span>
+                <ChipWahl label={l} optionen={JA_NEIN} gewaehlt={[edit[k] ? "ja" : "nein"]} onChange={(g) => g[0] && setEdit({ ...edit, [k]: g[0] === "ja" })} />
               </div>
             ))}
           </>

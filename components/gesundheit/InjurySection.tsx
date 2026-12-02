@@ -7,7 +7,12 @@ import { INJURY_CAUSES, INJURY_KINDS, SPOTS, kyuHinweis, type Injury } from "@/l
 import { loadSettings } from "@/lib/training";
 import { karateZiel } from "@/components/training/KarateSection";
 import DayPick from "@/components/ui/DayPick";
-import EditSheet, { EditIcon } from "@/components/ui/EditSheet";
+import EditSheet from "@/components/ui/EditSheet";
+import ChipWahl from "@/components/ui/ChipWahl";
+import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
+
+const opt = (l: readonly string[]) => l.map((v) => ({ key: v, label: v }));
+const spotOpt = () => Object.entries(SPOTS).map(([k, sp]) => ({ key: k, label: sp.label }));
 
 type Pain = { injury_id: string; day: string; pain: number };
 const toDate = (iso: string) => new Date(iso + "T12:00:00");
@@ -157,13 +162,7 @@ export default function InjurySection() {
             );
           })}
         </div>
-        <div className="pills wrap center">
-          {Object.entries(SPOTS).map(([k, s]) => (
-            <button key={k} type="button" className="pill pill-sm" aria-pressed={current?.spot === k} onClick={() => pickSpot(k)}>
-              {s.label}
-            </button>
-          ))}
-        </div>
+        <ChipWahl label="Stelle" optionen={spotOpt()} gewaehlt={current ? [current.spot] : []} onChange={(g) => g[0] && pickSpot(g[0])} />
       </section>
       )}
 
@@ -172,21 +171,9 @@ export default function InjurySection() {
           <section className="card">
             <DayPick label="Seit wann?" value={current.started_on} onChange={(d) => update({ started_on: d })} />
             <span className="label">Art</span>
-            <div className="pills wrap">
-              {INJURY_KINDS.map((v) => (
-                <button key={v} type="button" className="pill pill-sm" aria-pressed={current.kind === v} onClick={() => update({ kind: v })}>
-                  {v}
-                </button>
-              ))}
-            </div>
+            <ChipWahl label="Art" optionen={opt(INJURY_KINDS)} gewaehlt={current.kind ? [current.kind] : []} onChange={(g) => g[0] && update({ kind: g[0] })} />
             <span className="label">Wobei passiert?</span>
-            <div className="pills wrap">
-              {INJURY_CAUSES.map((v) => (
-                <button key={v} type="button" className="pill pill-sm" aria-pressed={current.cause === v} onClick={() => update({ cause: v })}>
-                  {v}
-                </button>
-              ))}
-            </div>
+            <ChipWahl label="Wobei passiert?" optionen={opt(INJURY_CAUSES)} gewaehlt={current.cause ? [current.cause] : []} onChange={(g) => g[0] && update({ cause: g[0] })} />
             <div className="card-row">
               <span className="row-label">Schmerz heute</span>
               <div className="stepper">
@@ -245,62 +232,28 @@ export default function InjurySection() {
       )}
 
       {list && list.filter((r) => r.ended_on).length > 0 && (
-        <section className="card">
-          <details className="derive">
-            <summary>Frühere Verletzungen ({list.filter((r) => r.ended_on).length})</summary>
-            {list
-              .filter((r) => r.ended_on)
-              .map((r) => (
-                <button key={r.id} type="button" className="card-row list-line edit-row" onClick={() => openEdit(r)} aria-label={`${label(r)}, ${shortDate(toDate(r.started_on))}, ändern`}>
-                  <span>{label(r)}</span>
-                  <span className="edit-row-end">
-                    <span className="meta">{shortDate(toDate(r.started_on))}{r.ended_on && r.ended_on !== r.started_on ? `–${shortDate(toDate(r.ended_on))}` : ""}</span>
-                    <EditIcon />
-                  </span>
-                </button>
-              ))}
-          </details>
-        </section>
+        <ErfassenGruppe titel="Frühere Verletzungen" zaehler={String(list.filter((r) => r.ended_on).length)}>
+          {list
+            .filter((r) => r.ended_on)
+            .map((r) => (
+              <ErfassenZeile key={r.id} icon="warnung" ton="warnung" titel={label(r)} text={`${shortDate(toDate(r.started_on))}${r.ended_on && r.ended_on !== r.started_on ? `–${shortDate(toDate(r.ended_on))}` : ""}`} onClick={() => openEdit(r)} />
+            ))}
+        </ErfassenGruppe>
       )}
 
       <EditSheet title="Verletzung ändern" open={!!edit} onClose={() => setEdit(null)} onSave={saveEdit} onDelete={remove} deleteQuestion="Diese Verletzung löschen? Die Schmerzwerte dazu werden mit gelöscht." saving={saving}>
         {edit && (
           <>
             <span className="label">Stelle</span>
-            <div className="pills wrap">
-              {Object.entries(SPOTS).map(([k, sp]) => (
-                <button key={k} type="button" className="pill pill-sm" aria-pressed={edit.spot === k} onClick={() => setEdit({ ...edit, spot: k })}>
-                  {sp.label}
-                </button>
-              ))}
-            </div>
+            <ChipWahl label="Stelle" optionen={spotOpt()} gewaehlt={[edit.spot]} onChange={(g) => g[0] && setEdit({ ...edit, spot: g[0] })} />
             <span className="label">Art</span>
-            <div className="pills wrap">
-              {INJURY_KINDS.map((v) => (
-                <button key={v} type="button" className="pill pill-sm" aria-pressed={edit.kind === v} onClick={() => setEdit({ ...edit, kind: edit.kind === v ? null : v })}>
-                  {v}
-                </button>
-              ))}
-            </div>
+            <ChipWahl label="Art" optionen={opt(INJURY_KINDS)} gewaehlt={edit.kind ? [edit.kind] : []} onChange={(g) => setEdit({ ...edit, kind: g[0] ?? null })} />
             <span className="label">Wobei passiert?</span>
-            <div className="pills wrap">
-              {INJURY_CAUSES.map((v) => (
-                <button key={v} type="button" className="pill pill-sm" aria-pressed={edit.cause === v} onClick={() => setEdit({ ...edit, cause: edit.cause === v ? null : v })}>
-                  {v}
-                </button>
-              ))}
-            </div>
+            <ChipWahl label="Wobei passiert?" optionen={opt(INJURY_CAUSES)} gewaehlt={edit.cause ? [edit.cause] : []} onChange={(g) => setEdit({ ...edit, cause: g[0] ?? null })} />
             <DayPick label="Beginn" value={edit.started_on} onChange={(d) => setEdit({ ...edit, started_on: d })} />
             <div className="day-pick">
               <span className="label">Ende</span>
-              <div className="pills wrap">
-                <button type="button" className="pill pill-sm" aria-pressed={edit.ended_on === null} onClick={() => setEdit({ ...edit, ended_on: null })}>
-                  Tut noch weh
-                </button>
-                <button type="button" className="pill pill-sm" aria-pressed={edit.ended_on !== null} onClick={() => setEdit({ ...edit, ended_on: edit.ended_on ?? isoDay() })}>
-                  Verheilt
-                </button>
-              </div>
+              <ChipWahl label="Ende" optionen={[{ key: "offen", label: "Tut noch weh" }, { key: "heil", label: "Verheilt" }]} gewaehlt={[edit.ended_on === null ? "offen" : "heil"]} onChange={(g) => g[0] && setEdit({ ...edit, ended_on: g[0] === "offen" ? null : edit.ended_on ?? isoDay() })} />
             </div>
             {edit.ended_on !== null && <DayPick label="Letzter Tag mit Schmerzen" value={edit.ended_on} min={edit.started_on} onChange={(d) => setEdit({ ...edit, ended_on: d })} />}
 
