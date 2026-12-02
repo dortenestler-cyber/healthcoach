@@ -22,6 +22,8 @@
     <property id="cmode" type="number">0</property>
     <!-- Nacht automatisch zur Schlafenszeit aus dem Garmin-Profil -->
     <property id="nauto" type="boolean">false</property>
+    <!-- Zyklus-Rosette: ein Strich je Zyklustag am Rand, Länge und Helligkeit = Readiness -->
+    <property id="rosette" type="boolean">false</property>
     <!-- Ersatz-Ort für die Sonnenzeiten, falls die Uhr keine Position kennt (Grad, 0 = nicht gesetzt) -->
     <property id="lat" type="float">0.0</property>
     <property id="lon" type="float">0.0</property>

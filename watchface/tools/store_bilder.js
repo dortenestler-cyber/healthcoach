@@ -26,7 +26,8 @@ const FACE_SHOTS = [
   { file: "2-layout-a-bedeutung.jpg", q: "layout=A&color=meaning" },
   { file: "3-layout-c.jpg", q: "layout=C&color=mono" },
   { file: "4-layout-c-bedeutung.jpg", q: "layout=C&color=meaning" },
-  { file: "5-immer-an.jpg", q: "aod=1" }
+  { file: "5-immer-an.jpg", q: "aod=1" },
+  { file: "6-zyklus-rosette.jpg", q: "layout=A&color=meaning&rosette=1" }
 ];
 
 async function jpg(page, file, sel) {

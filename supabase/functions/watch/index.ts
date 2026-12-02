@@ -128,6 +128,8 @@ Deno.serve(async (req) => {
         return json(200, {
           time: t.time,
           cycleDay: t.cycleDay,
+          cycleLen: t.cycleLen,
+          rosette: t.rosette,
           pause: t.pause,
           sick: t.illness !== null,
           hubs,

@@ -103,6 +103,30 @@ export async function today(sb: Any, uid: string, day: string) {
   const sick = sickDays((ills.data ?? []) as Any[], day);
   const sleep = sleepTotal(day, days, (acts.data ?? []) as Any[], starts, sick, new Map());
   const target = targetScore(day, days.map(asDay), di, (checkin.data ?? null) as Any, ill, starts, sick, usualLoad(day, days, (acts.data ?? []) as Any[], sick), sleep, days, (acts.data ?? []) as Any[]);
+  // Zyklus-Rosette fürs Zifferblatt: Readiness je Zyklustag als Ziffer 0–9, "-" ohne Daten.
+  // Vergangene Tage ohne Check-in (der liegt nur für heute vor), deshalb kann es leicht von der App abweichen.
+  let rosette: string | null = null;
+  if (cycleDay !== null && cycleDay >= 1 && cycleDay <= 60) {
+    try {
+      const rows = (acts.data ?? []) as Any[];
+      const asDays = days.map(asDay);
+      const digit = (score: number | null) => (score === null ? "-" : String(Math.max(0, Math.min(9, Math.floor(score / 10)))));
+      let r = "";
+      for (let n = 1; n < cycleDay; n++) {
+        const d = addDays(day, n - cycleDay);
+        if (sick.has(d)) {
+          r += "0";
+          continue;
+        }
+        const sl = sleepTotal(d, days, rows, starts, sick, new Map());
+        const t = targetScore(d, asDays, di, null as Any, null as Any, starts, sick, usualLoad(d, days, rows, sick), sl, days, rows);
+        r += t.pause ? "0" : digit(t.score);
+      }
+      rosette = r + (target.pause ? "0" : digit(target.score));
+    } catch (_e) {
+      rosette = null;
+    }
+  }
   // Eigenes Fitness-Alter (HUNT-Modell, wie in der App)
   const by = (settings.data as Any)?.data?.birthYear;
   const w = waistOn(((body.data ?? []) as Any[]).map((r) => ({ day: r.day, waist_cm: r.waist_cm === null ? null : Number(r.waist_cm) })), day);
@@ -152,6 +176,7 @@ export async function today(sb: Any, uid: string, day: string) {
     checkinDone: !!checkin.data,
     cycleDay,
     cycleLen: cyc.length, // für die Punkte der Zyklus-Spur auf dem Zifferblatt
+    rosette,
     phase: phaseShort(cycleDay, cyc.length),
     goal: target.score,
     load,
