@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import StufenRegler from "@/components/ui/StufenRegler";
+import SegmentWahl from "@/components/ui/SegmentWahl";
 import { CHECKIN_LEVELS } from "@/lib/catalog";
 import { loadInsightData } from "@/lib/insightData";
 import { computeTarget, dayLoad, type Data } from "@/lib/insights";
@@ -99,7 +99,7 @@ export default function AbschlussCard({ day }: { day: string }) {
       )}
       <h3 className="row-strong">Check-out</h3>
       {([["energy_evening", "Energie"], ["mood_evening", "Stimmung"]] as const).map(([key, label]) => (
-        <StufenRegler key={key} label={label} levels={CHECKIN_LEVELS} value={out[key]} onChange={(v) => setOut((o) => ({ ...o, [key]: v }))} onCommit={(v) => answer(key, v)} />
+        <SegmentWahl key={key} label={label} levels={CHECKIN_LEVELS} value={out[key]} onChange={(v) => answer(key, v)} />
       ))}
       <label htmlFor="tag-wort" className="row-label">Ein Wort zum Tag</label>
       <input id="tag-wort" className="input" value={word} maxLength={40} placeholder="z. B. ruhig, voll, gut" onChange={(e) => change(e.target.value)} onBlur={() => save(word.trim())} />

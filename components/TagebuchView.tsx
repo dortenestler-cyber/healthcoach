@@ -22,6 +22,8 @@ import MuscleSection from "@/components/tagebuch/MuscleSection";
 import DrinkSection from "@/components/tagebuch/DrinkSection";
 import { useFeatures } from "@/lib/prefs";
 import EditSheet from "@/components/ui/EditSheet";
+import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
+import { BlutungBlatt, StaerkeBlatt, GewohnheitenBlatt } from "@/components/tagebuch/EintragBlaetter";
 import Monatskalender from "@/components/kalender/Monatskalender";
 
 type Entry = { day: string; bleeding: number; symptoms: Record<string, number>; influences: string[] };
@@ -59,17 +61,14 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
   const [dirty, setDirty] = useState(false);
   const [blatt, setBlatt] = useState(false); // Monat als Blatt zum Tag wählen
   const [zDiary, setZDiary] = useState<Diary[] | null>(null); // mit Garmin-Zyklen und Eisprung-Zeichen, für die Phase
-  const [ovOffen, setOvOffen] = useState(false);
   const [error, setError] = useState("");
-  const [moreSym, setMoreSym] = useState(false);
-  const [moreSign, setMoreSign] = useState(false);
   const [ovSigns, setOvSigns] = useState<string[]>([]);
   const [ovReady, setOvReady] = useState(false); // Spalte ovulation_signs vorhanden
-  const [moreHab, setMoreHab] = useState(false);
   // Sport und Stress aus Garmin (garmin-sync): gesetzt und von dir abgewählt, erst nach der Migration
   const [autoSet, setAutoSet] = useState<string[]>([]);
   const [autoOff, setAutoOff] = useState<string[]>([]);
   const [autoReady, setAutoReady] = useState(false);
+  const [blatt2, setBlatt2] = useState<null | "blutung" | "symptome" | "anzeichen" | "gewohnheiten">(null);
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -113,6 +112,24 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
   }, [load]);
 
   const changed = () => setDirty(true);
+  const setLevel = (key: string, v: number) => {
+    setSymptoms((s) => ({ ...s, [key]: v }));
+    changed();
+  };
+  const toggleHabit = (key: string) => {
+    const on = influences.includes(key);
+    setInfluences(on ? influences.filter((x) => x !== key) : [...influences, key]);
+    if (on && autoSet.includes(key)) {
+      setAutoSet(autoSet.filter((x) => x !== key));
+      setAutoOff([...new Set([...autoOff, key])]);
+    }
+    if (!on) setAutoOff(autoOff.filter((x) => x !== key));
+    changed();
+  };
+  const zusammen = (liste: { key: string; label: string }[], werte: Record<string, number>) => {
+    const an = liste.filter((x) => (werte[x.key] ?? 0) > 0);
+    return an.length ? an.map((x) => `${x.label} ${LEVELS[werte[x.key]]}`).join(", ") : "Keine";
+  };
   const setSauna = (patch: Partial<SaunaDetails>) => {
     setDetails((d) => ({ ...d, sauna: { ...(d.sauna ?? {}), ...patch } }));
     changed();
@@ -182,8 +199,9 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
   const jetztKeys = [...eigeneJetzt, ...(ct?.phase ? PHASE_SYMPTOME[ct.phase] : []).filter((k) => !eigeneJetzt.includes(k))].filter((k) => SYMPTOMS.some((x) => x.key === k)).slice(0, 6);
   const jetzt = jetztKeys.map((k) => SYMPTOMS.find((x) => x.key === k)!);
   const symSplit = splitFrequent(SYMPTOMS.filter((x) => !jetztKeys.includes(x.key)), usedSym);
-  const zeigeEisprung = ct?.phase === "eisprung" || ovSigns.length > 0 || ovOffen;
   const signSplit = splitFrequent(SIGNS, usedSym);
+  const hatSym = SYMPTOMS.some((x) => (symptoms[x.key] ?? 0) > 0);
+  const hatSign = SIGNS.some((x) => (symptoms[x.key] ?? 0) > 0);
   const usedHab = new Set<string>([...influences, ...recent.flatMap((e) => e.influences ?? [])]);
   const habSplit = splitFrequent(habits.filter((h) => h.on || influences.includes(h.key)), usedHab);
 
@@ -229,171 +247,63 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
       {evening && day === today && <AbschlussCard key={"a" + day} day={day} />}
       <CheckinCard key={"c" + day} day={day} isToday={day === today} onSymptoms={load} />
 
-      <section className="card">
-        <div className="card-row">
-          <h2>Blutung</h2>
-          {feat.zyklus && <Link href="/zyklus#perioden" className="settings-link">Frühere nachtragen ›</Link>}
-        </div>
-        {feat.zyklus && ct?.phase && ct.cycleDay !== null && (
-          <span className="meta tb-phase">Zyklustag {ct.cycleDay} · {PHASES[ct.phase].label}{ct.phase === "menstruation" && bleeding > 0 ? "" : " " + estWord(ct)}</span>
-        )}
-        <div className="grid-5 tb-blutung">
-          {BLEEDING.map((l, i) => (
-            <button key={l} type="button" className="pill pill-sm" aria-pressed={bleeding === i} onClick={() => { setBleeding(i); changed(); }}>
-              {l}
-            </button>
-          ))}
-        </div>
-        {feat.zyklus && ovReady && !zeigeEisprung && (
-          <button type="button" className="pill pill-sm pill-quiet tb-ov-auf" onClick={() => setOvOffen(true)}>
-            + Eisprung-Zeichen
-          </button>
-        )}
-        {feat.zyklus && ovReady && zeigeEisprung && (
-          <>
-            <span className="meta ov-label">Eisprung-Zeichen{ct?.phase === "eisprung" ? " · du bist im Eisprung-Fenster (geschätzt)" : " (wenn du eines bemerkst)"}</span>
-            <div className="pills wrap">
-              {OVULATION_SIGNS.map((o) => {
-                const on = ovSigns.includes(o.key);
-                return (
-                  <button key={o.key} type="button" className="pill" aria-pressed={on} onClick={() => { setOvSigns(on ? ovSigns.filter((x) => x !== o.key) : [...ovSigns, o.key]); changed(); }}>
-                    {o.label}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </section>
-
-      <section className="card">
-        <div className="card-row">
-          <h2>Symptome</h2>
-        </div>
-        {jetzt.length > 0 && (
-          <>
-            <span className="meta tb-jetzt">Passt zu jetzt{ct?.phase ? ` · ${PHASES[ct.phase].label}` : ""}</span>
-            <div className="pills wrap">
-              {jetzt.map((s) => {
-                const v = symptoms[s.key] ?? 0;
-                return (
-                  <button key={s.key} type="button" className={"pill level-" + v} onClick={() => { setSymptoms({ ...symptoms, [s.key]: (v + 1) % 4 }); changed(); }}>
-                    {s.label}{v ? " · " + LEVELS[v] : eigeneJetzt.includes(s.key) ? " · oft" : ""}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="meta tb-jetzt">Sonst oft</span>
-          </>
-        )}
-        <div className="pills wrap">
-          {[...symSplit.top, ...(moreSym ? symSplit.rest : [])].map((s) => {
-            const v = symptoms[s.key] ?? 0;
-            return (
-              <button
-                key={s.key}
-                type="button"
-                className={"pill level-" + v}
-                onClick={() => { setSymptoms({ ...symptoms, [s.key]: (v + 1) % 4 }); changed(); }}
-              >
-                {s.label}{v ? " · " + LEVELS[v] : ""}
-              </button>
-            );
-          })}
-        </div>
-        {symSplit.rest.length > 0 && (
-          <button type="button" className="btn btn-link more-link" onClick={() => setMoreSym(!moreSym)} aria-expanded={moreSym}>
-            {moreSym ? "Weniger anzeigen" : `Weitere anzeigen (${symSplit.rest.length})`}
-          </button>
-        )}
-      </section>
-
-      {/* Leichte Anzeichen, ohne gleich krank zu sein (Sammelliste Punkt 19) */}
-      <section className="card">
-        <div className="card-row">
-          <h2>Anzeichen</h2>
-        </div>
-        <div className="pills wrap">
-          {[...signSplit.top, ...(moreSign ? signSplit.rest : [])].map((s) => {
-            const v = symptoms[s.key] ?? 0;
-            return (
-              <button
-                key={s.key}
-                type="button"
-                className={"pill level-" + v}
-                onClick={() => { setSymptoms({ ...symptoms, [s.key]: (v + 1) % 4 }); changed(); }}
-              >
-                {s.label}{v ? " · " + LEVELS[v] : ""}
-              </button>
-            );
-          })}
-        </div>
-        {signSplit.rest.length > 0 && (
-          <button type="button" className="btn btn-link more-link" onClick={() => setMoreSign(!moreSign)} aria-expanded={moreSign}>
-            {moreSign ? "Weniger anzeigen" : `Weitere anzeigen (${signSplit.rest.length})`}
-          </button>
-        )}
-      </section>
+      <ErfassenGruppe titel="Körper">
+        <ErfassenZeile
+          icon="tropfen"
+          ton="blutung"
+          titel="Blutung"
+          text={[bleeding > 0 ? BLEEDING[bleeding] : "", feat.zyklus && ct?.phase && ct.cycleDay !== null ? `Zyklustag ${ct.cycleDay} · ${PHASES[ct.phase].label}${ct.phase === "menstruation" && bleeding > 0 ? "" : " " + estWord(ct)}` : ""].filter(Boolean).join(" · ") || "Keine"}
+          rechts={bleeding > 0 ? "weiter" : "leer"}
+          onClick={() => setBlatt2("blutung")}
+        />
+        <ErfassenZeile icon="warnung" ton="warnung" titel="Symptome" text={zusammen(SYMPTOMS, symptoms)} rechts={hatSym ? "weiter" : "leer"} onClick={() => setBlatt2("symptome")} />
+        <ErfassenZeile icon="puls" ton="warnung" titel="Anzeichen" text={zusammen(SIGNS, symptoms)} rechts={hatSign ? "weiter" : "leer"} onClick={() => setBlatt2("anzeichen")} />
+      </ErfassenGruppe>
+      {feat.zyklus && <Link href="/zyklus#perioden" className="settings-link">Frühere Perioden nachtragen ›</Link>}
 
       {feat.perimenopause && <FlashCounter key={"f" + day} day={day} />}
 
-      <section className="card">
-        <div className="card-row">
-          <h2>Gewohnheiten</h2>
-          <Link href="/einstellungen/gewohnheiten" className="settings-link">Verwalten ›</Link>
-        </div>
-        <div className="pills wrap">
-          {[...habSplit.top, ...(moreHab ? habSplit.rest : [])].map((f) => {
-              const on = influences.includes(f.key);
-              const fromGarmin = on && autoSet.includes(f.key);
-              const toggle = () => {
-                setInfluences(on ? influences.filter((x) => x !== f.key) : [...influences, f.key]);
-                if (on && autoSet.includes(f.key)) {
-                  setAutoSet(autoSet.filter((x) => x !== f.key));
-                  setAutoOff([...new Set([...autoOff, f.key])]);
-                }
-                if (!on) setAutoOff(autoOff.filter((x) => x !== f.key));
-                changed();
-              };
-              return (
-                <button key={f.key} type="button" className="pill" aria-pressed={on} onClick={toggle}>
-                  {f.label}
-                  {fromGarmin ? " · aus Garmin" : ""}
-                </button>
-              );
-            })}
-        </div>
-        {habSplit.rest.length > 0 && (
-          <button type="button" className="btn btn-link more-link" onClick={() => setMoreHab(!moreHab)} aria-expanded={moreHab}>
-            {moreHab ? "Weniger anzeigen" : `Weitere anzeigen (${habSplit.rest.length})`}
-          </button>
-        )}
-        {influences.includes("sauna") && (
-          <div className="habit-detail">
-            <span className="row-strong">Sauna · Details (freiwillig)</span>
-            <span className="meta">Gänge</span>
-            <div className="choice-row choice-4">
-              {SAUNA_GAENGE.map((g) => (
-                <button key={g} type="button" className="choice" aria-pressed={details.sauna?.gaenge === g} onClick={() => { setSauna({ gaenge: details.sauna?.gaenge === g ? undefined : g }); }}>
-                  {g}
-                </button>
-              ))}
-            </div>
-            <span className="meta">Wann</span>
-            <div className="choice-row choice-3">
-              {SAUNA_WANN.map((w) => (
-                <button key={w} type="button" className="choice" aria-pressed={details.sauna?.wann === w} onClick={() => { setSauna({ wann: details.sauna?.wann === w ? undefined : w }); }}>
-                  {WANN_LABEL[w]}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="choice choice-wide" aria-pressed={!!details.sauna?.kaeltebecken} onClick={() => setSauna({ kaeltebecken: !details.sauna?.kaeltebecken })}>
-              Danach Kältebecken
-            </button>
-          </div>
-        )}
-        {detailsNote && <span className="meta">{detailsNote}</span>}
-      </section>
+      <ErfassenGruppe titel="Tag">
+        <ErfassenZeile
+          icon="ziel"
+          titel="Gewohnheiten"
+          text={influences.length ? influences.map((k) => habits.find((h) => h.key === k)?.label ?? k).join(", ") : "Nichts eingetragen"}
+          rechts={influences.length ? "weiter" : "leer"}
+          onClick={() => setBlatt2("gewohnheiten")}
+        />
+      </ErfassenGruppe>
+      <Link href="/einstellungen/gewohnheiten" className="settings-link">Gewohnheiten verwalten ›</Link>
+
+      <BlutungBlatt
+        open={blatt2 === "blutung"}
+        onClose={() => setBlatt2(null)}
+        value={bleeding}
+        onChange={(v) => { setBleeding(v); changed(); }}
+        eisprung={feat.zyklus && ovReady ? { optionen: OVULATION_SIGNS.map((o) => ({ key: o.key, label: o.label })), gewaehlt: ovSigns, onChange: (k) => { setOvSigns(k); changed(); }, hinweis: ct?.phase === "eisprung" ? "Eisprung-Zeichen · du bist im Eisprung-Fenster (geschätzt)" : "Eisprung-Zeichen (wenn du eines bemerkst)" } : undefined}
+      />
+      <StaerkeBlatt
+        titel="Symptome"
+        open={blatt2 === "symptome"}
+        onClose={() => setBlatt2(null)}
+        jetzt={jetzt}
+        jetztLabel={`Passt zu jetzt${ct?.phase ? " · " + PHASES[ct.phase].label : ""}`}
+        haeufig={symSplit.top}
+        weitere={symSplit.rest}
+        werte={symptoms}
+        onChange={setLevel}
+      />
+      <StaerkeBlatt titel="Anzeichen" open={blatt2 === "anzeichen"} onClose={() => setBlatt2(null)} haeufig={signSplit.top} weitere={signSplit.rest} werte={symptoms} onChange={setLevel} />
+      <GewohnheitenBlatt
+        open={blatt2 === "gewohnheiten"}
+        onClose={() => setBlatt2(null)}
+        optionen={habSplit.top.map((h) => ({ key: h.key, label: h.label + (autoSet.includes(h.key) && influences.includes(h.key) ? " · aus Garmin" : "") }))}
+        weitere={habSplit.rest.map((h) => ({ key: h.key, label: h.label }))}
+        gewaehlt={influences}
+        onToggle={toggleHabit}
+        details={details}
+        onSauna={setSauna}
+        hinweis={detailsNote}
+      />
 
           </>
         }

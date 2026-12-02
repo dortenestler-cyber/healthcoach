@@ -3,7 +3,7 @@
 import { useId } from "react";
 
 // Segmente statt Schieberegler (Paket A): fünf feste Stufen, ein Tipp, Ziffer in jedem Feld, Wort rechts neben dem Titel.
-// Ohne Antwort (value null) ist kein Feld gewählt und das Wort ist „noch offen“. Ersetzt StufenRegler (in Paket B).
+// Ohne Antwort (value null) ist kein Feld gewählt und das Wort ist „noch offen“. Ersetzt den früheren Schieberegler StufenRegler.
 type Props = {
   label: string;
   levels: string[]; // Wörter je Stufe, 1 bis levels.length

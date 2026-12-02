@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { CHECKIN_LEVELS, CHECKIN_QUESTIONS } from "@/lib/catalog";
-import StufenRegler from "@/components/ui/StufenRegler";
+import SegmentWahl from "@/components/ui/SegmentWahl";
+import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
+import EditSheet from "@/components/ui/EditSheet";
 import YesterdaySymptoms from "@/components/tagebuch/YesterdaySymptoms";
 
 type Checkin = { energy: number | null; sleep: number | null; mood: number | null };
 const empty: Checkin = { energy: null, sleep: null, mood: null };
 
-// Check-in eines Tages: Energie, Schlafgefühl, Stimmung. Heute „Morgen-Check-in“, an vergangenen Tagen zum Nachtragen.
-// Speichert mit eigenem Knopf, unabhängig vom Tagebuch-Eintrag.
-// Heute zusätzlich die Frage, ob die Symptome von gestern noch da sind (onSymptoms lädt das Tagebuch neu).
+// Check-in eines Tages (Paket B): eine Zeile unter „Morgens“, Tipp öffnet das Blatt mit drei Segment-Fragen.
+// Jede Antwort speichert sofort, auch unvollständig. Heute zusätzlich die Frage, ob die Symptome von gestern noch da sind.
 export default function CheckinCard({ day, isToday, onSymptoms }: { day: string; isToday: boolean; onSymptoms?: () => void }) {
   const [checkin, setCheckin] = useState<Checkin>(empty);
-  const [saved, setSaved] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -27,71 +27,38 @@ export default function CheckinCard({ day, isToday, onSymptoms }: { day: string;
       return;
     }
     setCheckin(data ? { energy: data.energy, sleep: data.sleep, mood: data.mood } : empty);
-    setSaved(!!data);
-    setEditing(false);
   }, [day]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const save = async () => {
+  const set = async (key: keyof Checkin, v: number) => {
+    const next = { ...checkin, [key]: v };
+    setCheckin(next);
     const sb = supabase();
     if (!sb) return;
-    const { error: e } = await sb.from("checkins").upsert({ day, ...checkin, source: "app" }, { onConflict: "user_id,day" });
-    if (e) setError("Check-in konnte nicht gespeichert werden: " + e.message);
-    else {
-      setError("");
-      setSaved(true);
-      setEditing(false);
-    }
+    const { error: e } = await sb.from("checkins").upsert({ day, ...next, source: "app" }, { onConflict: "user_id,day" });
+    setError(e ? "Check-in konnte nicht gespeichert werden: " + e.message : "");
   };
 
-  const complete = CHECKIN_QUESTIONS.every((q) => checkin[q.key] !== null);
-  const yesterday = isToday ? <YesterdaySymptoms day={day} onChanged={onSymptoms} /> : null;
-
-  // Gespeichert: eine Zeile mit den Werten, Tipp zum Ändern
-  if (saved && complete && !editing) {
-    const summary = CHECKIN_QUESTIONS.map((q) => `${q.label} ${CHECKIN_LEVELS[(checkin[q.key] ?? 1) - 1]}`).join(" · ");
-    return (
-      <section className="card">
-        <button type="button" className="card-row fold-row" onClick={() => setEditing(true)} aria-expanded={false}>
-          <span className="stack">
-            <span className="row-label"><span className="fold-ok" aria-hidden="true">✓</span> {isToday ? "Morgen-Check-in" : "Check-in"}</span>
-            <span className="meta">{summary}</span>
-          </span>
-          <span className="link-small">Ändern</span>
-        </button>
-        {yesterday}
-      </section>
-    );
-  }
+  const answered = CHECKIN_QUESTIONS.filter((q) => checkin[q.key] !== null);
+  const complete = answered.length === CHECKIN_QUESTIONS.length;
+  const summary = answered.length
+    ? answered.map((q) => `${q.label} ${CHECKIN_LEVELS[(checkin[q.key] ?? 1) - 1]}`).join(" · ")
+    : isToday ? "Wie geht es dir heute?" : "Noch offen";
 
   return (
-    <section className="card">
-      <div className="card-row">
-        <h2>{isToday ? "Morgen-Check-in" : "Check-in"}</h2>
-        <span className="meta">{saved ? "Gespeichert" : "30 Sekunden"}</span>
-      </div>
-      {error && <p className="alert alert-inline">{error}</p>}
-      {CHECKIN_QUESTIONS.map((q) => (
-        <StufenRegler
-          key={q.key}
-          label={q.label}
-          levels={CHECKIN_LEVELS}
-          value={checkin[q.key]}
-          onChange={(v) => {
-            setCheckin((c) => ({ ...c, [q.key]: v }));
-            setSaved(false);
-          }}
-        />
-      ))}
-      {yesterday}
-      {!saved && (
-        <button type="button" className="btn btn-dark" disabled={!complete} onClick={save}>
-          Check-in speichern
-        </button>
-      )}
-    </section>
+    <>
+      <ErfassenGruppe titel="Morgens">
+        <ErfassenZeile icon="sun" ton="erholung" titel="Check-in" text={summary} rechts={complete ? "erledigt" : answered.length ? "weiter" : "leer"} onClick={() => setOpen(true)} />
+      </ErfassenGruppe>
+      {isToday && <YesterdaySymptoms day={day} onChanged={onSymptoms} />}
+      <EditSheet title={isToday ? "Morgen-Check-in" : "Check-in"} open={open} onClose={() => setOpen(false)} instant error={error}>
+        {CHECKIN_QUESTIONS.map((q) => (
+          <SegmentWahl key={q.key} label={q.label} levels={CHECKIN_LEVELS} value={checkin[q.key]} onChange={(v) => set(q.key, v)} enden={q.key === "mood" ? ["1 · sehr niedrig", "5 · sehr gut"] : undefined} />
+        ))}
+      </EditSheet>
+    </>
   );
 }
