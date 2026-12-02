@@ -25,6 +25,7 @@ export type Session = {
   note: string | null;
   duration_min?: number | null; // erfasste Dauer (ohne Uhr), ab Migration 20261128110000
   rpe?: number | null; // eigene Anstrengung 1–10
+  sport_label?: string | null; // eigener Name, z. B. Yoga (Spalte erst nach der Migration)
 };
 
 // Garmin-Sportarten den Bereichen der App zuordnen
@@ -52,7 +53,7 @@ export const isoWeekday = (d: Date) => ((d.getDay() + 6) % 7) + 1;
 export const fromIso = (s: string) => new Date(s + "T12:00:00");
 
 // trainingDaysGoal: Trainingstage pro Woche (Karte Trainingstage), Startwert 4
-export type Settings = { trainingDaysGoal?: number; examDate?: string; [k: string]: unknown };
+export type Settings = { trainingDaysGoal?: number; examDate?: string; favSports?: string[]; [k: string]: unknown };
 export const DEFAULT_TRAINING_DAYS = 4;
 
 export async function loadSettings(sb: SupabaseClient): Promise<Settings> {

@@ -3272,7 +3272,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .erf-kopf { display: flex; justify-content: space-between; margin: 0 var(--sp-2) var(--sp-2); font-size: var(--fs-group); line-height: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .erf-karte { background: var(--card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; }
 .erf-zeile { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: var(--sp-3) var(--sp-4); border: 0; background: transparent; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
-.erf-zeile + .erf-zeile::before { content: ""; position: absolute; top: 0; left: 70px; right: 0; border-top: 1px solid var(--line-soft); }
+.erf-zeile:not(:first-child)::before { content: ""; position: absolute; top: 0; left: 70px; right: 0; border-top: 1px solid var(--line-soft); }
 .erf-zeile:active { background: rgba(255, 255, 255, 0.045); }
 .erf-zeile:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 .erf-gedimmt { opacity: 0.5; }
@@ -3384,3 +3384,23 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .blatt-label { margin: var(--sp-2) 0 0; font-size: var(--fs-group); line-height: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .blatt-staerke { display: flex; flex-direction: column; gap: var(--sp-1); }
 .blatt-mehr { align-self: flex-start; }
+
+/* Kacheln (Getränke-Blatt), Katalog (Training-Blatt) */
+.kachel-raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+.kachel { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding: 14px 4px 12px; border: 0; border-radius: var(--radius-tile); background: var(--card-2); color: var(--text-2); font-family: inherit; cursor: pointer; transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.kachel b { font-size: 14px; font-weight: 600; color: var(--text); }
+.kachel small { margin-top: -4px; font-size: 12px; color: var(--muted); }
+.kachel:active { transform: scale(0.97); }
+.kachel-an { background: var(--water-bg); box-shadow: inset 0 0 0 1.5px var(--water); color: var(--water); }
+.kachel:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.blatt-liste { display: flex; flex-direction: column; }
+.blatt-eintrag { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; border-top: 1px solid var(--line-soft); font-size: 14px; }
+.blatt-eintrag:first-child { border-top: 0; }
+.blatt-eintrag .btn-link { min-height: 44px; }
+.stern-zeile { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; border-top: 1px solid var(--line-soft); }
+.stern-zeile:first-of-type { border-top: 0; }
+.stern-zeile > .stern-name { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text); font-family: inherit; font-size: var(--fs-body); text-align: left; cursor: pointer; }
+.stern { width: 44px; height: 44px; border: 0; background: transparent; color: var(--axis); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.stern[aria-pressed="true"] { color: var(--warn); }
+.stern[aria-pressed="true"] svg { fill: currentColor; }
+.stern:focus-visible, .stern-name:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; border-radius: var(--radius-control); }
