@@ -2,6 +2,7 @@
 
 import DayPick from "@/components/ui/DayPick";
 import EditSheet from "@/components/ui/EditSheet";
+import ChipWahl from "@/components/ui/ChipWahl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { loadPeriodDays } from "@/lib/garminZyklus";
@@ -77,13 +78,7 @@ export default function BodySection() {
   return (
     <>
       {error && <p className="alert" role="alert">{error}</p>}
-      <div className="pills wrap">
-        {MODES.map(([k, l]) => (
-          <button key={k} type="button" className="pill pill-sm" aria-pressed={mode === k} onClick={() => changeMode(k)}>
-            {l}
-          </button>
-        ))}
-      </div>
+      <ChipWahl label="Körperwert" optionen={MODES.map(([k, l]) => ({ key: k, label: l }))} gewaehlt={[mode]} onChange={(g) => g[0] && changeMode(g[0] as Mode)} />
 
       <FitnessAgeCard settings={settings} onShowWaist={showWaist} />
 
@@ -229,13 +224,7 @@ function TrendCard(props: {
             ))}
             <polyline points={line} className="chart-line chart-line-neutral" />
           </svg>
-          <div className="pills wrap">
-            {SPANS.map(([n, l]) => (
-              <button key={n} type="button" className="pill pill-sm" aria-pressed={span === n} onClick={() => setSpan(n)}>
-                {l}
-              </button>
-            ))}
-          </div>
+          <ChipWahl label="Zeitraum" optionen={SPANS.map(([n, l]) => ({ key: String(n), label: l }))} gewaehlt={[String(span)]} onChange={(g) => g[0] && setSpan(Number(g[0]))} />
         </>
       ) : (
         <p className="meta">Trag in den nächsten Tagen ein paar Werte ein, dann zeichne ich dir hier den Verlauf.</p>
