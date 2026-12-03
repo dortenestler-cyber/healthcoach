@@ -490,6 +490,9 @@ button {
 
 .input {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   min-height: 46px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -499,6 +502,8 @@ button {
   color: var(--text);
   background: var(--card);
 }
+
+input.input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
 
 .input:focus-visible,
 .btn:focus-visible,

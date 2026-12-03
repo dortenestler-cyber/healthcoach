@@ -48,6 +48,17 @@ export default function PeriodBackfill({ onChanged }: { onChanged: () => void })
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Run | null>(null); // Periode ändern (Sammelliste Punkt 20)
+  const [offen, setOffen] = useState(false); // standardmäßig eingeklappt
+
+  // Link auf #perioden klappt den Block auf
+  useEffect(() => {
+    const pruefen = () => {
+      if (window.location.hash === "#perioden") setOffen(true);
+    };
+    pruefen();
+    window.addEventListener("hashchange", pruefen);
+    return () => window.removeEventListener("hashchange", pruefen);
+  }, []);
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -112,6 +123,16 @@ export default function PeriodBackfill({ onChanged }: { onChanged: () => void })
     onChanged();
   };
 
+  if (!offen && !editing) {
+    return (
+      <section className="card" id="perioden">
+        <button type="button" className="settings-link btn-link" aria-expanded={false} onClick={() => setOffen(true)}>
+          Vergangene Perioden nachtragen <Icon name="weiter" size={14} />
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className="card" id="perioden">
       <h2>{editing ? `Periode ab ${fmt(editing.start)} ändern` : "Vergangene Perioden nachtragen"}</h2>
@@ -145,6 +166,11 @@ export default function PeriodBackfill({ onChanged }: { onChanged: () => void })
         </button>
       )}
       {msg && <span className="meta" role="status">{msg}</span>}
+      {!editing && (
+        <button type="button" className="btn btn-link btn-44" aria-expanded onClick={() => setOffen(false)}>
+          Einklappen
+        </button>
+      )}
 
       {runs.length > 0 && (
         <>
