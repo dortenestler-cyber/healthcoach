@@ -8,6 +8,7 @@ import { loadSettings } from "@/lib/training";
 import { karateZiel } from "@/components/training/KarateSection";
 import DayPick from "@/components/ui/DayPick";
 import EditSheet from "@/components/ui/EditSheet";
+import KoerperFigur from "@/components/gesundheit/KoerperFigur";
 import ChipWahl from "@/components/ui/ChipWahl";
 import { ErfassenGruppe, ErfassenZeile } from "@/components/ui/Erfassen";
 
@@ -139,29 +140,10 @@ export default function InjurySection() {
           <h2>Wo tut es weh?</h2>
           <span className="meta">{spotInfo ? spotInfo.label : "Stelle antippen"}</span>
         </div>
-        <div className="body-map">
-          <svg width="200" height="250" viewBox="0 0 200 250" aria-hidden="true" className="body-figure">
-            <circle cx="100" cy="24" r="15" strokeWidth="6" />
-            <path d="M74 54h52l-6 74H80z" strokeWidth="6" />
-            <path d="M70 56L52 98L44 140M130 56L148 98L156 140M88 136L84 190L82 236M112 136L116 190L118 236" />
-          </svg>
-          {Object.entries(SPOTS).map(([k, s]) => {
-            const isActive = activeList.some((r) => r.spot === k);
-            const isSel = current?.spot === k;
-            return (
-              <button
-                key={k}
-                type="button"
-                aria-label={s.label}
-                className="spot"
-                data-active={isActive}
-                data-selected={isSel}
-                style={{ left: s.x, top: s.y }}
-                onClick={() => pickSpot(k)}
-              />
-            );
-          })}
-        </div>
+        <KoerperFigur
+          punkte={Object.keys(SPOTS).map((k) => ({ key: k, aktiv: activeList.some((r) => r.spot === k), gewaehlt: current?.spot === k, onClick: () => pickSpot(k) }))}
+          start={current?.spot === "ruecken" ? "hinten" : undefined}
+        />
         <ChipWahl label="Stelle" optionen={spotOpt()} gewaehlt={current ? [current.spot] : []} onChange={(g) => g[0] && pickSpot(g[0])} />
       </section>
       )}

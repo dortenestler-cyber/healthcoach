@@ -85,37 +85,37 @@ export const RETURN_STEPS = [
 
 export const SPOTS: Record<string, { label: string; x: number; y: number; sports: string[]; rows: [string, string][]; kyu: string }> = {
   finger: {
-    label: "Finger", x: 145, y: 133, sports: ["klettern"],
+    label: "Finger", x: 149, y: 150, sports: ["klettern"],
     rows: [["Klettern und Bouldern", "Pause, bis der Finger schmerzfrei belastbar ist"], ["Swing und Clean & Press", "Goblet Squat mit lockerem Griff oder Beine ohne Gewicht"], ["Karate: Fauststöße mit Kontakt", "Techniken in die Luft, Kata"]],
     kyu: "Für die Prüfung üben: Stände, Tritte und die Kata-Abfolge. Fauststöße nur in die Luft.",
   },
   hand: {
-    label: "Handgelenk", x: 29, y: 121, sports: ["klettern"],
+    label: "Handgelenk", x: 51, y: 140, sports: ["klettern"],
     rows: [["Liegestütz", "Unterarmstütz"], ["Clean & Press", "Goblet Squat"], ["Klettern und Bouldern", "Pause"]],
     kyu: "Für die Prüfung üben: Stände, Tritte und die Kata-Abfolge. Fauststöße nur locker in die Luft.",
   },
   schulter: {
-    label: "Schulter", x: 117, y: 40, sports: ["klettern"],
+    label: "Schulter", x: 128, y: 58, sports: ["klettern"],
     rows: [["Clean & Press und Halo", "Beinübungen wie Goblet Squat"], ["Klettern und Bouldern", "Pause"], ["Karate: Schläge mit voller Kraft", "Tritte und Stände"]],
     kyu: "Für die Prüfung üben: Tritte, Stände und die Kata-Abfolge mit lockeren Armen.",
   },
   ruecken: {
-    label: "Rücken", x: 85, y: 78, sports: [],
+    label: "Rücken", x: 100, y: 85, sports: [],
     rows: [["Swing und schwere Kettlebell", "Gehen, Mobilität, leichte Kettlebell"], ["Kumite", "Kata langsam und im hohen Stand"]],
     kyu: "Für die Prüfung üben: die Kata langsam und ohne tiefe Stände.",
   },
   knie: {
-    label: "Knie", x: 69, y: 175, sports: [],
+    label: "Knie", x: 87, y: 190, sports: [],
     rows: [["Ausfallschritt und Goblet Squat", "Oberkörper-Übungen"], ["Karate: Tritte und tiefe Stände", "Arm-Techniken im hohen Stand"], ["Joggen", "Rad fahren nach Gefühl"]],
     kyu: "Für die Prüfung üben: Arm-Techniken aus dem Kihon und die Kata-Abfolge im hohen Stand.",
   },
   wade: {
-    label: "Wade / Achillessehne", x: 102, y: 189, sports: ["klettern"],
+    label: "Wade / Achillessehne", x: 121, y: 204, sports: ["klettern"],
     rows: [["Joggen, Springen und Sprints", "Rad fahren oder Rudern nach Gefühl"], ["Bouldern", "Pause, vor allem kein Abspringen"], ["Karate: Tritte und Sprünge", "Arm-Techniken im hohen Stand"], ["Ausfallschritt und tiefe Kniebeuge", "Oberkörper-Übungen, Swing nur wenn schmerzfrei"]],
     kyu: "Für die Prüfung üben: Arm-Techniken aus dem Kihon und die Kata-Abfolge im hohen Stand, ohne Sprünge.",
   },
   fuss: {
-    label: "Fuß", x: 103, y: 221, sports: ["klettern"],
+    label: "Fuß", x: 112, y: 238, sports: ["klettern"],
     rows: [["Joggen und Springen", "Rad fahren nach Gefühl"], ["Bouldern", "Pause, vor allem kein Abspringen"], ["Karate-Tritte", "Arm-Techniken im Stand"]],
     kyu: "Für die Prüfung üben: Arm-Techniken und die Kata-Abfolge im Kopf.",
   },

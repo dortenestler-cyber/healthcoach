@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SPOTS } from "@/lib/health";
+import KoerperFigur from "@/components/gesundheit/KoerperFigur";
 import Icon from "@/components/ui/Icon";
 
 // Körperkarte: Figur mit den Stellen, an denen gerade etwas ist (aktive Verletzung oder Beschwerde).
@@ -14,21 +15,7 @@ export default function KoerperKarte({ stellen }: { stellen: Stelle[] }) {
   return (
     <section className="card" aria-label="Stellen am Körper">
       <div className="koerper-karte">
-        <div className="body-map">
-          <svg width="200" height="250" viewBox="0 0 200 250" aria-hidden="true" className="body-figure">
-            <circle cx="100" cy="24" r="15" strokeWidth="6" />
-            <path d="M74 54h52l-6 74H80z" strokeWidth="6" />
-            <path d="M70 56L52 98L44 140M130 56L148 98L156 140M88 136L84 190L82 236M112 136L116 190L118 236" />
-          </svg>
-          {[...aktiv].map((k) => {
-            const s = SPOTS[k];
-            const st = stellen.find((x) => x.spot === k);
-            if (!s || !st) return null;
-            return (
-              <Link key={k} href={st.href} aria-label={s.label} className="spot spot-link" data-active="true" style={{ left: s.x, top: s.y }} />
-            );
-          })}
-        </div>
+        <KoerperFigur punkte={[...aktiv].map((k) => ({ key: k, aktiv: true, href: stellen.find((x) => x.spot === k)?.href }))} />
       </div>
       <div className="factor-table tone-neutral">
         {stellen.map((s) => (
