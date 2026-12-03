@@ -24,6 +24,10 @@ Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017z
 - Krank & verletzt: `KrankUebersicht` oben (Zeitstrahl je Krankheit und Verletzung, nur mit Einträgen im Zeitraum); Körperkarte bleibt in `InjurySection`, sobald eine Verletzung läuft.
 - Nächster Schritt: Etappe 3 (Körper, Muster, Dein Monat). Nicht mit echten Daten angesehen.
 
+## Gesundheit neu, Etappe 3 (Körper)
+- Körper: `KoerperUebersicht` oben (Zeitstrahl mit Zyklusband, Spuren Zucken, Gewicht, Bauchumfang, nur mit Werten im Zeitraum). Gewichts- und Umfang-Karten, Fitnessalter und Waden bleiben darunter wie bisher.
+- Muster und Dein Monat wurden schon in Etappe 1 auf der Übersicht neu geordnet. Gesundheit-Umbau damit abgeschlossen. Nicht mit echten Daten angesehen.
+
 ## Neues UI überall, Teil 4: Einstellungen, Kalender, Periode
 - `ChipWahl` statt eigener Pill-Gruppen: Fragen pro Tag (Einstellungen), Stärke der Periode (Nachtragen und Kalender), Krankheit und Gewohnheit im Kalender-Zeitraum.
 - Bewusst geblieben: native Auswahllisten für Uhrzeiten und CSV-Bereich (viele Einträge, iOS-Auswahl passt), `.segmented` für Umschalter und Reiter, `.pill`-Marken im Coach (Vorschläge, „Neu“, „Verstanden“) als Aktionen und Labels, `btn-soft` für „Abbrechen“.
