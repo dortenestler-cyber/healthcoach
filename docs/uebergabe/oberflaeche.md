@@ -7,6 +7,13 @@ Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017z
 - Unterseiten (Medikamente, Krank & verletzt, Körper) bleiben vorerst unverändert, nur mit Zurück-Link statt Reitern.
 - Nächster Schritt: Etappe 2 (Medikamente, Krank & verletzt auf die Detailvorlage), Etappe 3 (Körper, Muster, Dein Monat). Zeitstrahl ist nur mit Beispiel-Mockup, nicht mit echten Daten angesehen.
 
+## Trainingsplan mit Zeitstrahl, Kalender und Coach (Entwurf, Konzept in /mnt/project-files/trainingsplan/)
+- `PlanView`: Reiter Zeitstrahl (Standard, Wahl wird im Browser gemerkt) und Kalender. `PlanDarstellung.tsx`: Wochenbalken mit Phasenband, Zeitstrahl, Kalender. Phase je Tag über `projectedPhase` aus dem Tagebuch.
+- `PlanBlatt.tsx`: Einheit antippen, Warum als Coach-Sprechblase, Schnellantworten, Freitext, Vorschau alt/neu, erst nach „Änderung übernehmen“ gespeichert. „Auslassen“ geht ohne Coach.
+- Coach ändert eine Woche über den bestehenden Modus `plan` (keine Änderung an Supabase-Funktionen, keine Migration): `wocheAnpassen` in `lib/trainingsplan.ts`. Geänderte Woche zieht bereits eingetragene Plan-Einheiten im Kalender nach (`kalenderNachziehen`).
+- Karte „Passt der Plan zu heute?“ oben: Coach prüft die aktuelle Woche auf Tipp. Automatischer Vorschlag nach Check-in oder Training ist noch offen.
+- Nicht im Browser geprüft (keine Anmeldung in der Sandbox): `tsc`, `npm run build`.
+
 ## Neues UI überall, Teil 4: Einstellungen, Kalender, Periode
 - `ChipWahl` statt eigener Pill-Gruppen: Fragen pro Tag (Einstellungen), Stärke der Periode (Nachtragen und Kalender), Krankheit und Gewohnheit im Kalender-Zeitraum.
 - Bewusst geblieben: native Auswahllisten für Uhrzeiten und CSV-Bereich (viele Einträge, iOS-Auswahl passt), `.segmented` für Umschalter und Reiter, `.pill`-Marken im Coach (Vorschläge, „Neu“, „Verstanden“) als Aktionen und Labels, `btn-soft` für „Abbrechen“.
