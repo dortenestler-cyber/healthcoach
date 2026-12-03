@@ -2,6 +2,9 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 
+## Periode direkt loggen (Entwurf, Zweig claude/project-thread-w39ay0)
+- Zyklus-Seite: Ist die Periode fällig oder überfällig und heute noch keine Blutung eingetragen, zeigt „Nächste Periode“ darunter `PeriodStartQuick` (Tag Heute/Gestern/Anderer Tag, Stärke, „Periode hat begonnen“). Speichert über `speichereBlutung` (aus `PeriodBackfill`, gleiche Tabelle `diary_entries`, keine Migration). Zweitlink öffnet „Vergangene Perioden nachtragen“.
+
 ## Gesundheit neu, Etappe 1 (PR 230, Entwurf)
 - Überblick ohne Reiter: Coach-Hinweis, Mini-Rosette Einnahmen (`EinnahmenRosette`, später durch die Mini-Rosette aus PR 229 ersetzbar), Zeitstrahl (`Zeitstrahl`, Spuren Einnahmen, Beschwerden, Krank, Gewicht nur mit Daten, Zyklusband, 7 T · 30 T · 3 M), Körperkarte (`KoerperKarte`) nur mit aktiver Verletzung oder Beschwerde in 14 Tagen, Krankheit nur wenn aktiv, „Was dir guttut“ als Zeilen (`factor-table`), Dein Monat, Muster, Themen-Zeilen.
 - Unterseiten (Medikamente, Krank & verletzt, Körper) bleiben vorerst unverändert, nur mit Zurück-Link statt Reitern.
