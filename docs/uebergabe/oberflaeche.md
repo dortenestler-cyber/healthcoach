@@ -2,6 +2,11 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 
+## Automatischer Coach-Vorschlag zum Plan (Entwurf, Konzept: /mnt/project-files/trainingsplan/konzept-coach-vorschlag.md)
+- `lib/planVorschlag.ts`: Vorprüfung ohne KI (`vorpruefung`: Infekt oder Pause, Krankheit oder Verletzung betrifft Einheit, Readiness „Erholen“; im Modus Normal zusätzlich „Behutsam“ oder Symptome plus niedrige HRV nach dem Check-in). Nur bei Abweichung ein Aufruf über `wocheAnpassen` (Modus `plan`, keine Funktionsänderung). Höchstens 1 Vorschlag pro Tag, 15 Aufrufe im Monat, nur Einheiten der nächsten 3 Tage, nach zweimal „Nicht jetzt“ nur noch Warnstufe. Speicher: `settings.data.planVorschlag`, Modus in `planVorschlagModus` (aus, warn, normal; Standard warn).
+- `PlanVorschlagKarte`: Karte oben auf dem Plan, einzeilig in „Heute steht an“. Einstellungen › Coach: „Vorschläge zum Trainingsplan“. Kein Push. Ohne Coach oder bei Fehler ein Satz nach festen Regeln, nicht gezählt.
+- Offen: Auslöser „nach erfasstem Training“ und „Periode verschoben“, Push.
+
 ## Trainingsplan mit Zeitstrahl, Kalender und Coach (Entwurf, Konzept in /mnt/project-files/trainingsplan/)
 - `PlanView`: Reiter Zeitstrahl (Standard, Wahl wird im Browser gemerkt) und Kalender. `PlanDarstellung.tsx`: Wochenbalken mit Phasenband, Zeitstrahl, Kalender. Phase je Tag über `projectedPhase` aus dem Tagebuch.
 - `PlanBlatt.tsx`: Einheit antippen, Warum als Coach-Sprechblase, Schnellantworten, Freitext, Vorschau alt/neu, erst nach „Änderung übernehmen“ gespeichert. „Auslassen“ geht ohne Coach.
