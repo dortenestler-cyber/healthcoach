@@ -133,7 +133,7 @@ export default function Rosette({ day, data, rule, ringe = [], weiter = { href: 
                   {best?.n === t.n && <circle cx={hx} cy={hy} r="9" fill="var(--recovery-fg)" opacity="0.28" />}
                   {t.blut && (() => { const [bx, by] = pol(a, R0 - 7); return <line x1={bx} y1={by} x2={x1} y2={y1} stroke="var(--menses-fg)" strokeWidth="5.5" strokeLinecap="round" />; })()}
                   <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={t.wert === null ? "var(--fill)" : farbe(t.wert)} strokeWidth="5.5" strokeLinecap="round" />
-                  {t.art === "heute" && <circle cx={pol(a, R0 + len + 11)[0]} cy={pol(a, R0 + len + 11)[1]} r="2.6" fill="var(--text)" />}
+                  {t.art === "heute" && <circle cx={pol(a, R0 + len + 11)[0]} cy={pol(a, R0 + len + 11)[1]} r="2.6" fill="var(--focus-ring)" />}
                 </g>
               );
             })}
