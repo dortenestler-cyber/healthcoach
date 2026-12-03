@@ -8,7 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isoDay } from "@/lib/dates";
 import { KATALOG, sportByKey } from "@/lib/sportKatalog";
 import { buildCoachContext } from "@/lib/coachContext";
-import { fromIso, loadSettings, saveSettings, WEEKDAY_LABELS, type Sport } from "@/lib/training";
+import { fromIso, loadSettings, saveSettings, SPORTS, WEEKDAY_LABELS, type Sport } from "@/lib/training";
 
 export const ZIELE = [
   { key: "kraft", label: "Kraft aufbauen" },
@@ -128,20 +128,122 @@ export async function speicherePlan(sb: SupabaseClient, plan: TrainingPlan | nul
   return saveSettings(sb, neu);
 }
 
-// Einheiten ab heute als geplante Einheiten in den Kalender (bestehende bleiben unberührt)
-export async function inKalender(sb: SupabaseClient, plan: TrainingPlan): Promise<{ n: number; fehler?: string }> {
+function kalenderZeilen(plan: TrainingPlan, nurWoche?: number): Record<string, unknown>[] {
   const heute = isoDay();
   const rows: Record<string, unknown>[] = [];
-  for (const w of plan.wochen)
+  for (const w of plan.wochen) {
+    if (nurWoche && w.nr !== nurWoche) continue;
     for (const e of w.einheiten) {
       const day = einheitTag(plan.start, w.nr, e.tag);
       if (day < heute) continue;
       const core = sportCore(e.sport);
       rows.push({ day, sport: core, source: "eigen", status: "geplant", note: `Plan: ${e.min} min${e.warum ? " · " + e.warum : ""}`.slice(0, 200), ...(core === "sonstiges" ? { sport_label: sportLabel(e.sport).slice(0, 40) } : {}) });
     }
+  }
+  return rows;
+}
+
+async function zeilenSpeichern(sb: SupabaseClient, rows: Record<string, unknown>[]): Promise<{ n: number; fehler?: string }> {
   if (!rows.length) return { n: 0 };
   let { error } = await sb.from("planned_sessions").upsert(rows, { onConflict: "user_id,day,sport,source", ignoreDuplicates: true });
   // Spalte sport_label fehlt noch (Migration nicht gelaufen): ohne eigenen Namen speichern
   if (error && /sport_label/.test(error.message)) ({ error } = await sb.from("planned_sessions").upsert(rows.map(({ sport_label: _l, ...r }) => r), { onConflict: "user_id,day,sport,source", ignoreDuplicates: true }));
   return error ? { n: 0, fehler: error.message } : { n: rows.length };
+}
+
+// Einheiten ab heute als geplante Einheiten in den Kalender (bestehende bleiben unberührt)
+export async function inKalender(sb: SupabaseClient, plan: TrainingPlan): Promise<{ n: number; fehler?: string }> {
+  return zeilenSpeichern(sb, kalenderZeilen(plan));
+}
+
+// Eine geänderte Woche im Kalender nachziehen: nur wenn die alten Einheiten dieser Woche dort schon stehen
+export async function kalenderNachziehen(sb: SupabaseClient, alt: TrainingPlan, neu: TrainingPlan, woche: number): Promise<void> {
+  const heute = isoDay();
+  let vorhanden = false;
+  for (const row of kalenderZeilen(alt, woche)) {
+    const { data } = await sb.from("planned_sessions").delete().eq("day", row.day as string).eq("sport", row.sport as string).eq("source", "eigen").eq("status", "geplant").like("note", "Plan:%").select("day");
+    if (data?.length) vorhanden = true;
+  }
+  if (vorhanden) await zeilenSpeichern(sb, kalenderZeilen(neu, woche).filter((r) => (r.day as string) >= heute));
+}
+
+// ---------- Darstellung (Zeitstrahl und Kalender)
+
+// Sportarten aus „Mind & Body“ laufen in der Farbfamilie Mobility (Violett), alle anderen nach ihrem Bereich
+export const planFarbe = (key: string): string => {
+  const s = sportByKey(key);
+  if (s?.gruppe === "Mind & Body") return "var(--mobility)";
+  return SPORTS[sportCore(key)].color;
+};
+
+// Intensität 1 bis 3: leicht, normal, lang
+export const planStufe = (e: PlanEinheit): 1 | 2 | 3 => (e.leicht ? 1 : e.min >= 60 ? 3 : 2);
+
+export const wochenMinuten = (w: PlanWoche): number => w.einheiten.reduce((a, e) => a + e.min, 0);
+
+// Entlastungswoche: deutlich weniger Minuten als der Schnitt oder alle Einheiten leicht
+export function entlastungsWochen(plan: TrainingPlan): Set<number> {
+  const out = new Set<number>();
+  for (const w of plan.wochen) if (w.einheiten.length && w.einheiten.every((e) => e.leicht)) out.add(w.nr);
+  return out;
+}
+
+// Woche, in der heute liegt (1-basiert), sonst 1
+export function aktuelleWoche(plan: TrainingPlan, heute = isoDay()): number {
+  for (const w of plan.wochen) if (heute >= einheitTag(plan.start, w.nr, 1) && heute <= einheitTag(plan.start, w.nr, 7)) return w.nr;
+  return 1;
+}
+
+// ---------- Coach ändert eine Woche (Vorschau, gespeichert wird erst nach „Übernehmen“)
+
+export const SCHNELLANTWORTEN = [
+  { key: "muede", label: "Zu müde", text: "Ich bin zu müde für diese Einheit. Mach sie leichter oder kürzer." },
+  { key: "termin", label: "Termin dazwischen", text: "An diesem Tag habe ich einen Termin. Verschiebe die Einheit auf einen passenden Tag dieser Woche." },
+  { key: "leichter", label: "Heute leichter", text: "Mach diese Einheit leichter." },
+  { key: "verschieben", label: "Verschieben", text: "Verschiebe diese Einheit auf einen anderen Tag dieser Woche." },
+  { key: "andere", label: "Andere Sportart", text: "Wähle eine andere Sportart für diese Einheit." },
+];
+
+export type Unterschied = { tag: number; vorher?: PlanEinheit; nachher?: PlanEinheit };
+export function unterschiede(alt: PlanWoche, neu: PlanWoche): Unterschied[] {
+  const out: Unterschied[] = [];
+  for (let tag = 1; tag <= 7; tag++) {
+    const a = alt.einheiten.find((e) => e.tag === tag);
+    const b = neu.einheiten.find((e) => e.tag === tag);
+    if (!a && !b) continue;
+    if (a && b && a.sport === b.sport && a.min === b.min && !!a.leicht === !!b.leicht) continue;
+    out.push({ tag, vorher: a, nachher: b });
+  }
+  return out;
+}
+
+export function einheitText(e: PlanEinheit): string {
+  return `${sportLabel(e.sport)} ${e.min} Min${e.leicht ? " · leicht" : ""}`;
+}
+
+// Der Coach ändert eine Woche. Antwort: neue Woche und ein Satz dazu. Die App prüft wie beim ganzen Plan.
+export async function wocheAnpassen(sb: SupabaseClient, plan: TrainingPlan, woche: number, wunsch: string, tagInfo: string): Promise<{ woche: PlanWoche; satz: string }> {
+  const alt = plan.wochen.find((w) => w.nr === woche);
+  if (!alt) throw new Error("Diese Woche gibt es nicht.");
+  const a: PlanAntworten = { ...plan.antworten, wochen: 1, tage: [1, 2, 3, 4, 5, 6, 7] };
+  const kurz = alt.einheiten.map((e) => `Tag ${e.tag} ${e.sport} ${e.min} Min${e.leicht ? " leicht" : ""}`).join("; ");
+  const text = [
+    `Überarbeite genau eine Woche eines bestehenden Plans. Gib im JSON nur diese eine Woche zurück.`,
+    `Woche ${woche} ab ${einheitTag(plan.start, woche, 1)}, Fokus: ${alt.fokus || "ohne"}. Bisher: ${kurz}.`,
+    tagInfo ? `Tage dieser Woche (Datum, Zyklusphase): ${tagInfo}` : "",
+    `Wunsch: ${wunsch.slice(0, 300)}`,
+    `Beginne mit einem ruhigen Satz, der deine Änderung begründet. Ändere nur, was der Wunsch verlangt, alle anderen Einheiten bleiben gleich.`,
+  ].filter(Boolean).join("\n");
+  const ctx = await buildCoachContext().catch(() => "");
+  const { data, error } = await sb.functions.invoke("coach", { body: { mode: "plan", message: text, context: ctx } });
+  const detail = await fehlerText(error, data);
+  const antwort = (data as { answer?: string } | null)?.answer?.trim();
+  if (detail || !antwort) throw new Error(detail ?? "keine Antwort");
+  const satz = antwort.replace(/```[\s\S]*?```/g, "").replace(/\{[\s\S]*\}/, "").trim().slice(0, 300);
+  const neu = pruefePlan(antwort, a)[0];
+  return { woche: { nr: woche, fokus: alt.fokus, einheiten: neu.einheiten }, satz };
+}
+
+export function mitWoche(plan: TrainingPlan, neu: PlanWoche): TrainingPlan {
+  return { ...plan, wochen: plan.wochen.map((w) => (w.nr === neu.nr ? neu : w)) };
 }

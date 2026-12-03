@@ -12,9 +12,14 @@ import { useCoachPrefs } from "@/lib/prefs";
 import type { Illness, Injury } from "@/lib/health";
 import { announceNewData } from "@/lib/refresh";
 import { KATALOG, STANDARD_FAVORITEN } from "@/lib/sportKatalog";
-import { healthEffect, WEEKDAY_LABELS } from "@/lib/training";
-import { DAUERN, WOCHEN, ZIELE, einheitTag, inKalender, ladePlan, planErstellen, speicherePlan, sportCore, sportLabel, type PlanAntworten, type TrainingPlan } from "@/lib/trainingsplan";
+import { WEEKDAY_LABELS } from "@/lib/training";
+import { DAUERN, WOCHEN, ZIELE, aktuelleWoche, einheitTag, entlastungsWochen, inKalender, kalenderNachziehen, ladePlan, mitWoche, planErstellen, speicherePlan, unterschiede, wocheAnpassen, type PlanAntworten, type PlanWoche, type TrainingPlan } from "@/lib/trainingsplan";
 import Icon from "@/components/ui/Icon";
+import PlanBlatt, { Vorschau } from "@/components/training/PlanBlatt";
+import { PlanKalender, PlanZeitstrahl, WochenBalken, tagInfoText, type Auswahl } from "@/components/training/PlanDarstellung";
+import { PHASE4_LABEL } from "@/components/zyklus/CycleRing";
+import { loadInsightData } from "@/lib/insightData";
+import type { Diary } from "@/lib/insights";
 
 const TAGE = WEEKDAY_LABELS.map((l, i) => ({ key: String(i + 1), label: l }));
 const kurz = (day: string) => new Date(day + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
@@ -35,9 +40,23 @@ export default function PlanView() {
   const [fehler, setFehler] = useState("");
   const [info, setInfo] = useState("");
   const [wunsch, setWunsch] = useState("");
-  const [offen, setOffen] = useState<string | null>(null);
+  const [ansicht, setAnsicht] = useState<"strahl" | "kalender">("strahl");
+  const [woche, setWoche] = useState(1);
+  const [auswahl, setAuswahl] = useState<Auswahl | null>(null);
+  const [diary, setDiary] = useState<Diary[]>([]);
+  const [pruefung, setPruefung] = useState<{ woche: PlanWoche; satz: string } | null>(null);
   const [illness, setIllness] = useState<Illness | null>(null);
   const [injuries, setInjuries] = useState<Injury[]>([]);
+
+  useEffect(() => {
+    try {
+      const a = window.localStorage.getItem("planAnsicht");
+      if (a === "kalender" || a === "strahl") setAnsicht(a);
+    } catch {
+      // ohne Speicher bleibt der Zeitstrahl
+    }
+    loadInsightData().then((d) => setDiary(d?.diary ?? [])).catch(() => {});
+  }, []);
 
   useEffect(() => {
     const sb = supabase();
@@ -45,6 +64,7 @@ export default function PlanView() {
     (async () => {
       const [{ plan: p, favoriten }, il, inj] = await Promise.all([ladePlan(sb), sb.from("illnesses").select("*").is("ended_on", null).limit(1), sb.from("injuries").select("*").is("ended_on", null)]);
       setPlan(p);
+      if (p) setWoche(aktuelleWoche(p));
       if (favoriten.length) setFavs(favoriten);
       if (p) {
         setZiel([p.antworten.ziel]);
@@ -113,7 +133,54 @@ export default function PlanView() {
     announceNewData();
   };
 
+  const waehleAnsicht = (a: "strahl" | "kalender") => {
+    setAnsicht(a);
+    try {
+      window.localStorage.setItem("planAnsicht", a);
+    } catch {
+      // egal
+    }
+  };
+  const uebernehmenWoche = async (neu: PlanWoche) => {
+    const sb = supabase();
+    const basis = entwurf ?? plan;
+    if (!sb || !basis) return;
+    const geaendert = mitWoche(basis, neu);
+    if (entwurf) return setEntwurf(geaendert);
+    const { error } = await speicherePlan(sb, geaendert);
+    if (error) throw new Error("Das hat nicht geklappt: " + error.message);
+    await kalenderNachziehen(sb, basis, geaendert, neu.nr);
+    setPlan(geaendert);
+    announceNewData();
+  };
+
+  const pruefen = async () => {
+    const sb = supabase();
+    if (!sb || !plan || busy) return;
+    const nr = aktuelleWoche(plan);
+    setBusy(true);
+    setFehler("");
+    try {
+      const wunsch = "Prüfe diese Woche anhand der Zusammenfassung von heute (Schlaf, Erholung, Zyklusphase, Symptome, Krankheit, Verletzungen). Ändere nur, wenn es nötig ist. Sonst gib die Woche unverändert zurück und sag in einem Satz, dass der Plan passt.";
+      setPruefung(await wocheAnpassen(sb, plan, nr, wunsch, tagInfoText(plan, nr, diary)));
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const pruefungUebernehmen = async () => {
+    if (!pruefung) return;
+    try {
+      await uebernehmenWoche(pruefung.woche);
+      setPruefung(null);
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   const zeige = entwurf ?? plan;
+  const entlastet = zeige ? [...entlastungsWochen(zeige)] : [];
   const heute = isoDay();
 
   return (
@@ -125,46 +192,65 @@ export default function PlanView() {
       {info && <p className="hint" role="status">{info}</p>}
       {!coach.on && <p className="hint">Der Coach ist ausgeschaltet. <Link href="/einstellungen">In den Einstellungen einschalten</Link></p>}
 
+      {plan && !entwurf && coach.on && (
+        <section className="card plan-pruefen" aria-label="Coach prüft den Plan">
+          <div className="card-row">
+            <h2>Passt der Plan zu heute?</h2>
+            {pruefung && unterschiede(plan.wochen.find((w) => w.nr === pruefung.woche.nr)!, pruefung.woche).length > 0 && <span className="chip chip-warn">Vorschlag</span>}
+          </div>
+          {!pruefung ? (
+            <button type="button" className="btn btn-soft btn-44" disabled={busy} onClick={pruefen}>{busy ? "Der Coach prüft …" : "Woche vom Coach prüfen lassen"}</button>
+          ) : (
+            <>
+              {pruefung.satz && <div className="plan-coach"><span className="plan-coach-kopf" aria-hidden="true"><Icon name="puls" size={16} /></span><p>{pruefung.satz}</p></div>}
+              <Vorschau plan={plan} woche={pruefung.woche.nr} diffs={unterschiede(plan.wochen.find((w) => w.nr === pruefung.woche.nr)!, pruefung.woche)} />
+              <div className="stack">
+                {unterschiede(plan.wochen.find((w) => w.nr === pruefung.woche.nr)!, pruefung.woche).length > 0 && <button type="button" className="btn btn-primary" onClick={pruefungUebernehmen}>Übernehmen</button>}
+                <button type="button" className="btn btn-soft" onClick={() => setPruefung(null)}>Nicht jetzt</button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
       {zeige && (
         <section className="card" aria-label="Plan">
           <div className="card-row">
             <h2>{zeige.antworten.wochen} Wochen · {ZIELE.find((z) => z.key === zeige.antworten.ziel)?.label}</h2>
             {zeige.vorschlag && <span className="chip chip-warn">Vorschlag</span>}
           </div>
-          {zeige.hinweis && <p>{zeige.hinweis}</p>}
-          {zeige.wochen.map((w) => {
-            const mo = einheitTag(zeige.start, w.nr, 1);
-            const aktuell = heute >= mo && heute <= einheitTag(zeige.start, w.nr, 7);
-            return (
-              <details key={w.nr} className="plan-woche" open={aktuell || (!plan && w.nr === 1) || w.nr === 1}>
-                <summary>
-                  <b>Woche {w.nr}</b> <span className="plan-sub">ab {kurz(mo)}{w.fokus ? " · " + w.fokus : ""}</span>
-                </summary>
-                <ul className="plan-liste">
-                  {w.einheiten.map((e) => {
-                    const day = einheitTag(zeige.start, w.nr, e.tag);
-                    const eff = healthEffect(sportCore(e.sport), day, illness, injuries);
-                    const id = `${w.nr}-${e.tag}`;
-                    return (
-                      <li key={id} className={"plan-einheit" + (eff?.kind === "pause" || eff?.kind === "gesperrt" ? " plan-pause" : "")}>
-                        <div className="plan-zeile">
-                          <span className="plan-tag">{WEEKDAY_LABELS[e.tag - 1]} {kurz(day)}</span>
-                          <b>{sportLabel(e.sport)}</b>
-                          <span className="plan-sub">{e.min} Min{e.leicht ? " · leicht" : ""}</span>
-                          {e.warum && (
-                            <button type="button" className="btn-link" aria-expanded={offen === id} onClick={() => setOffen(offen === id ? null : id)}>Warum?</button>
-                          )}
-                        </div>
-                        {eff && <p className="plan-sub">{eff.text}</p>}
-                        {offen === id && <p className="plan-warum">{e.warum}</p>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </details>
-            );
-          })}
+          {zeige.hinweis && <div className="plan-coach"><span className="plan-coach-kopf" aria-hidden="true"><Icon name="puls" size={16} /></span><p>{zeige.hinweis}</p></div>}
+          <div className="segmented plan-ansicht" role="group" aria-label="Darstellung">
+            <button type="button" aria-pressed={ansicht === "strahl"} onClick={() => waehleAnsicht("strahl")}>Zeitstrahl</button>
+            <button type="button" aria-pressed={ansicht === "kalender"} onClick={() => waehleAnsicht("kalender")}>Kalender</button>
+          </div>
+        </section>
+      )}
 
+      {zeige && ansicht === "strahl" && (
+        <>
+          <section className="card" aria-label="Wochen">
+            <h2>{entlastet.length ? `Woche ${entlastet.join(" und ")} ${entlastet.length > 1 ? "entlasten" : "entlastet"}` : "Dein Plan nach Wochen"}</h2>
+            <WochenBalken plan={zeige} diary={diary} woche={woche} onWoche={setWoche} />
+          </section>
+          <section className="card" aria-label={`Woche ${woche}`}>
+            <h2>Woche {woche} <span className="plan-sub">ab {kurz(einheitTag(zeige.start, woche, 1))}{zeige.wochen.find((w) => w.nr === woche)?.fokus ? " · " + zeige.wochen.find((w) => w.nr === woche)?.fokus : ""}</span></h2>
+            <PlanZeitstrahl plan={zeige} diary={diary} woche={woche} auswahl={auswahl} onPick={setAuswahl} gesundheit={{ illness, injuries }} />
+          </section>
+        </>
+      )}
+      {zeige && ansicht === "kalender" && (
+        <section className="card" aria-label="Kalender">
+          <h2>{entlastet.length ? `Woche ${entlastet.join(" und ")} ${entlastet.length > 1 ? "entlasten" : "entlastet"}` : "Dein Plan auf einen Blick"}</h2>
+          <PlanKalender plan={zeige} diary={diary} auswahl={auswahl} onPick={setAuswahl} gesundheit={{ illness, injuries }} />
+          <div className="chips plan-key">
+            {(["menstruation", "follikel", "eisprung", "luteal"] as const).map((p) => <span key={p} className={"chip plan-key-" + p}>{PHASE4_LABEL[p]}</span>)}
+          </div>
+        </section>
+      )}
+
+      {zeige && (
+        <section className="card" aria-label="Aktionen">
           {entwurf ? (
             <div className="stack">
               <button type="button" className="btn btn-primary" onClick={annehmen} disabled={busy}>Plan annehmen</button>
@@ -177,6 +263,10 @@ export default function PlanView() {
             </div>
           )}
         </section>
+      )}
+
+      {zeige && (
+        <PlanBlatt plan={zeige} diary={diary} auswahl={auswahl} coachAn={coach.on} onClose={() => setAuswahl(null)} onUebernehmen={uebernehmenWoche} />
       )}
 
       {zeige && coach.on && (
