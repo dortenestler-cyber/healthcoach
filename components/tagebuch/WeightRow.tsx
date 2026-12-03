@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { ErfassenZeile } from "@/components/ui/Erfassen";
 import EditSheet from "@/components/ui/EditSheet";
@@ -28,15 +28,23 @@ export default function WeightRow({ day }: { day: string }) {
     setWert(rows[0]?.day === day ? rows[0].v : null);
     setZuletzt(rows.find((r) => r.day !== day) ?? null);
     setError("");
+    setGeladen(true);
   }, [day]);
   useEffect(() => {
     load();
   }, [load]);
 
+  // Startwert: heutiger Eintrag, sonst das zuletzt eingetragene Gewicht (auch wenn es erst nach dem Öffnen geladen ist)
+  const angefasst = useRef(false);
+  const [geladen, setGeladen] = useState(false);
   const oeffnen = () => {
+    angefasst.current = false;
     setNeu(wert ?? zuletzt?.v ?? 65);
     setOpen(true);
   };
+  useEffect(() => {
+    if (open && geladen && !angefasst.current) setNeu(wert ?? zuletzt?.v ?? 65);
+  }, [open, geladen, wert, zuletzt]);
   const speichern = async () => {
     const sb = supabase();
     if (!sb) return;
@@ -58,7 +66,7 @@ export default function WeightRow({ day }: { day: string }) {
     <>
       <ErfassenZeile icon="waage" titel="Gewicht" text={text} wert={wert !== null ? fmt(wert) : undefined} rechts={wert !== null ? "weiter" : "leer"} onClick={oeffnen} />
       <EditSheet title="Gewicht" open={open} onClose={() => setOpen(false)} onSave={speichern} saving={saving} error={error}>
-        <Schrittwahl label="Gewicht" value={neu} step={0.1} min={30} max={250} einheit="kg" onChange={setNeu} />
+        <Schrittwahl label="Gewicht" value={neu} step={0.1} min={30} max={250} einheit="kg" onChange={(v) => { angefasst.current = true; setNeu(v); }} />
         {zuletzt && <p className="meta">Zuletzt {fmt(zuletzt.v)}</p>}
       </EditSheet>
     </>
