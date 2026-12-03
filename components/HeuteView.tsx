@@ -85,8 +85,8 @@ export default function HeuteView() {
 
   return (
     <PullToRefresh onRefresh={refresh} busy={gsync.busy}>
+      <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} />
       {rosetteDa && <Rosette day={day} data={data!} rule={rule!} ringe={ringItems(day, data!, rule!, nowMinute, { showLoad: feat.tagesziel, showGarmin: feat.garmin, showCycle: false }).filter((it) => it.key !== "readiness")} />}
-      <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} unten={rosetteDa} />
       {error && <p className="alert" role="alert">{error}</p>}
       {gsync.error && <p className="alert" role="alert">{gsync.error}</p>}
       {isToday && gsync.morningFailed && gsync.morning && (
