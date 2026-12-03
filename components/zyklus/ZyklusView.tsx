@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import TwoCol from "@/components/ui/TwoCol";
 import Link from "next/link";
 import { DivergingBars } from "@/components/charts";
@@ -40,6 +41,7 @@ type Props = { today: string; data: Data; longDiary: Diary[]; flashes: string[];
 // Konzept Einfach, Paket 5: Monatskalender ersetzt durch den Wochenstreifen (Kalender › öffnet den zentralen Kalender),
 // Abschnitte Werte · Symptome · Gewohnheiten · Perioden per Pillen ein- und ausblendbar (zeile, zeigt aus ZyklusPage).
 export default function ZyklusView({ today, data, longDiary, flashes, showFlashes, extra, zeile, onChanged, zeigt = () => true }: Props) {
+  const router = useRouter();
   const [metric, setMetric] = useState<MetricKey>("hrv");
   const ct = cycleToday(today, longDiary);
   const rule = ct.cycleDay !== null ? dayRule(today, { ...data, diary: longDiary }) : null;
@@ -59,6 +61,9 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
   const heat = symptomHeat(longDiary, muscle);
   // Periode fällig oder überfällig und heute noch keine Blutung eingetragen: direkt loggen
   const faellig = !!ct.window && ct.window.earliest <= today && !longDiary.some((e) => e.day === today && (e.bleeding ?? 0) > 0);
+  // Absprung der Zeile: läuft die Periode (heute Blutung) → Tagebuch von heute (Stärke, Ende), sonst → Kalender mit Vorhersage
+  const laeuft = longDiary.some((e) => e.day === today && (e.bleeding ?? 0) > 0);
+  const ziel = laeuft ? "/tagebuch" : "/kalender?von=zyklus";
   const col = ct.cycleDay !== null ? ct.cycleDay - 1 : null;
   const near = col === null ? [] : heat.rows
     .map((r) => ({ label: r.label, v: Math.max(...[col - 1, col, col + 1].map((i) => r.values[i] ?? 0)) }))
@@ -121,7 +126,7 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
           titel={ct.window ? windowText(ct.window, today) : "Noch kein Fenster"}
           text={[ct.window ? (ct.window.earliest === ct.window.latest ? date(ct.window.earliest) : `${date(ct.window.earliest)}–${date(ct.window.latest)}`) : ct.cycleDay !== null ? "Periodenfenster ab 2 Zyklen" : "Trag deine Periode im Tagebuch ein, dann schätzt die App die Phase.", ct.fromGarmin ? "Beginn aus Garmin" : ""].filter(Boolean).join(" · ")}
           rechts={faellig ? "keins" : "weiter"}
-          onClick={faellig ? undefined : () => { location.hash = "perioden"; }}
+          onClick={faellig ? undefined : () => router.push(ziel)}
         />
         {faellig && <PeriodStartQuick today={today} onChanged={onChanged ?? (() => {})} />}
       </ErfassenGruppe>
