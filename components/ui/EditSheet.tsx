@@ -43,7 +43,7 @@ export default function EditSheet({ title, open, onClose, onSave, onDelete, inst
           else if (canSave && !saving) onSave?.();
         }}
       >
-        <div className="card-row">
+        <div className="card-row edit-sheet-kopf">
           <h2>{title}</h2>
           <button type="button" className="icon-btn" aria-label="Schließen" onClick={onClose}>
             <Icon name="schliessen" size={18} />

@@ -58,7 +58,7 @@ export default function CheckinCard({ day, isToday, onSymptoms }: { day: string;
       {isToday && <YesterdaySymptoms day={day} onChanged={onSymptoms} />}
       <EditSheet title={isToday ? "Morgen-Check-in" : "Check-in"} open={open} onClose={() => setOpen(false)} instant error={error}>
         {CHECKIN_QUESTIONS.map((q) => (
-          <SegmentWahl key={q.key} label={q.label} levels={CHECKIN_LEVELS} value={checkin[q.key]} onChange={(v) => set(q.key, v)} enden={q.key === "mood" ? ["1 · sehr niedrig", "5 · sehr gut"] : undefined} />
+          <SegmentWahl key={q.key} label={q.label} levels={CHECKIN_LEVELS} value={checkin[q.key]} onChange={(v) => set(q.key, v)} />
         ))}
       </EditSheet>
     </>

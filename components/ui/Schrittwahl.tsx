@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Icon from "@/components/ui/Icon";
+import Rad from "@/components/ui/Rad";
 
 // Schritt-Wähler (Paket A, z. B. Gewicht): große Zahl mit − und +. Halten wiederholt, nach 0,5 s schneller.
 // Ziffern in gleicher Breite, damit die Zahl beim Zählen nicht springt.
@@ -26,6 +27,7 @@ export default function Schrittwahl({ label, value, step, min, max, einheit, nac
   };
   const zahl = value.toFixed(nachkomma).replace(".", ",");
   return (
+    <>
     <div className="schritt" role="group" aria-label={label}>
       <button type="button" className="schritt-knopf" aria-label={`${label} verringern`} onPointerDown={() => los(-1)} onPointerUp={stopp} onPointerLeave={stopp} onPointerCancel={stopp}>
         <Icon name="minus" size={28} />
@@ -35,5 +37,7 @@ export default function Schrittwahl({ label, value, step, min, max, einheit, nac
         <Icon name="plus" size={28} />
       </button>
     </div>
+    {nachkomma === 1 && <Rad label={label} value={value} min={min} max={max} einheit={einheit} onChange={onChange} />}
+    </>
   );
 }
