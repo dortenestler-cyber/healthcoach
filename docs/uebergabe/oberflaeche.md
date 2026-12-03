@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+## Wetter-Hintergrund auf Heute (3.12., Entwurfs-PR)
+- `lib/wetter.ts` (`useWetter`): Open-Meteo ohne Schlüssel, fest Nürnberg, Temperatur, Wettercode und Tag/Nacht. Zwischenspeicher im Speicher und in `localStorage` (30 Minuten), der Hintergrund blendet weich ein, kein Flackern. Es gehen nur Koordinaten raus.
+- `DayHead`: `.wetter-bg` (drei weiche, langsam ziehende Flächen, nach unten ausgeblendet, Farben als Variablen `--wetter-*`) und die Zeile „Nürnberg · Wetter · Grad“ nur am heutigen Tag. Arten: klar, wolkig, bedeckt, Nebel, Regen, Schnee, Gewitter, dazu Nacht. „Bewegung reduzieren“ stoppt das Ziehen.
+- Offen: Ort wählbar (Einstellungen), Standort per Gerät. Nicht im Browser mit echten Daten gesehen, nur Vorschau-Mockup (`wetter-hintergrund/mockup.png`).
+
 ## Detailseiten im neuen UI, Teil 3: Verlauf und Tagesblatt (3.12., Entwurfs-PR)
 - Verlauf (Übersicht): `DetailTitel` statt Zurück-Link und `PageHead`, Gruppenwahl als `ChipWahl` statt `.segmented`, Bedienhinweis unter der Auswahl entfernt (nur noch die Zeile Gruppe · Zeitraum).
 - Tagesblatt: „Besonderes“ als Chips statt Zeilen. Kacheln „Auf einen Blick“ und Training unverändert.

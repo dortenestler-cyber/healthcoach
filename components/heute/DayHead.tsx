@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTablet } from "@/lib/layout";
+import { useWetter, WETTER_ORT, WETTER_TEXT } from "@/lib/wetter";
 import { clock, greeting, longDate, shiftDay } from "@/lib/dates";
 
 const WEEKDAY = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
@@ -38,6 +39,7 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
     const t = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(t);
   }, []);
+  const wetter = useWetter(day === today);
   const sync = syncState(lastSync, failed, now);
   const isToday = day === today;
   const date = new Date(day + "T12:00:00");
@@ -46,6 +48,11 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
   return (
     <header className={"page-head day-head"}>
       <div className="page-glow" data-tone="heute" aria-hidden="true" />
+      {wetter && isToday && (
+        <div className="wetter-bg" data-art={wetter.art} data-nacht={wetter.nacht ? "ja" : "nein"} aria-hidden="true">
+          <i /><i /><i />
+        </div>
+      )}
       <div className="page-head-row">
         <div className="page-head-text">
           <h1 className="sr-only">{title}</h1>
@@ -60,6 +67,11 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
               <Chevron dir="r" />
             </button>
           </div>
+          {wetter && isToday && (
+            <p className="wetter-zeile">
+              {WETTER_ORT.name} · {WETTER_TEXT[wetter.art]} · {wetter.temp} °C
+            </p>
+          )}
           {!isToday && (
             <button type="button" className="day-back" onClick={() => onDay(today)}>
               Zurück zu heute
