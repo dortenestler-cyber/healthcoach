@@ -2185,18 +2185,18 @@ body { overflow-x: clip; }
    die sehr langsam ziehen, dazu je nach Wetter Regen, Schnee, Sterne, Mond, Sonne oder Blitz. Nach unten ausgeblendet, ein dunkler Schleier hält Text und Rosette lesbar. */
 .wetter-bg {
   --h0: var(--himmel-0); --h1: var(--himmel-1); --h2: var(--himmel-2);
-  position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%);
-  top: calc(-1 * (env(safe-area-inset-top) + 32px) - 120px); height: 460px; overflow: hidden; pointer-events: none;
-  background: linear-gradient(180deg, var(--h0), var(--h1) 38%, var(--h2) 62%, transparent 100%);
+  /* Fest am Bildschirm: Kacheln und Inhalt laufen darüber, der Himmel bleibt stehen (wie in der iPhone-Wetter-App).
+     Etwas Überhang oben und unten, damit das Überziehen am Rand (iOS) keine Lücke zeigt; lvh = Höhe ohne eingeklappte Adressleiste. */
+  position: fixed; z-index: -1; left: 0; width: 100%;
+  top: -120px; height: 100vh; height: calc(100lvh + 240px); overflow: hidden; pointer-events: none; contain: strict;
+  background: linear-gradient(180deg, var(--h0), var(--h1) 35%, var(--h2) 70%, color-mix(in srgb, var(--h2) 60%, var(--bg)) 100%);
   opacity: 0; animation: wetter-ein 1.4s ease-out 0.05s forwards;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 96%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 96%);
 }
 .wetter-bg[data-sofort="ja"] { opacity: 1; animation: none; }
-.wetter-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 46%, transparent) 0%, color-mix(in srgb, var(--bg) 24%, transparent) 40%, color-mix(in srgb, var(--bg) 55%, transparent) 80%); }
+.wetter-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 46%, transparent) 0%, color-mix(in srgb, var(--bg) 24%, transparent) 40%, color-mix(in srgb, var(--bg) 62%, transparent) 70%, color-mix(in srgb, var(--bg) 78%, transparent) 100%); }
 .wetter-bg > span { position: absolute; }
-.wb-w { left: -15%; width: 140%; top: -10px; height: 72%; background-size: 100% 100%; background-repeat: no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); will-change: transform; animation: wetter-zug 80s ease-in-out infinite alternate; }
-.wb-w2 { animation-duration: 56s; animation-direction: alternate-reverse; top: -2px; }
+.wb-w { left: -15%; width: 140%; top: 90px; height: 50%; background-size: 100% 100%; background-repeat: no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); will-change: transform; animation: wetter-zug 80s ease-in-out infinite alternate; }
+.wb-w2 { animation-duration: 56s; animation-direction: alternate-reverse; top: 98px; }
 .wb-fx, .wb-gestirn { inset: 0; }
 @keyframes wetter-ein { to { opacity: 1; } }
 @keyframes wetter-zug { to { transform: translateX(8%); } }
@@ -2842,7 +2842,6 @@ details.derive[open] { display: flex; flex-direction: column; gap: 8px; }
     overflow-x: clip;
   }
   .page-glow { left: -32px; right: -32px; width: auto; transform: none; top: -32px; height: 380px; }
-  .wetter-bg { left: -32px; right: -32px; width: auto; transform: none; top: -32px; height: 340px; }
 
   .sidenav {
     position: sticky;
