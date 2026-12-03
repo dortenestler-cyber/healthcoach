@@ -14,7 +14,7 @@ import { Row } from "@/components/SettingsView";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay, shortDate } from "@/lib/dates";
-import { SPOTS, ILLNESSES, type Illness, type Injury, type Intake, type Medication } from "@/lib/health";
+import { SPOTS, ILLNESSES, notPaused, type Illness, type Injury, type Intake, type Medication } from "@/lib/health";
 import { DEFAULT_HABITS, loadHabits, type Habit } from "@/lib/habits";
 import { hrvEffect, MIN_NIGHTS } from "@/lib/habitStats";
 import { loadInsightData, peekInsightData, loadMusterExtra } from "@/lib/insightData";
@@ -84,7 +84,7 @@ export default function OverviewSection() {
       sb.from("body_measurements").select("day, weight_kg").gte("day", von).not("weight_kg", "is", null).order("day"),
     ]).then(([m, t, il, inj, all, allI, w]) => {
       setAllIll((all.data ?? []) as Illness[]);
-      const mm = (m.data ?? []) as Medication[];
+      const mm = notPaused((m.data ?? []) as Medication[], today);
       setMeds(mm);
       const groups = groupsFor(mm, (t.data ?? []) as Intake[]);
       const items = groups.flatMap((g) => g.items);

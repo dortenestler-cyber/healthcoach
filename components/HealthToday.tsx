@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
-import { illnessRule, SPOTS, usualRange, weeklyCounts, weekStart, type Illness, type Injury, type Intake, type Medication } from "@/lib/health";
+import { illnessRule, notPaused, SPOTS, usualRange, weeklyCounts, weekStart, type Illness, type Injury, type Intake, type Medication } from "@/lib/health";
 import { addAsNeeded } from "@/lib/intakes";
 import IntakeChecklist from "@/components/IntakeChecklist";
 import Icon from "@/components/ui/Icon";
@@ -35,7 +35,7 @@ export default function HealthToday({ children }: { children?: ReactNode }) {
       setError("Medikamente konnten nicht geladen werden: " + m.error.message);
       return;
     }
-    setMeds((m.data ?? []) as Medication[]);
+    setMeds(notPaused((m.data ?? []) as Medication[], day));
     setToday((t.data ?? []) as Intake[]);
     setHubs((h.data ?? []) as { at: string }[]);
     setIllness(((il.data ?? []) as Illness[])[0] ?? null);

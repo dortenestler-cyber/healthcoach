@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import type { Intake, Medication } from "@/lib/health";
+import { notPaused, type Intake, type Medication } from "@/lib/health";
 import { addAsNeeded, shortName } from "@/lib/intakes";
 import IntakeChecklist from "@/components/IntakeChecklist";
 import { ErfassenZeile } from "@/components/ui/Erfassen";
@@ -28,7 +28,7 @@ export default function DayIntakes({ day }: { day: string }) {
       setError("Einnahmen konnten nicht geladen werden: " + (m.error ?? t.error)?.message);
       return;
     }
-    setMeds((m.data ?? []) as Medication[]);
+    setMeds(notPaused((m.data ?? []) as Medication[], day));
     setIntakes((t.data ?? []) as Intake[]);
   }, [day]);
 
@@ -48,7 +48,7 @@ export default function DayIntakes({ day }: { day: string }) {
     load();
   };
 
-  const all = groupsFor(meds, intakes).flatMap((g) => g.items);
+  const all = groupsFor(meds, intakes, day).flatMap((g) => g.items);
   const done = all.filter((x) => x.done).length;
   const bedarf = intakes.filter((x) => x.as_needed).length;
   const text = all.length ? (done === all.length ? "Alles genommen" : `${done} von ${all.length} genommen`) : "Nichts geplant";

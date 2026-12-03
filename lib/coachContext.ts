@@ -81,7 +81,7 @@ export async function buildCoachContext(): Promise<string> {
   if (acts.length) lines.push("Aktivitäten letzte 14 Tage (Garmin): " + acts.map((a) => `${(a.start_local ?? "").slice(5, 10)} ${activityLabel(a)} ${Math.round((a.duration_s ?? 0) / 60)} min`).join("; ") + ".");
 
   const [meds, inj, plan, kb, climbs, settings] = await Promise.all([
-    sb.from("medications").select("name, kind, regular, as_needed, times").eq("active", true),
+    sb.from("medications").select("name, kind, regular, as_needed, times").eq("active", true).or(`paused_until.is.null,paused_until.lte.${day}`),
     sb.from("injuries").select("spot, kind, started_on").is("ended_on", null),
     sb.from("planned_sessions").select("day, sport, time, status").gte("day", day).lte("day", isoDay(daysAgo(-6))).order("day"),
     sb.from("kb_sets").select("day, exercise, reps, weight_kg").gte("day", isoDay(daysAgo(20))).order("day"),

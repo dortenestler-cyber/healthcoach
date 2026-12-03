@@ -3,7 +3,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isoDay } from "@/lib/dates";
-import type { Intake, Medication } from "@/lib/health";
+import { isPaused, takenOn, type Intake, type Medication } from "@/lib/health";
 
 export type Item = { key: string; med: Medication; slot: string; done: boolean; intakeIds: string[] };
 export type Group = { key: string; title: string; slot: string; items: Item[]; bundled: boolean };
@@ -13,17 +13,17 @@ export const slotLabel = (slot: string) => (slot === "täglich" ? "täglich" : s
 export const shortName = (name: string) => name.replace(" Easyhaler", "");
 
 // Regelmäßige Einnahmen eines Tages: Medikamente als eigene Zeilen, Supplements je Uhrzeit gruppiert (jedes einzeln abhakbar)
-export function groupsFor(meds: Medication[], intakes: Intake[]): Group[] {
+export function groupsFor(meds: Medication[], intakes: Intake[], day: string = isoDay()): Group[] {
   const item = (m: Medication, slot: string): Item => {
     const ids = intakes.filter((i) => i.medication_id === m.id && !i.as_needed && i.slot === slot).map((i) => i.id);
     return { key: m.id + slot, med: m, slot, done: ids.length > 0, intakeIds: ids };
   };
   const groups: Group[] = [];
-  for (const m of meds.filter((x) => x.active && x.regular && x.kind === "medikament")) {
+  for (const m of meds.filter((x) => takenOn(x, day) && x.regular && x.kind === "medikament")) {
     for (const s of slotsOf(m)) groups.push({ key: "m" + m.id + s, title: shortName(m.name), slot: s, items: [item(m, s)], bundled: false });
   }
   const bySlot = new Map<string, Medication[]>();
-  for (const m of meds.filter((x) => x.active && x.regular && x.kind === "supplement")) {
+  for (const m of meds.filter((x) => takenOn(x, day) && x.regular && x.kind === "supplement")) {
     for (const s of slotsOf(m)) bySlot.set(s, [...(bySlot.get(s) ?? []), m]);
   }
   for (const [s, list] of bySlot) groups.push({ key: "s" + s, title: "Supplements", slot: s, items: list.map((m) => item(m, s)), bundled: true });

@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+## Medikamente in Einstellungen (3.12., Entwurfs-PR)
+- Neue Seite `/einstellungen/medikamente` (`components/settings/MedsView.tsx`): Liste nach Art, Hinzufügen, Ändern (`components/medikamente/MedSheet.tsx`: Zeit-Chips, Wochentage), Pausieren (`PauseSheet`: 1/2 Wochen, Datum, offen), Löschen nur bei pausierten. Gesundheit › Medikamente zeigt nur noch Hinweise und verweist auf die Einstellungen.
+- Migration `20261207090000_medikamente_pause_wochentage` (`weekdays`, `paused_until`). `lib/health.ts`: `isPaused`, `takenOn`, `notPaused`; `groupsFor(meds, intakes, day)` beachtet beides.
+- Offen: Push-Erinnerung für Mittel gibt es weiterhin nicht.
+
 ## Wetter mit Gerätestandort (3.12., Entwurfs-PR)
 - `lib/wetter.ts`: Standort per `navigator.geolocation` (auf 0,01° gerundet, 30 Minuten gemerkt, nur in `localStorage`, nie in Supabase), Ortsname über BigDataCloud (ohne Schlüssel), Wetter über Open-Meteo. Abgelehnt, Zeitüberschreitung (8 s) oder nicht verfügbar: Nürnberg. Die Zeile unter dem Datum zeigt den Ortsnamen.
 - Nicht auf dem iPhone mit echtem Standort geprüft (`tsc`, `npm run build`).

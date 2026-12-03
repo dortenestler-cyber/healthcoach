@@ -52,6 +52,7 @@ export default function SettingsView() {
 
       <Group title="Über dich">
         <BirthYearRow />
+        <Row label="Medikamente & Supplements" note="Mittel, Uhrzeiten, Wochentage, Pause" href="/einstellungen/medikamente" />
       </Group>
 
       <Group title="Funktionen & Gewohnheiten">

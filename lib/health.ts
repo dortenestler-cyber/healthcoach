@@ -11,7 +11,17 @@ export type Medication = {
   amount: string | null;
   notes_key: string | null;
   active: boolean;
+  weekdays: number[]; // 1 = Montag … 7 = Sonntag, leer = täglich
+  paused_until: string | null; // pausiert bis zu diesem Tag (ab dann wieder aktiv)
 };
+
+export const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const isoWeekday = (day: string) => ((new Date(day + "T12:00:00").getDay() + 6) % 7) + 1;
+// pausiert: ausgeschaltet oder bis zu einem Datum, das noch nicht erreicht ist
+export const isPaused = (m: Pick<Medication, "active" | "paused_until">, day: string) => !m.active || (!!m.paused_until && m.paused_until > day);
+export const notPaused = (meds: Medication[], day: string) => meds.filter((m) => !isPaused(m, day));
+// Wird das Mittel an diesem Tag regelmäßig genommen? Pause und Wochentage zählen mit.
+export const takenOn = (m: Medication, day: string) => !isPaused(m, day) && (!m.weekdays?.length || m.weekdays.includes(isoWeekday(day)));
 
 export type Intake = { id: string; medication_id: string; at: string; as_needed: boolean; slot: string | null; day: string };
 
@@ -116,7 +126,7 @@ export const INJURY_CAUSES = ["Karate", "Klettern", "Kettlebell", "Alltag"];
 
 // ---------- Medikamente und Supplements
 
-export const MED_PRESETS: Omit<Medication, "id" | "active">[] = [
+export const MED_PRESETS: Omit<Medication, "id" | "active" | "weekdays" | "paused_until">[] = [
   { name: "Bufori Easyhaler", kind: "medikament", regular: true, as_needed: true, times: ["07:30", "21:30"], amount: null, notes_key: "bufori" },
   { name: "Omega-3", kind: "supplement", regular: true, as_needed: false, times: ["08:00"], amount: null, notes_key: "omega3" },
   { name: "Magnesium", kind: "supplement", regular: true, as_needed: false, times: ["08:00"], amount: null, notes_key: "magnesium" },
