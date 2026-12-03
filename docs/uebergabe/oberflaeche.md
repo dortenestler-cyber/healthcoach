@@ -19,6 +19,11 @@ Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017z
 - Karte „Passt der Plan zu heute?“ oben: Coach prüft die aktuelle Woche auf Tipp. Automatischer Vorschlag nach Check-in oder Training ist noch offen.
 - Nicht im Browser geprüft (keine Anmeldung in der Sandbox): `tsc`, `npm run build`.
 
+## Gesundheit neu, Etappe 2 (Medikamente, Krank & verletzt)
+- Medikamente: `MedsUebersicht` oben (Mini-Rosette Einnahmen heute, Zeilen zum Abhaken, Zeitstrahl je Mittel mit Bedarfs-Spuren), Bedarfs-Balken mit Satz als Überschrift, Erklärsatz entfallen.
+- Krank & verletzt: `KrankUebersicht` oben (Zeitstrahl je Krankheit und Verletzung, nur mit Einträgen im Zeitraum); Körperkarte bleibt in `InjurySection`, sobald eine Verletzung läuft.
+- Nächster Schritt: Etappe 3 (Körper, Muster, Dein Monat). Nicht mit echten Daten angesehen.
+
 ## Neues UI überall, Teil 4: Einstellungen, Kalender, Periode
 - `ChipWahl` statt eigener Pill-Gruppen: Fragen pro Tag (Einstellungen), Stärke der Periode (Nachtragen und Kalender), Krankheit und Gewohnheit im Kalender-Zeitraum.
 - Bewusst geblieben: native Auswahllisten für Uhrzeiten und CSV-Bereich (viele Einträge, iOS-Auswahl passt), `.segmented` für Umschalter und Reiter, `.pill`-Marken im Coach (Vorschläge, „Neu“, „Verstanden“) als Aktionen und Labels, `btn-soft` für „Abbrechen“.

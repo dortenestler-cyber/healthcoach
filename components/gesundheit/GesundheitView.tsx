@@ -12,6 +12,7 @@ import InjurySection from "@/components/gesundheit/InjurySection";
 import BodySection from "@/components/gesundheit/BodySection";
 import HinweisUrsache from "@/components/gesundheit/HinweisUrsache";
 import OverviewSection from "@/components/gesundheit/OverviewSection";
+import KrankUebersicht from "@/components/gesundheit/KrankUebersicht";
 import WadenSection from "@/components/gesundheit/WadenSection";
 
 const TABS: [string, string][] = [
@@ -46,6 +47,7 @@ export default function GesundheitView({ initial }: { initial: string }) {
       {shown === "ueberblick" && <HinweisUrsache />}
       {shown === "ueberblick" && <OverviewSection />}
       {shown === "med" && <MedsSection />}
+      {shown === "krankverl" && <KrankUebersicht />}
       {shown === "krankverl" && (
         <TwoCol left={feat.krankheit ? <IllnessSection /> : null} right={feat.verletzung ? <InjurySection /> : null} />
       )}
