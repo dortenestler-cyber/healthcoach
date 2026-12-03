@@ -95,10 +95,10 @@
   --glow-training: #1b2438;
   --glow-gesundheit: #262b33;
 
-  /* Wetter-Hintergrund im Kopf von Heute: gedämpfte Schiefertöne, je Wetter und Tageszeit */
-  --wetter-a: #4a525c;
-  --wetter-b: #2f353d;
-  --wetter-c: #3a4049;
+  /* Wetter-Hintergrund im Kopf: Himmelsverlauf oben, Mitte, unten (je Wetter und Tageszeit, siehe .wetter-bg) */
+  --himmel-0: #2f86dd;
+  --himmel-1: #5aa6ea;
+  --himmel-2: #2a5f98;
   --hatch: #2a3038;
   /* Schrift auf Sportfarben, damit der Kontrast reicht */
   --ink-karate: #0b0d10;
@@ -2158,61 +2158,71 @@ body { overflow-x: clip; }
 .page-glow[data-tone="training"] { --glow: var(--glow-training); }
 .page-glow[data-tone="gesundheit"] { --glow: var(--glow-gesundheit); }
 
-/* Wetter-Hintergrund (Heute): weiche, langsam ziehende Wolken, nach unten ausgeblendet, damit die Rosette lesbar bleibt */
+/* Wetter-Hintergrund im Kopf (iPhone-Wetter als Vorbild): Himmelsverlauf, zwei weiche Wolkenschichten aus vorab erzeugten Texturen (public/wetter, scripts/wetter-texturen.mjs),
+   die sehr langsam ziehen, dazu je nach Wetter Regen, Schnee, Sterne, Mond, Sonne oder Blitz. Nach unten ausgeblendet, ein dunkler Schleier hält Text und Rosette lesbar. */
 .wetter-bg {
+  --h0: var(--himmel-0); --h1: var(--himmel-1); --h2: var(--himmel-2);
   position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%);
   top: calc(-1 * (env(safe-area-inset-top) + 32px) - 120px); height: 460px; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, var(--h0), var(--h1) 38%, var(--h2) 62%, transparent 100%);
   opacity: 0; animation: wetter-ein 1.4s ease-out 0.05s forwards;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 96%);
 }
-.wetter-bg i { position: absolute; border-radius: 50%; filter: blur(48px); }
-.wetter-bg i:nth-child(1) { width: 70%; height: 150px; left: -10%; top: 22%; background: var(--wetter-a); opacity: 0.75; animation: wetter-zug-1 38s ease-in-out infinite alternate; }
-.wetter-bg i:nth-child(2) { width: 60%; height: 130px; right: -15%; top: 36%; background: var(--wetter-b); opacity: 0.9; animation: wetter-zug-2 46s ease-in-out infinite alternate; }
-.wetter-bg i:nth-child(3) { width: 55%; height: 110px; left: 20%; top: 14%; background: var(--wetter-c); opacity: 0.6; animation: wetter-zug-1 54s ease-in-out infinite alternate-reverse; }
-.wetter-bg { --wetter-fx: transparent; --wetter-licht: transparent; }
-.wetter-bg::before, .wetter-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-/* Klar: blauer Himmel, Sonne als warmer Schein oben rechts */
-.wetter-bg[data-art="klar"] { --wetter-a: #2d5a8c; --wetter-b: #1f3f66; --wetter-c: #3b6ea3; --wetter-licht: #8a7a4a; }
-.wetter-bg[data-art="klar"]::before { background: radial-gradient(circle at 80% 18%, var(--wetter-licht) 0%, transparent 38%); animation: wetter-puls 9s ease-in-out infinite alternate; }
-.wetter-bg[data-art="klar"] i { opacity: 0.55; }
-/* Wolkig: helle Wolken mit Lücken im blauen Himmel */
-.wetter-bg[data-art="wolkig"] { --wetter-a: #7f8a99; --wetter-b: #35577e; --wetter-c: #98a3b1; }
-.wetter-bg[data-art="wolkig"] i { filter: blur(30px); }
-/* Bedeckt: gleichmäßig grau, geschlossen */
-.wetter-bg[data-art="bedeckt"] { --wetter-a: #5d646d; --wetter-b: #4a5059; --wetter-c: #666d77; }
-.wetter-bg[data-art="bedeckt"] i { opacity: 1; width: 90%; height: 200px; }
-/* Nebel: helle, milchige Bänder */
-.wetter-bg[data-art="nebel"] { --wetter-a: #8a919a; --wetter-b: #747b84; --wetter-c: #959ca5; }
-.wetter-bg[data-art="nebel"] i { border-radius: 40%; height: 70px; width: 120%; filter: blur(26px); }
-.wetter-bg[data-art="nebel"] i:nth-child(1) { top: 20%; } .wetter-bg[data-art="nebel"] i:nth-child(2) { top: 40%; } .wetter-bg[data-art="nebel"] i:nth-child(3) { top: 60%; left: -10%; }
-/* Regen: dunkles Blaugrau mit fallenden Streifen */
-.wetter-bg[data-art="regen"] { --wetter-a: #2c3a52; --wetter-b: #1b2536; --wetter-c: #26344a; --wetter-fx: #7f9cc4; }
-.wetter-bg[data-art="regen"]::before { background: repeating-linear-gradient(105deg, transparent 0 14px, color-mix(in srgb, var(--wetter-fx) 38%, transparent) 14px 15px); background-size: 60px 60px; animation: wetter-fall 0.9s linear infinite; }
-/* Schnee: helles Grau mit fallenden weißen Punkten */
-.wetter-bg[data-art="schnee"] { --wetter-a: #8793a3; --wetter-b: #6b7686; --wetter-c: #9aa5b3; --wetter-fx: #f2f4f7; }
-.wetter-bg[data-art="schnee"]::before { background-image: radial-gradient(2.5px 2.5px at 20% 30%, var(--wetter-fx) 50%, transparent 52%), radial-gradient(2px 2px at 60% 70%, var(--wetter-fx) 50%, transparent 52%), radial-gradient(3px 3px at 85% 20%, var(--wetter-fx) 50%, transparent 52%), radial-gradient(2px 2px at 40% 90%, var(--wetter-fx) 50%, transparent 52%); background-size: 90px 90px; animation: wetter-flocke 7s linear infinite; }
-/* Gewitter: sehr dunkel, Violett, kurzes Aufleuchten */
-.wetter-bg[data-art="gewitter"] { --wetter-a: #3a2f5c; --wetter-b: #1a1626; --wetter-c: #2a2244; --wetter-fx: #d9ccff; }
-.wetter-bg[data-art="gewitter"]::after { background: radial-gradient(circle at 30% 30%, var(--wetter-fx) 0%, transparent 55%); opacity: 0; animation: wetter-blitz 7s linear infinite; }
-/* Nacht: tiefes Blau mit Sternen, bei Regen und Schnee bleiben deren Streifen */
-.wetter-bg[data-nacht="ja"] { --wetter-a: #1a2540; --wetter-b: #0f1626; --wetter-c: #17203a; }
-.wetter-bg[data-nacht="ja"][data-art="klar"]::before { background-image: radial-gradient(1.5px 1.5px at 15% 25%, #fff 50%, transparent 52%), radial-gradient(1.5px 1.5px at 40% 12%, #fff 50%, transparent 52%), radial-gradient(2px 2px at 70% 30%, #fff 50%, transparent 52%), radial-gradient(1.5px 1.5px at 88% 14%, #fff 50%, transparent 52%), radial-gradient(1.5px 1.5px at 55% 40%, #fff 50%, transparent 52%), radial-gradient(circle at 82% 20%, #55607a 0%, transparent 22%); animation: wetter-puls 5s ease-in-out infinite alternate; }
-.wetter-bg[data-nacht="ja"][data-art="wolkig"] { --wetter-a: #2c3550; --wetter-b: #131b2e; --wetter-c: #3a4360; }
-.wetter-bg[data-nacht="ja"][data-art="bedeckt"] { --wetter-a: #2a2f38; --wetter-b: #1b1f26; --wetter-c: #323843; }
-.wetter-bg[data-nacht="ja"][data-art="nebel"] { --wetter-a: #3c424b; --wetter-b: #2b3038; --wetter-c: #444a54; }
-.wetter-bg[data-nacht="ja"][data-art="schnee"] { --wetter-a: #3d4658; --wetter-b: #2a3140; --wetter-c: #485165; }
-.wetter-bg[data-nacht="ja"][data-art="regen"] { --wetter-a: #18233a; --wetter-b: #0e1524; --wetter-c: #131d31; }
-.wetter-zeile { margin: 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .wetter-bg[data-sofort="ja"] { opacity: 1; animation: none; }
+.wetter-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 46%, transparent) 0%, color-mix(in srgb, var(--bg) 24%, transparent) 40%, color-mix(in srgb, var(--bg) 55%, transparent) 80%); }
+.wetter-bg > span { position: absolute; }
+.wb-w { left: -15%; width: 140%; top: -10px; height: 72%; background-size: 100% 100%; background-repeat: no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); will-change: transform; animation: wetter-zug 80s ease-in-out infinite alternate; }
+.wb-w2 { animation-duration: 56s; animation-direction: alternate-reverse; top: -2px; }
+.wb-fx, .wb-gestirn { inset: 0; }
 @keyframes wetter-ein { to { opacity: 1; } }
+@keyframes wetter-zug { to { transform: translateX(8%); } }
+
+/* Himmel je Wetter, tags und nachts */
+.wetter-bg[data-art="klar"] { --h0: #2f86dd; --h1: #5aa6ea; --h2: #2a5f98; }
+.wetter-bg[data-art="wolkig"] { --h0: #3f86d0; --h1: #6aa7e0; --h2: #2d5d92; }
+.wetter-bg[data-art="bedeckt"] { --h0: #7d858f; --h1: #99a1ab; --h2: #555c66; }
+.wetter-bg[data-art="nebel"] { --h0: #8f969f; --h1: #b3b9c1; --h2: #6d747d; }
+.wetter-bg[data-art="regen"] { --h0: #2c3a50; --h1: #46576f; --h2: #1c2636; }
+.wetter-bg[data-art="schnee"] { --h0: #8795a8; --h1: #aab6c6; --h2: #6a7687; }
+.wetter-bg[data-art="gewitter"] { --h0: #2b2545; --h1: #40386a; --h2: #17121f; }
+.wetter-bg[data-nacht="ja"] { --h0: #0c1530; --h1: #1b2a54; --h2: #0e1628; }
+.wetter-bg[data-nacht="ja"][data-art="wolkig"] { --h0: #0e1730; --h1: #22305a; --h2: #101830; }
+.wetter-bg[data-nacht="ja"][data-art="bedeckt"] { --h0: #1a1e26; --h1: #2b313b; --h2: #14171d; }
+.wetter-bg[data-nacht="ja"][data-art="nebel"] { --h0: #23282f; --h1: #3a414a; --h2: #1a1e24; }
+.wetter-bg[data-nacht="ja"][data-art="regen"] { --h0: #0d1524; --h1: #1b2840; --h2: #0c121d; }
+.wetter-bg[data-nacht="ja"][data-art="schnee"] { --h0: #2a3342; --h1: #46536a; --h2: #1c2331; }
+.wetter-bg[data-nacht="ja"][data-art="gewitter"] { --h0: #14101f; --h1: #251d3d; --h2: #0e0b16; }
+.wetter-bg[data-nacht="ja"]:not([data-art="klar"]):not([data-art="wolkig"]) .wb-w { opacity: 0.45; }
+
+/* Sonne (tags, klar), Mond und Sterne (nachts, klar und wolkig) */
+.wetter-bg[data-art="klar"][data-nacht="nein"] .wb-gestirn { background: radial-gradient(circle at 80% 19%, #fbeab8 0 6%, color-mix(in srgb, #f6dc9a 40%, transparent) 7% 11%, transparent 30%); animation: wetter-puls 10s ease-in-out infinite alternate; }
+.wetter-bg[data-nacht="ja"][data-art="klar"] .wb-gestirn, .wetter-bg[data-nacht="ja"][data-art="wolkig"] .wb-gestirn {
+  background-image: radial-gradient(1.3px 1.3px at 8% 22%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 22% 9%, #fff 50%, transparent 52%), radial-gradient(1.3px 1.3px at 35% 31%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 48% 14%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 62% 36%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 90% 28%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 72% 10%, #fff 50%, transparent 52%);
+  animation: wetter-puls 6s ease-in-out infinite alternate;
+}
+.wetter-bg[data-nacht="ja"][data-art="klar"] .wb-gestirn::after, .wetter-bg[data-nacht="ja"][data-art="wolkig"] .wb-gestirn::after {
+  content: ""; position: absolute; right: 14%; top: 10%; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset -9px 4px 0 0 #eef0f6; transform: rotate(-12deg);
+}
+
+/* Regen: feine, schräge Tropfen in zwei Tiefen */
+.wetter-bg[data-art="regen"] .wb-fx {
+  background-image: repeating-linear-gradient(103deg, transparent 0 17px, rgba(188, 208, 234, 0.34) 17px 18px), repeating-linear-gradient(106deg, transparent 0 41px, rgba(211, 224, 242, 0.3) 41px 42.5px);
+  background-size: 90px 70px, 140px 110px; animation: wetter-regen 1.1s linear infinite;
+}
+@keyframes wetter-regen { to { background-position: -18px 70px, -28px 110px; } }
+/* Schnee: kleine und große, weiche Flocken */
+.wetter-bg[data-art="schnee"] .wb-fx {
+  background-image: radial-gradient(2px 2px at 20% 30%, #fff 50%, transparent 55%), radial-gradient(1.5px 1.5px at 60% 70%, #fff 50%, transparent 55%), radial-gradient(2.4px 2.4px at 85% 20%, #fff 50%, transparent 55%), radial-gradient(1.6px 1.6px at 40% 90%, #fff 50%, transparent 55%), radial-gradient(5px 5px at 70% 45%, rgba(255, 255, 255, 0.35) 30%, transparent 100%);
+  background-size: 110px 110px, 80px 80px, 140px 140px, 95px 95px, 180px 180px; animation: wetter-schnee 12s linear infinite;
+}
+@keyframes wetter-schnee { to { background-position: 30px 110px, -20px 80px, 40px 140px, -25px 95px, 20px 180px; } }
+/* Gewitter: kurzes, weiches Aufleuchten */
+.wetter-bg[data-art="gewitter"] .wb-fx { background: radial-gradient(circle at 32% 26%, #e6dcff 0%, transparent 55%); opacity: 0; animation: wetter-blitz 8s linear infinite; }
+@keyframes wetter-blitz { 0%, 92%, 100% { opacity: 0; } 93% { opacity: 0.38; } 94% { opacity: 0.04; } 95% { opacity: 0.3; } 97% { opacity: 0; } }
 @keyframes wetter-puls { to { opacity: 0.6; } }
-@keyframes wetter-fall { to { background-position: -18px 60px; } }
-@keyframes wetter-flocke { to { background-position: 30px 90px; } }
-@keyframes wetter-blitz { 0%, 92%, 100% { opacity: 0; } 93% { opacity: 0.5; } 94% { opacity: 0.05; } 95% { opacity: 0.4; } 97% { opacity: 0; } }
-@keyframes wetter-zug-1 { to { transform: translateX(14%); } }
-@keyframes wetter-zug-2 { to { transform: translateX(-16%); } }
-@media (prefers-reduced-motion: reduce) { .wetter-bg, .wetter-bg i, .wetter-bg::before, .wetter-bg::after { animation: none !important; } .wetter-bg { opacity: 1; } .wetter-bg::after { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wetter-bg, .wetter-bg *, .wetter-bg::after { animation: none !important; } .wetter-bg { opacity: 1; } .wetter-bg[data-art="gewitter"] .wb-fx { opacity: 0; } }
+.wetter-zeile { margin: 0; color: var(--text-2); text-shadow: 0 1px 6px color-mix(in srgb, var(--bg) 70%, transparent); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
 /* Großbuchstaben-Titel mit Sperrung (Muster 18) */
 .eyebrow {
