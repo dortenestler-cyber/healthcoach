@@ -2,6 +2,9 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 
+## Heute: Kopfzeile nach oben, Gewicht raus
+Datum, Tageswechsel und Einstellungen (Drei-Punkte-Symbol) stehen ganz oben über der Rosette; „Gewicht eintragen“ von Heute entfernt (Gewicht bleibt unter Gesundheit › Körper).
+
 ## Neues UI überall, Teil 4: Einstellungen, Kalender, Periode
 - `ChipWahl` statt eigener Pill-Gruppen: Fragen pro Tag (Einstellungen), Stärke der Periode (Nachtragen und Kalender), Krankheit und Gewohnheit im Kalender-Zeitraum.
 - Bewusst geblieben: native Auswahllisten für Uhrzeiten und CSV-Bereich (viele Einträge, iOS-Auswahl passt), `.segmented` für Umschalter und Reiter, `.pill`-Marken im Coach (Vorschläge, „Neu“, „Verstanden“) als Aktionen und Labels, `btn-soft` für „Abbrechen“.
