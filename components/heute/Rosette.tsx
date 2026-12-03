@@ -28,7 +28,7 @@ const farbe = (v: number) => (v < 3 ? "var(--recovery-1)" : v < 5 ? "var(--recov
 
 type Tag = { n: number; iso: string; art: "vorbei" | "heute" | "kommt"; wert: number | null; blut: boolean; symptom: boolean };
 
-export default function Rosette({ day, data, rule, ringe = [], weiter = { href: "/zyklus", label: "Zyklus" } }: { day: string; data: Data; rule: DayRule; ringe?: RingItem[]; weiter?: { href: string; label: string } }) {
+export default function Rosette({ day, data, rule, ringe = [], weiter }: { day: string; data: Data; rule: DayRule; ringe?: RingItem[]; weiter?: { href: string; label: string } }) {
   const c = rule.cycle;
   const ring = ringe.find((it) => it.key === "energie"); // Auf der Rosette steht nur der Energie-Ring, die übrigen Werte als Kacheln darunter
   const R0 = ring ? RING0 + RING_DR + 3 : 44; // Fuß der Blätter, davor liegt der dünne Ring
@@ -94,11 +94,15 @@ export default function Rosette({ day, data, rule, ringe = [], weiter = { href: 
 
   return (
     <section className="card rosette-karte" aria-label="Dein Rhythmus">
-      <div className="card-row">
-        <h2>Dein Rhythmus</h2>
-        <Link href={weiter.href} className="settings-link">{weiter.label} <Icon name="weiter" size={14} /></Link>
-      </div>
-      <span className="meta">Zyklustag {c.cycleDay} von {L}{c.phase ? " · " + PHASES[c.phase].label : ""}</span>
+      {weiter && (
+        <>
+          <div className="card-row">
+            <h2>Dein Rhythmus</h2>
+            <Link href={weiter.href} className="settings-link">{weiter.label} <Icon name="weiter" size={14} /></Link>
+          </div>
+          <span className="meta">Zyklustag {c.cycleDay} von {L}{c.phase ? " · " + PHASES[c.phase].label : ""}</span>
+        </>
+      )}
       <div className="rosette" style={{ ["--aura" as string]: aura, ["--takt" as string]: takt.toFixed(2) + "s", ["--ursprung" as string]: O + "px" }}>
         <svg viewBox={`${m} ${m} ${2 * O} ${2 * O}`} role="group" aria-label={`Rhythmus-Rosette, ${L} Zyklustage, heute Tag ${c.cycleDay}`}>
           <circle className="rosette-kern" cx={C} cy={C} r="30" fill="none" stroke="var(--recovery-fg)" strokeWidth="1" opacity="0.35" />
