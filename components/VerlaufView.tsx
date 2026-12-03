@@ -12,7 +12,9 @@ import { DEFAULT_HABITS, loadHabits, type Habit } from "@/lib/habits";
 import PageHead from "@/components/PageHead";
 import DieserMonat from "@/components/wert/DieserMonat";
 import { useRouter } from "next/navigation";
-import VerlaufDetail, { HISTORY } from "@/components/verlauf/VerlaufDetail";
+import DetailTitel from "@/components/heute/DetailTitel";
+import MesswertKopf from "@/components/verlauf/MesswertKopf";
+import VerlaufDetail, { HISTORY, metricTone } from "@/components/verlauf/VerlaufDetail";
 import VerlaufGroup, { GROUPS, groupOfMetric, type GroupKey } from "@/components/verlauf/VerlaufGroup";
 import { spanOf, type Span } from "@/lib/verlauf";
 import SpanSwitch from "@/components/ui/SpanSwitch";
@@ -97,8 +99,8 @@ export default function VerlaufView({ initial, mode = "uebersicht" }: { initial:
       <>
         {mode === "wert" ? (
           <>
-            <Link href="/verlauf" className="back-link"><Icon name="zurueck" size={16} /> Alle Werte</Link>
-            <PageHead title={METRICS[metric].label} />
+            <DetailTitel title={METRICS[metric].label} back="/verlauf" backLabel="Alle Werte" />
+            <MesswertKopf metric={metric} rows={rows} diary={diary} sick={sick} today={isoDay()} tone={metricTone(metric)} />
           </>
         ) : (
           <h2 className="sec-title" id="verlauf">{METRICS[metric].label} über die Zeit</h2>

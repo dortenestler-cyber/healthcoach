@@ -10,7 +10,7 @@ import Icon from "@/components/ui/Icon";
 type Entry = { day: string; bleeding: number; symptoms: Record<string, number> | null; influences: string[] | null };
 type Run = { start: string; end: string; days: number };
 
-const STRENGTH: [number, string][] = [
+export const STRENGTH: [number, string][] = [
   [2, "leicht"],
   [3, "mittel"],
   [4, "stark"],
@@ -35,6 +35,18 @@ export function periodRuns(entries: Entry[]): Run[] {
     } else runs.push({ start: d, end: d, days: 1 });
   }
   return runs.reverse();
+}
+
+// Blutung für Tage setzen, Symptome und Einflüsse der Tage bleiben erhalten (auch für den Schnellstart auf der Zyklus-Seite)
+export async function speichereBlutung(days: string[], bleeding: number): Promise<string | null> {
+  const sb = supabase();
+  if (!sb) return "Keine Verbindung.";
+  const { data, error: e0 } = await sb.from("diary_entries").select("day, symptoms, influences").in("day", days);
+  if (e0) return e0.message;
+  const byDay = new Map(((data ?? []) as Entry[]).map((e) => [e.day, e]));
+  const rows = days.map((day) => ({ day, bleeding, symptoms: byDay.get(day)?.symptoms ?? {}, influences: byDay.get(day)?.influences ?? [], updated_at: new Date().toISOString() }));
+  const { error } = await sb.from("diary_entries").upsert(rows, { onConflict: "user_id,day" });
+  return error?.message ?? null;
 }
 
 // Vergangene Perioden schnell nachtragen: Startdatum, Dauer, Stärke. Symptome und Einflüsse der Tage bleiben erhalten.

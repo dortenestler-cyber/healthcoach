@@ -91,7 +91,7 @@ export default function ZyklusPage() {
       <PageHead title="Zyklus" tone="zyklus" kalender="zyklus" />
       {error && <p className="alert" role="alert">{error}</p>}
       {!error && (!data || !longDiary) && <section className="card rosette-karte rosette-platzhalter" aria-busy="true" aria-label="Zyklus lädt"><div className="rosette" /></section>}
-      {data && longDiary && <ZyklusView today={isoDay()} data={data} longDiary={longDiary} flashes={flashes} showFlashes={feat.perimenopause} extra={feat.muskeln ? extra : null} />}
+      {data && longDiary && <ZyklusView today={isoDay()} data={data} longDiary={longDiary} flashes={flashes} showFlashes={feat.perimenopause} extra={feat.muskeln ? extra : null} onChanged={load} />}
       {feat.zyklus && <PeriodBackfill onChanged={load} />}
     </>
   );
