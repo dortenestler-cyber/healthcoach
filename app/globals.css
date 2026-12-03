@@ -119,6 +119,11 @@
 
   /* Kleine Hilfsflächen */
   --spot-bg: rgba(21, 24, 29, 0.9);
+  --figur-1: #454c59;
+  --figur-2: #363c47;
+  --figur-3: #2b3039;
+  --figur-rand: rgba(255, 255, 255, 0.07);
+  --figur-haar: #4f5766;
   --future-veil: rgba(11, 13, 16, 0.5);
 
   /* Farbsystem „Nacht“ (docs/farb-und-designkonzept.md): Ergänzungen */
@@ -1035,24 +1040,42 @@ input.input[type="date"] { -webkit-appearance: none; appearance: none; text-alig
 
 .spot {
   position: absolute;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
   border-radius: 50%;
-  border: 2px solid var(--muted);
-  background: var(--spot-bg);
   padding: 0;
   cursor: pointer;
 }
 
-.spot[data-active="true"] {
-  border-color: var(--warn);
-  background: var(--warn-bg);
+.spot i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: var(--spot-bg);
 }
 
-.spot[data-selected="true"] {
+.spot[data-active="true"] i {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--warn) 14%, transparent), 0 0 18px color-mix(in srgb, var(--warn) 35%, transparent);
+}
+
+.spot[data-selected="true"] i {
   background: var(--warn);
   border-color: var(--warn);
 }
+
+.koerper-figur { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.koerper-umschalter { display: flex; gap: 6px; }
+.koerper-umschalter button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--line-soft); color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.koerper-umschalter button[data-on="true"] { background: var(--fill); color: var(--text); }
 
 .pills.center {
   justify-content: center;
