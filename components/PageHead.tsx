@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import WetterHintergrund from "@/components/WetterHintergrund";
+import { useWetter } from "@/lib/wetter";
 
 export type HeadTone = "heute" | "zyklus" | "training" | "gesundheit";
 
@@ -6,10 +10,13 @@ export type HeadTone = "heute" | "zyklus" | "training" | "gesundheit";
 // Mit `tone` liegt ein Farbverlauf in der Bereichsfarbe hinter dem Kopf (Konzept dunkel 2, Muster 10).
 // Mit `kalender` steht links neben dem Zahnrad ein Kalender-Symbol, das den zentralen Kalender
 // mit den Ebenen dieses Bereichs öffnet (Konzept docs/konzept-einfach.md, Paket 3).
+// Wetter-Hintergrund auf den Hauptseiten (mit tone oder Kalender-Symbol: Training, Zyklus, Gesundheit, Tagebuch), nicht in den Einstellungen
 export default function PageHead({ title, sub, gear = true, tone, kalender }: { title: string; sub?: string; gear?: boolean; tone?: HeadTone; kalender?: string }) {
+  const wetter = useWetter(!!(tone || kalender));
   return (
     <header className="page-head">
       {tone && <div className="page-glow" data-tone={tone} aria-hidden="true" />}
+      {(tone || kalender) && <WetterHintergrund wetter={wetter} />}
       <div className="page-head-row">
         <div className="page-head-text">
           {sub && <span className="page-sub">{sub}</span>}

@@ -2204,6 +2204,7 @@ body { overflow-x: clip; }
 .wetter-bg[data-nacht="ja"][data-art="schnee"] { --wetter-a: #3d4658; --wetter-b: #2a3140; --wetter-c: #485165; }
 .wetter-bg[data-nacht="ja"][data-art="regen"] { --wetter-a: #18233a; --wetter-b: #0e1524; --wetter-c: #131d31; }
 .wetter-zeile { margin: 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.wetter-bg[data-sofort="ja"] { opacity: 1; animation: none; }
 @keyframes wetter-ein { to { opacity: 1; } }
 @keyframes wetter-puls { to { opacity: 0.6; } }
 @keyframes wetter-fall { to { background-position: -18px 60px; } }
