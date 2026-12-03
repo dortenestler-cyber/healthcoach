@@ -4,8 +4,8 @@ import ChipWahl from "@/components/ui/ChipWahl";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
-import { clearPin, LOCK_AFTER_MS } from "@/lib/pin";
-import { disableFaceId, enableFaceId, faceIdAvailable, faceIdOn } from "@/lib/faceid";
+import { clearPin } from "@/lib/pin";
+import { disableFaceId } from "@/lib/faceid";
 import {
   COACH_LIMITS,
   currentProfile,
@@ -32,11 +32,6 @@ export default function SettingsView() {
     supabase()?.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
   }, []);
 
-  const changePin = () => {
-    clearPin();
-    window.location.href = "/";
-  };
-
   const signOut = async () => {
     clearPin();
     disableFaceId();
@@ -52,10 +47,7 @@ export default function SettingsView() {
       <PageHead title="Einstellungen" sub={email ? `Angemeldet als ${email}` : "Health Coach"} gear={false} />
 
       <Group title="Konto & Sicherheit">
-        <FaceIdRow />
-        <Row label="PIN ändern" note="Du legst danach eine neue PIN fest." onClick={changePin} />
-        <Row label="Automatische Sperre" value={`nach ${Math.round(LOCK_AFTER_MS / 60000)} Min. im Hintergrund`} />
-        <Row label="Abmelden" note="PIN und Face ID auf diesem Gerät werden dabei gelöscht." onClick={signOut} />
+        <Row label="Abmelden" onClick={signOut} />
       </Group>
 
       <Group title="Über dich">
@@ -131,39 +123,6 @@ function BirthYearRow() {
         </div>
       </div>
       {error && <p className="settings-note" role="alert">{error}</p>}
-    </>
-  );
-}
-
-function FaceIdRow() {
-  const [avail, setAvail] = useState<boolean | null>(null);
-  const [on, setOn] = useState(false);
-  const [msg, setMsg] = useState("");
-
-  useEffect(() => {
-    setOn(faceIdOn());
-    faceIdAvailable().then(setAvail);
-  }, []);
-
-  const toggle = async () => {
-    setMsg("");
-    if (on) {
-      disableFaceId();
-      setOn(false);
-      return;
-    }
-    const err = await enableFaceId();
-    if (err) setMsg(err);
-    else setOn(true);
-  };
-
-  if (avail === false) {
-    return <Row label="Face ID" note="Auf diesem Gerät nicht verfügbar. Die PIN schützt die App." />;
-  }
-  return (
-    <>
-      <Toggle label="Face ID" note="Entsperren mit Face ID, die PIN bleibt als Rückfall." on={on} disabled={avail === null} onChange={toggle} />
-      {msg && <p className="settings-note" role="status">{msg}</p>}
     </>
   );
 }
