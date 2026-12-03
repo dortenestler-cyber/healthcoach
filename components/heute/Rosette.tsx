@@ -20,7 +20,7 @@ const addDays = (iso: string, n: number) => {
 const de1 = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const C = 140;
 const RING0 = 37; // innerster Ring
-const RING_DR = 6; // Abstand der Ringe
+const RING_DR = 6; // Abstand zum Fuß der Blätter
 const BLATT = 52; // längstes Blatt
 const laenge = (v: number) => 10 + (v / 10) * 42;
 const pol = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)] as const;
@@ -30,7 +30,8 @@ type Tag = { n: number; iso: string; art: "vorbei" | "heute" | "kommt"; wert: nu
 
 export default function Rosette({ day, data, rule, ringe = [], weiter = { href: "/zyklus", label: "Zyklus" } }: { day: string; data: Data; rule: DayRule; ringe?: RingItem[]; weiter?: { href: string; label: string } }) {
   const c = rule.cycle;
-  const R0 = ringe.length ? RING0 + ringe.length * RING_DR + 3 : 44; // Fuß der Blätter, davor liegen die dünnen Ringe
+  const ring = ringe.find((it) => it.key === "energie"); // Auf der Rosette steht nur der Energie-Ring, die übrigen Werte als Kacheln darunter
+  const R0 = ring ? RING0 + RING_DR + 3 : 44; // Fuß der Blätter, davor liegt der dünne Ring
   const O = R0 + BLATT + 18; // Halbmaß der Zeichnung
   const m = C - O;
   const [wahl, setWahl] = useState<number | null>(null);
@@ -102,16 +103,16 @@ export default function Rosette({ day, data, rule, ringe = [], weiter = { href: 
         <svg viewBox={`${m} ${m} ${2 * O} ${2 * O}`} role="group" aria-label={`Rhythmus-Rosette, ${L} Zyklustage, heute Tag ${c.cycleDay}`}>
           <circle className="rosette-kern" cx={C} cy={C} r="30" fill="none" stroke="var(--recovery-fg)" strokeWidth="1" opacity="0.35" />
           <g fill="none" transform={`rotate(-90 ${C} ${C})`} aria-hidden="true">
-            {ringe.map((it, i) => {
-              const rr = RING0 + i * RING_DR;
+            {[ring].filter((it): it is RingItem => !!it).map((it) => {
+              const rr = RING0;
               const u = 2 * Math.PI * rr;
               const v = Math.max(0, Math.min(1, it.value));
               const bogen = (len: number) => ({ strokeDasharray: `${len * u} ${u}` });
               return (
                 <g key={it.key} className={"rosette-ring cb-" + it.tone}>
-                  <circle cx={C} cy={C} r={rr} strokeWidth="3" className="cb-ring-track" />
+                  <circle cx={C} cy={C} r={rr} strokeWidth="2.5" className="cb-ring-track" />
                   {v > 0 && it.split != null && it.split < v && <circle cx={C} cy={C} r={rr} strokeWidth="3" strokeLinecap="round" className="cb-ring-value-alltag" style={bogen(Math.max(v, 0.01))} />}
-                  {v > 0 && (it.split == null || it.split > 0) && <circle cx={C} cy={C} r={rr} strokeWidth="3" strokeLinecap="round" className="cb-ring-value" style={bogen(Math.max(it.split == null ? v : Math.min(it.split, v), 0.01))} />}
+                  {v > 0 && (it.split == null || it.split > 0) && <circle cx={C} cy={C} r={rr} strokeWidth="2.5" strokeLinecap="round" className="cb-ring-value" style={bogen(Math.max(it.split == null ? v : Math.min(it.split, v), 0.01))} />}
                 </g>
               );
             })}
