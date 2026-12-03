@@ -1,5 +1,5 @@
 # Übergabe · Oberfläche (OF)
-Belegt: frei
+Belegt: OF · Gesundheit Etappe 1 (claude/project-thread-2qnue6)
 Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 
 ## Neues UI überall, Teil 4: Einstellungen, Kalender, Periode
