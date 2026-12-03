@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+## Detailseiten im neuen UI, Teil 2 (3.12., Entwurfs-PR)
+- Messwert-Seiten (`/wert/hrv`, `/wert/ruhepuls` …): `DetailTitel` und `MesswertKopf` (Mini-Rosette mit letztem Wert, Einordnung zum Bereich, ein Blatt je Tag der letzten 28 Tage), darunter wie bisher Zeitraum und Karten, ohne Ansichts-Auswahl.
+- Gewohnheiten (`HabitDetail`): `DetailTitel` und Mini-Rosette (Zahl = Mal im Monat, helles Blatt = Tag mit Gewohnheit der letzten 28 Tage), Karten darunter unverändert.
+- Nicht im Browser geprüft (`tsc`, `npm run build`). Noch offen: Seite „Verlauf“ (Übersicht) und die Seiten Tag, Tagesblatt.
+
 
 ## Gesundheit neu, Etappe 1 (PR 230, Entwurf)
 - Überblick ohne Reiter: Coach-Hinweis, Mini-Rosette Einnahmen (`EinnahmenRosette`, später durch die Mini-Rosette aus PR 229 ersetzbar), Zeitstrahl (`Zeitstrahl`, Spuren Einnahmen, Beschwerden, Krank, Gewicht nur mit Daten, Zyklusband, 7 T · 30 T · 3 M), Körperkarte (`KoerperKarte`) nur mit aktiver Verletzung oder Beschwerde in 14 Tagen, Krankheit nur wenn aktiv, „Was dir guttut“ als Zeilen (`factor-table`), Dein Monat, Muster, Themen-Zeilen.
