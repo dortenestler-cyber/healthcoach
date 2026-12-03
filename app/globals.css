@@ -3468,3 +3468,81 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 /* Heute: Kopf unter der Rosette (ohne Gruß, ohne Farbverlauf) */
 .day-head-unten { margin-top: var(--sp-4); margin-bottom: var(--sp-2); }
 .day-head-unten .today-date { margin-top: 0; }
+
+/* ---------- Trainingsplan: Zeitstrahl und Kalender ---------- */
+.plan-balken { display: flex; align-items: flex-end; gap: 6px; margin-top: var(--sp-2); }
+.plan-balken-spalte { flex: 1; min-width: 0; min-height: 44px; height: 92px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; cursor: pointer; }
+.plan-balken-spalte i { display: block; width: 100%; border-radius: 6px 6px 3px 3px; background: var(--training); }
+.plan-balken-spalte i.leicht { background: var(--recovery); }
+.plan-balken-spalte b { font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.plan-balken-spalte.an b { color: var(--text); }
+.plan-balken-spalte.an i { outline: 2px solid var(--text); outline-offset: 1px; }
+.plan-band { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: var(--sp-2); }
+.plan-band i { flex: 1; }
+.plan-band-menstruation { background: var(--menses-fg); }
+.plan-band-follikel { background: var(--line-strong); }
+.plan-band-eisprung { background: var(--warn); }
+.plan-band-luteal { background: var(--cycle-fg); }
+.plan-band i { opacity: 0.75; }
+.plan-key { margin-top: var(--sp-2); gap: 6px; }
+.plan-key .chip { font-size: 11px; padding: 3px 9px; background: var(--card-2); color: var(--muted); }
+.plan-key-menstruation.chip { background: var(--menses-bg); color: var(--menses-fg); }
+.plan-key-eisprung.chip { background: var(--warn-bg); color: var(--warn-fg); }
+.plan-key-luteal.chip { background: var(--phase-luteal); color: var(--cycle-fg); }
+.plan-key .chip-ok { background: var(--recovery-bg); color: var(--recovery-fg); }
+
+.plan-strahl { position: relative; }
+.plan-tag-zeile { display: grid; grid-template-columns: 38px 14px 1fr; column-gap: var(--sp-3); align-items: start; min-height: 44px; padding-bottom: var(--sp-2); }
+.plan-datum { text-align: right; font-size: 12px; color: var(--muted); line-height: 1.2; padding-top: 8px; }
+.plan-datum b { display: block; color: var(--text); font-size: var(--fs-body, 15px); font-variant-numeric: tabular-nums; }
+.plan-knoten { position: relative; align-self: stretch; width: 14px; }
+.plan-knoten::before { content: ""; position: absolute; left: 5.5px; top: -4px; bottom: -8px; width: 3px; border-radius: 2px; background: var(--line-strong); }
+.plan-knoten::after { content: ""; position: absolute; left: 1px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 3px solid var(--text-2); box-sizing: border-box; }
+.plan-tag-zeile.frei .plan-knoten::after { left: 3px; top: 14px; width: 8px; height: 8px; border: 0; background: var(--line-strong); }
+.plan-tag-zeile.heute .plan-knoten::after { border-color: var(--text); background: var(--text); }
+.plan-knoten.plan-band-menstruation::before { background: var(--menses-fg); }
+.plan-knoten.plan-band-eisprung::before { background: var(--warn); }
+.plan-knoten.plan-band-luteal::before { background: var(--cycle-fg); }
+.plan-karte { display: flex; flex-direction: column; gap: 10px; text-align: left; width: 100%; background: var(--card-2); border: 0; border-radius: var(--radius-tile); padding: var(--sp-3) var(--sp-4); color: var(--text); font: inherit; cursor: pointer; min-height: 44px; }
+.plan-karte.an { box-shadow: 0 0 0 1.5px var(--text); }
+.plan-karte.plan-neu { box-shadow: 0 0 0 1.5px var(--recovery); }
+.plan-karte.plan-alt { opacity: 0.5; background: transparent; border: 1px dashed var(--line-strong); }
+.plan-karte.plan-alt b { text-decoration: line-through; }
+.plan-karte-kopf { display: flex; align-items: center; gap: 10px; }
+.plan-karte-kopf .plan-sub { margin-left: auto; }
+.plan-symbol { flex: none; display: inline-grid; place-items: center; width: 36px; height: 32px; border-radius: 10px; color: var(--bg); }
+.plan-symbol-klein { width: 28px; height: 22px; border-radius: 8px; }
+.plan-dauer { display: block; height: 6px; border-radius: 3px; background: var(--fill); }
+.plan-dauer i { display: block; height: 6px; border-radius: 3px; }
+.plan-frei { color: var(--muted); font-size: var(--fs-small); padding-top: 8px; }
+
+.plan-kal { display: grid; grid-template-columns: 26px repeat(7, minmax(0, 1fr)); gap: 3px; }
+.plan-kal-kopf { font-size: 10px; color: var(--muted); text-align: center; padding-bottom: 2px; }
+.plan-kal-woche { font-size: 10px; color: var(--muted); display: grid; place-items: center; }
+.plan-kal-woche.leicht { color: var(--recovery-fg); }
+.plan-zelle { min-height: 46px; border-radius: 9px; border: 0; padding: 3px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--card-2); color: var(--text); font: inherit; }
+button.plan-zelle { cursor: pointer; }
+.plan-zelle small { font-size: 9px; color: var(--muted); line-height: 1; font-variant-numeric: tabular-nums; }
+.plan-zelle-menstruation { background: var(--menses-bg); }
+.plan-zelle-follikel { background: var(--phase-follikel); }
+.plan-zelle-eisprung { background: color-mix(in srgb, var(--cycle) 24%, var(--card)); }
+.plan-zelle-luteal { background: var(--phase-luteal); }
+.plan-zelle.heute { outline: 2px solid var(--text); }
+.plan-zelle.an { box-shadow: 0 0 0 1.5px var(--training); }
+.plan-stufen { display: flex; gap: 2px; }
+.plan-stufen i { width: 7px; height: 3px; border-radius: 2px; background: var(--fill); }
+.plan-stufen i.an { background: var(--text-2); }
+
+.plan-coach { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.plan-coach-kopf { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: var(--text); display: grid; place-items: center; }
+.plan-coach p { margin: 0; background: var(--card-2); border-left: 2px solid var(--brand-light); border-radius: 6px 18px 18px 18px; padding: 10px 14px; color: var(--text-2); }
+.plan-ich { margin: 0 0 0 40px; background: var(--fill); border-radius: 18px 18px 6px 18px; padding: 10px 14px; }
+.plan-schnell { min-height: 44px; border: 0; cursor: pointer; font: inherit; font-size: var(--fs-small); padding: 0 14px; }
+.plan-schnell:disabled { opacity: 0.5; }
+.plan-frei-eingabe { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-2); }
+.plan-vorschau { background: var(--card-2); border-radius: var(--radius-tile); padding: var(--sp-3) var(--sp-4); }
+.plan-vorschau p { margin: 4px 0; font-size: var(--fs-small); }
+.plan-alt-text { color: var(--muted); text-decoration: line-through; }
+.plan-neu-text { color: var(--recovery-fg); }
+.plan-pruefen { border: 1px solid var(--brand); }
+.plan-ansicht { margin: var(--sp-3) 0; }
