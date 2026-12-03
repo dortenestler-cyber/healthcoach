@@ -79,9 +79,9 @@ export default function VerlaufGroup({ group, span, rows, diary, sick, onOpen, m
 
   return (
     <>
-      <p className="meta verlauf-group-note">
-        {g.name} · {span === "heute" ? "heute" : weekly ? `${spanOf(span).name}, Wochenmittel` : spanOf(span).last}. Tippen auf einen Tag zeigt ihn in allen Charts, auf eine Überschrift öffnet den Wert groß.
-      </p>
+      <h2 className="verlauf-group-title">
+        {g.name} · {span === "heute" ? "heute" : weekly ? `${spanOf(span).name}, Wochenmittel` : spanOf(span).last}
+      </h2>
       <div className="verlauf-grid">
         {charts.map((c) => (
           <section key={c.key} className="card verlauf-mini">

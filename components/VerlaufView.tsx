@@ -2,16 +2,15 @@
 
 import { markAutoRows } from "@/lib/insights";
 import { useRefresh } from "@/lib/refresh";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
 import { METRICS, OPTIONAL_METRICS, syncGarmin, type Activity, type Daily, type MetricKey } from "@/lib/garmin";
 import { sickDays } from "@/lib/baseline";
 import { DEFAULT_HABITS, loadHabits, type Habit } from "@/lib/habits";
-import PageHead from "@/components/PageHead";
 import DieserMonat from "@/components/wert/DieserMonat";
 import { useRouter } from "next/navigation";
+import ChipWahl from "@/components/ui/ChipWahl";
 import DetailTitel from "@/components/heute/DetailTitel";
 import MesswertKopf from "@/components/verlauf/MesswertKopf";
 import VerlaufDetail, { HISTORY, metricTone } from "@/components/verlauf/VerlaufDetail";
@@ -21,7 +20,6 @@ import SpanSwitch from "@/components/ui/SpanSwitch";
 import { STANDARD } from "@/lib/zeitraum";
 import type { Diary } from "@/lib/insights";
 import { loadGarminCycles, mergeGarminCycles } from "@/lib/garminZyklus";
-import Icon from "@/components/ui/Icon";
 
 // Verlauf: vier Gruppen mit kleinen Charts (Sammelliste Punkt 16), Tippen öffnet die Detailansicht eines Werts:
 // Zeitraum T · W · M · 6M · J, persönlicher Bereich als Band, Zyklusphasen, Vergleich nach Zyklusphase und Highlights. Ab 6M Wochenmittel.
@@ -124,17 +122,19 @@ export default function VerlaufView({ initial, mode = "uebersicht" }: { initial:
 
   return (
     <>
-      <Link href="/" className="back-link"><Icon name="zurueck" size={16} /> Heute</Link>
-      <PageHead title="Verlauf" />
+      <DetailTitel title="Verlauf" back="/" backLabel="Heute" />
       {error && <p className="alert" role="alert">{error}</p>}
 
-      <div className="segmented" role="group" aria-label="Gruppe">
-        {GROUPS.map((g) => (
-          <button key={g.key} type="button" aria-pressed={group === g.key && !metric} aria-label={g.name} onClick={() => { setGroup(g.key); setMetric(null); }}>
-            {g.label}
-          </button>
-        ))}
-      </div>
+      <ChipWahl
+        label="Gruppe"
+        optionen={GROUPS.map((g) => ({ key: g.key, label: g.label }))}
+        gewaehlt={metric ? [] : [group]}
+        onChange={(k) => {
+          if (!k[0]) return;
+          setGroup(k[0] as GroupKey);
+          setMetric(null);
+        }}
+      />
 
       <SpanSwitch value={span} onChange={setSpan} options={["heute", ...STANDARD]} />
 

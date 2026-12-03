@@ -161,12 +161,13 @@ export default function Tagesblatt({ day, data, onChanged, intro, bare = false, 
       {special.length > 0 && (
         <div className="tag-sec">
           <span className="eyebrow">Besonderes</span>
-          {special.map(([k, v], i) => (
-            <div key={k + i} className="card-row list-line">
-              <span className="row-label">{k}</span>
-              <span className="meta tag-val">{v}</span>
-            </div>
-          ))}
+          <div className="chips">
+            {special.map(([k, v], i) => (
+              <span key={k + i} className="pill">
+                {k} · {v}
+              </span>
+            ))}
+          </div>
         </div>
       )}
     </div>

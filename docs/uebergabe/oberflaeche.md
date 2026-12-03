@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+## Detailseiten im neuen UI, Teil 3: Verlauf und Tagesblatt (3.12., Entwurfs-PR)
+- Verlauf (Übersicht): `DetailTitel` statt Zurück-Link und `PageHead`, Gruppenwahl als `ChipWahl` statt `.segmented`, Bedienhinweis unter der Auswahl entfernt (nur noch die Zeile Gruppe · Zeitraum).
+- Tagesblatt: „Besonderes“ als Chips statt Zeilen. Kacheln „Auf einen Blick“ und Training unverändert.
+- Nicht im Browser geprüft (`tsc`, `npm run build`).
+
 ## Detailseiten im neuen UI, Teil 2 (3.12., Entwurfs-PR)
 - Messwert-Seiten (`/wert/hrv`, `/wert/ruhepuls` …): `DetailTitel` und `MesswertKopf` (Mini-Rosette mit letztem Wert, Einordnung zum Bereich, ein Blatt je Tag der letzten 28 Tage), darunter wie bisher Zeitraum und Karten, ohne Ansichts-Auswahl.
 - Gewohnheiten (`HabitDetail`): `DetailTitel` und Mini-Rosette (Zahl = Mal im Monat, helles Blatt = Tag mit Gewohnheit der letzten 28 Tage), Karten darunter unverändert.
