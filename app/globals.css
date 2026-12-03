@@ -3712,7 +3712,7 @@ button.plan-zelle { cursor: pointer; }
   --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
+  @media all {
     body:has(.wetter-bg) { --muted: #b4bcc7; --text-2: #dde2e8; }
     body:has(.wetter-bg) .card,
     body:has(.wetter-bg) .erf-karte {
@@ -3765,7 +3765,7 @@ button.plan-zelle { cursor: pointer; }
 
 /* Rosette auf Heute: ohne Kachel, frei auf dem Himmel, auf weichem dunklem Hof (Variante B, Dodo) */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
+  @media all {
     body:has(.wetter-bg) .rosette-karte {
       background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     }
@@ -3778,4 +3778,14 @@ button.plan-zelle { cursor: pointer; }
     body:has(.wetter-bg) .rosette-mitte b { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
     body:has(.wetter-bg) .rosette-mitte span { color: var(--text); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
   }
+}
+
+/* „Transparenz reduzieren“ (iOS): zurück zu vollen Karten. Eigener Block, weil Safari `not (prefers-reduced-transparency)` nicht kennt und dann gar kein Glas zeigte. */
+@media (prefers-reduced-transparency: reduce) {
+  body:has(.wetter-bg) .card, body:has(.wetter-bg) .erf-karte { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-card); }
+  body:has(.wetter-bg) .rosette-karte { background: none; box-shadow: none; }
+  body:has(.wetter-bg) .today-tile { background: var(--card); box-shadow: none; }
+  body:has(.wetter-bg) .tabbar { background: var(--card); border-top: 1px solid var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  body:has(.wetter-bg) .plus-kreis { background: var(--card-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body:has(.wetter-bg) .edit-sheet, body:has(.wetter-bg) .edit-sheet-kopf { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
