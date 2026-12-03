@@ -1,5 +1,6 @@
 "use client";
 
+import Rad from "@/components/ui/Rad";
 import DayPick from "@/components/ui/DayPick";
 import EditSheet from "@/components/ui/EditSheet";
 import ChipWahl from "@/components/ui/ChipWahl";
@@ -31,6 +32,7 @@ export default function BodySection() {
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const [rows, setRows] = useState<Row[]>([]);
   const [periodDays, setPeriodDays] = useState<Set<string>>(new Set());
+  const [geladen, setGeladen] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -48,6 +50,7 @@ export default function BodySection() {
     if (typeof data.body === "string") setMode(data.body as Mode);
     setRows(((b.data ?? []) as Row[]).map((r) => ({ ...r, weight_kg: r.weight_kg === null ? null : Number(r.weight_kg), waist_cm: r.waist_cm === null ? null : Number(r.waist_cm) })));
     setPeriodDays(d);
+    setGeladen(true);
   }, []);
 
   useEffect(() => {
@@ -88,10 +91,10 @@ export default function BodySection() {
         </section>
       )}
       {(mode === "gewicht" || mode === "beide") && (
-        <TrendCard field="weight_kg" label="Gewicht" unit="kg" step={0.1} digits={1} rows={rows} periodDays={periodDays} onSaved={load} onError={setError} />
+        <TrendCard field="weight_kg" label="Gewicht" unit="kg" step={0.1} digits={1} rows={rows} geladen={geladen} periodDays={periodDays} onSaved={load} onError={setError} />
       )}
       {(mode === "umfang" || mode === "beide") && (
-        <TrendCard field="waist_cm" label="Bauchumfang" unit="cm" step={0.5} digits={1} rows={rows} periodDays={periodDays} onSaved={load} onError={setError} />
+        <TrendCard field="waist_cm" label="Bauchumfang" unit="cm" step={0.5} digits={1} rows={rows} geladen={geladen} periodDays={periodDays} onSaved={load} onError={setError} />
       )}
     </>
   );
@@ -104,11 +107,12 @@ function TrendCard(props: {
   step: number;
   digits: number;
   rows: Row[];
+  geladen: boolean;
   periodDays: Set<string>;
   onSaved: () => void;
   onError: (s: string) => void;
 }) {
-  const { field, label, unit, step, digits, rows, periodDays, onSaved, onError } = props;
+  const { field, label, unit, step, digits, rows, geladen, periodDays, onSaved, onError } = props;
   const points = rows.filter((r) => r[field] !== null).map((r) => ({ day: r.day, v: r[field] as number }));
   const last = points[points.length - 1];
   const [span, setSpan] = useState(28);
@@ -160,13 +164,13 @@ function TrendCard(props: {
   // Von Heute: Plus beim Gewicht öffnet das Blatt gleich
   const opened = useRef(false);
   useEffect(() => {
-    if (opened.current || field !== "weight_kg") return;
+    if (opened.current || field !== "weight_kg" || !geladen) return;
     if (new URLSearchParams(window.location.search).get("eintragen") === "gewicht") {
       opened.current = true;
       start();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [field, rows.length]);
+  }, [field, geladen]);
   const parsed = sheet ? Number(sheet.text.replace(",", ".")) : NaN;
   const valid = Number.isFinite(parsed) && parsed > 0 && parsed < 500;
   const bump = (dir: number) => {
@@ -271,6 +275,7 @@ function TrendCard(props: {
               </div>
               <button type="button" className="weight-step" aria-label="Mehr" onClick={() => bump(1)}>+</button>
             </div>
+            <Rad label={label} value={valid ? parsed : last?.v ?? 65} min={field === "weight_kg" ? 30 : 40} max={field === "weight_kg" ? 250 : 200} einheit={unit} onChange={(v) => setSheet({ ...sheet, text: fmtNum(v) })} />
             {last && sheet.isNew && <p className="meta weight-sub">Zuletzt {fmt(last.v)} · {shortDate(new Date(last.day + "T12:00:00"))}</p>}
             {sheet.isNew &&
               (sheet.pickDay ? (

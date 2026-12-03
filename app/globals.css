@@ -3457,3 +3457,15 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 /* Heute: Kopf unter der Rosette (ohne Gruß, ohne Farbverlauf) */
 .day-head-unten { margin-top: var(--sp-4); margin-bottom: var(--sp-2); }
 .day-head-unten .today-date { margin-top: 0; }
+
+/* Einstellrad (Gewicht) */
+.rad { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; height: 220px; margin: var(--sp-2) 0; }
+.rad-band { position: absolute; left: 0; right: 0; top: 88px; height: 44px; border-radius: var(--radius-control); background: var(--fill); pointer-events: none; }
+.rad-spalte { position: relative; width: 84px; height: 220px; overflow-y: scroll; scroll-snap-type: y mandatory; padding: 88px 0; box-sizing: border-box; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
+.rad-spalte::-webkit-scrollbar { display: none; }
+.rad-spalte:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; border-radius: var(--radius-control); }
+.rad-zeile { height: 44px; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; font-size: 26px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rad-zeile.rad-an { color: var(--text); font-weight: 700; }
+.rad-komma { position: relative; font-size: 26px; font-weight: 700; color: var(--text); }
+.rad-einheit { position: relative; margin-left: 6px; font-size: var(--fs-head); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .rad-spalte { scroll-behavior: auto; } }
