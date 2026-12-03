@@ -3370,7 +3370,6 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .weight-arrow { font-size: var(--fs-head); font-variant-numeric: tabular-nums; color: var(--text-2); }
 .chart-dot { fill: var(--muted); opacity: 0.7; }
 .unit { font-size: var(--fs-body); font-weight: 500; color: var(--muted); }
-.drink-weight-link { margin-top: 0; text-decoration: none; }
 /* Coach-Hinweise (Heute, Gesundheit): Rand in der Farbe des Themas, Text immer dabei */
 .hinweis { gap: 10px; border: 1px solid var(--line-soft); }
 .hinweis[data-bereich="gesundheit"] { border-color: var(--warn-mid); }
@@ -3473,8 +3472,6 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .icon-btn .ic { display: block; margin: auto; }
 
 /* Heute: Kopf unter der Rosette (ohne Gruß, ohne Farbverlauf) */
-.day-head-unten { margin-top: var(--sp-4); margin-bottom: var(--sp-2); }
-.day-head-unten .today-date { margin-top: 0; }
 
 /* ---------- Gesundheit › Überblick: Zeitstrahl und Körperkarte (Etappe 1) ---------- */
 .zeitstrahl { display: block; overflow: visible; touch-action: manipulation; }
