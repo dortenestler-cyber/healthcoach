@@ -1,6 +1,10 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+## Wetter-Hintergrund realistisch (3.12., Entwurfs-PR, Vorbild iPhone-Wetter)
+- Zwei Wolkenschichten aus vorab erzeugten Texturen (`public/wetter/*.webp`, zusammen etwa 570 KB, erzeugt mit `node scripts/wetter-texturen.mjs`), sehr langsam verschoben (Zug 56 und 80 s). Himmelsverlauf je Wetter und Tag/Nacht über Variablen `--h0..2`, dazu Regen, Schnee, Sterne, Mond, Sonne und Blitz-Aufleuchten in CSS. Nachts nur für klar und wolkig eigene Texturen, die übrigen werden abgedunkelt.
+- `WetterHintergrund.tsx` rendert die Schichten, `PageHead` und `DayHead` unverändert. Bei „Bewegung reduzieren“ steht alles still. Nicht auf dem iPhone geprüft, nur Vorschau im Browser (`wetter-hintergrund/app-vorschau.png`).
+
 ## Medikamente in Einstellungen (3.12., Entwurfs-PR)
 - Neue Seite `/einstellungen/medikamente` (`components/settings/MedsView.tsx`): Liste nach Art, Hinzufügen, Ändern (`components/medikamente/MedSheet.tsx`: Zeit-Chips, Wochentage), Pausieren (`PauseSheet`: 1/2 Wochen, Datum, offen), Löschen nur bei pausierten. Gesundheit › Medikamente zeigt nur noch Hinweise und verweist auf die Einstellungen.
 - Migration `20261207090000_medikamente_pause_wochentage` (`weekdays`, `paused_until`). `lib/health.ts`: `isPaused`, `takenOn`, `notPaused`; `groupsFor(meds, intakes, day)` beachtet beides.
