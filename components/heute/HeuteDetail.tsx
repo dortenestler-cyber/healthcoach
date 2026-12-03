@@ -3,7 +3,8 @@
 import { useRefresh } from "@/lib/refresh";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { DayBars, HalfGauge, ValueRing } from "@/components/charts";
+import { DayBars } from "@/components/charts";
+import DetailKopf, { DetailTag } from "@/components/heute/DetailKopf";
 import DaySentence from "@/components/heute/DaySentence";
 import FactorList from "@/components/heute/FactorList";
 import ExplainCard from "@/components/ui/ExplainCard";
@@ -69,7 +70,7 @@ export default function HeuteDetail({ k, day: dayParam }: { k: DetailKey; day?: 
           <h1 className="detail-title">{DETAILS[k]}</h1>
           <span className="detail-back" aria-hidden="true" />
         </div>
-        <p className="detail-day">{isToday ? "Heute" : longDate(new Date(day + "T12:00:00"))}</p>
+        <DetailTag k={k} day={day} today={today} label={isToday ? "Heute" : longDate(new Date(day + "T12:00:00"))} />
       </header>
 
       {error && <p className="alert" role="alert">{error}</p>}
@@ -79,7 +80,7 @@ export default function HeuteDetail({ k, day: dayParam }: { k: DetailKey; day?: 
 
       {data && k === "schlaf" && <SleepDetail day={day} data={data} />}
 
-      {data && rule && k === "belastung" && <LoadCard day={day} data={data} target={rule.target} />}
+      {data && rule && k === "belastung" && <LoadCard day={day} data={data} target={rule.target} hero />}
       {data && rule && k === "belastung" && <DayCurveCard kind="steps" day={day} data={data} />}
 
       {data && k === "stress" && <StressDetail day={day} data={data} />}
@@ -117,9 +118,10 @@ function ReadinessDetail({ day, data, rule, showGarmin }: { day: string; data: D
 
   return (
     <>
-      <div className="ring-hero detail-hero">
-        <ValueRing tone="recovery" size={208} value={missing ? 0 : value / 10} center={missing ? "–" : de1(value)} caption={label} label={missing ? "Readiness: Daten fehlen" : `Readiness ${de1(value)} von 10, ${label}`} />
-      </div>
+      <DetailKopf k="readiness" day={day} data={data} tone="recovery" value={missing ? 0 : value / 10} center={missing ? "–" : de1(value)} caption={label} label={missing ? "Readiness: Daten fehlen" : `Readiness ${de1(value)} von 10, ${label}`} />
+      <ExplainCard plain tone="recovery" question={missing ? undefined : `Warum ist meine Readiness heute ${de1(value)} von 10 („${label}“)?`}>
+        {reason ?? (count.total ? `${count.inRange} von ${count.total} Faktoren in deinem Bereich.` : "Deine Bereiche entstehen ab 14 Tagen Daten.")}
+      </ExplainCard>
       <div className="stage-bar" aria-label={`Stufe: ${label}`}>
         {STAGE_ORDER.map((st) => (
           <div key={st} className="stage" data-on={!missing && st === stage}>
@@ -133,9 +135,6 @@ function ReadinessDetail({ day, data, rule, showGarmin }: { day: string; data: D
         <FactorList rows={factors} legend={LEGEND_30} />
       </section>
 
-      <ExplainCard tone="recovery" question={missing ? undefined : `Warum ist meine Readiness heute ${de1(value)} von 10 („${label}“)?`}>
-        {reason ?? (count.total ? `${count.inRange} von ${count.total} Faktoren in deinem Bereich.` : "Deine Bereiche entstehen ab 14 Tagen Daten.")}
-      </ExplainCard>
 
       <div className={"suggest " + tone}>
         <span className="row-strong">{rule.title}</span>
@@ -166,12 +165,15 @@ function SleepDetail({ day, data }: { day: string; data: Data }) {
 
   return (
     <>
-      <div className="ring-hero detail-hero">
-        <ValueRing tone="sleep" size={208} value={(score.total ?? 0) / 100} center={score.total === null ? "–" : String(score.total)} caption={score.word ?? "kein Wert"} label={score.total === null ? "Schlaf: noch kein Wert" : `Schlaf ${score.total} von 100, ${score.word}`} />
-      </div>
+      <DetailKopf k="schlaf" day={day} data={data} tone="sleep" value={(score.total ?? 0) / 100} center={score.total === null ? "–" : String(score.total)} caption={score.word ?? "kein Wert"} label={score.total === null ? "Schlaf: noch kein Wert" : `Schlaf ${score.total} von 100, ${score.word}`} />
+      <ExplainCard plain tone="sleep" question="Wie kann ich meinen Schlaf verbessern?">
+        {sleepSentence(day, data, score)}
+      </ExplainCard>
 
       {score.total !== null && (
-        <div className="today-glance">
+        <section className="card zusammen">
+          <span className="eyebrow">Zusammensetzung</span>
+          <div className="today-glance">
           <div className="today-tile">
             <div className="today-tile-text">
               <span className="today-tile-label">Menge</span>
@@ -186,12 +188,10 @@ function SleepDetail({ day, data }: { day: string; data: Data }) {
               <span className="today-tile-word">{score.rest === null ? "zu wenig Werte" : sleepWord(score.rest)}</span>
             </div>
           </div>
-        </div>
+          </div>
+        </section>
       )}
 
-      <ExplainCard tone="sleep" question="Wie kann ich meinen Schlaf verbessern?">
-        {sleepSentence(day, data, score)}
-      </ExplainCard>
 
       <section className="card detail-card">
         <FactorList rows={rows} mode="stufen" tone="sleep" />
@@ -237,12 +237,9 @@ function StressDetail({ day, data }: { day: string; data: Data }) {
   const max = Math.max(s.value ?? 0, s.usual ?? 0, 1);
   return (
     <>
-      <div className="gauge-wrap detail-hero">
-        <HalfGauge tone="stress" value={(s.value ?? 0) / 100} center={s.value === null ? "–" : String(s.value)} caption={s.word ?? "kein Wert"} label={s.value === null ? "Stress: noch kein Wert" : `Stress im Tagesschnitt ${s.value} von 100, ${s.word}`} />
-      </div>
-      <p className="gauge-meta detail-center">Tagesschnitt 0–100{synced ? ` · Stand ${clock(new Date(synced))}` : ""}</p>
+      <DetailKopf k="stress" day={day} data={data} tone="stress" value={(s.value ?? 0) / 100} center={s.value === null ? "–" : String(s.value)} caption={s.word ?? "kein Wert"} label={s.value === null ? "Stress: noch kein Wert" : `Stress im Tagesschnitt ${s.value} von 100, ${s.word}`} meta={synced ? `Stand ${clock(new Date(synced))}` : undefined} />
 
-      <ExplainCard tone="stress" question={s.value === null ? undefined : `Mein Stress liegt heute bei ${s.value} (${s.word}). Was kann ich dagegen tun?`}>
+      <ExplainCard plain tone="stress" question={s.value === null ? undefined : `Mein Stress liegt heute bei ${s.value} (${s.word}). Was kann ich dagegen tun?`}>
         {stressSentence(s)}
       </ExplainCard>
 
@@ -305,9 +302,7 @@ function EnergyDetail({ day, data, nowMinute }: { day: string; data: Data; nowMi
   const last = [...e.today].reverse().find((v) => v !== null) ?? null;
   return (
     <>
-      <div className="ring-hero detail-hero">
-        <ValueRing tone="energy" size={208} value={(last ?? 0) / 100} center={last === null ? "–" : String(Math.round(last))} caption="Body Battery" label={last === null ? "Energie: noch kein Wert" : `Body Battery ${Math.round(last)} von 100`} />
-      </div>
+      <DetailKopf k="energie" day={day} data={data} tone="energy" value={(last ?? 0) / 100} center={last === null ? "–" : String(Math.round(last))} caption="Body Battery" label={last === null ? "Energie: noch kein Wert" : `Body Battery ${Math.round(last)} von 100`} />
       <EnergyCard day={day} data={data} nowMinute={nowMinute} hideValue />
     </>
   );
@@ -349,10 +344,7 @@ function IntensityDetail({ day, data, rule, isToday, nowMinute }: { day: string;
         : `Diese Woche noch kein Krafttag, Empfehlung ${WHO_STRENGTH_DAYS}.`;
   return (
     <>
-      <div className="ring-hero detail-hero">
-        <ValueRing tone="training" size={208} value={im / WHO_MINUTES} center={String(im)} caption={`von ${WHO_MINUTES} min`} label={`Intensitätsminuten diese Woche ${im} von ${WHO_MINUTES}`} />
-      </div>
-      <p className="gauge-meta detail-center">Montag bis {isToday ? "heute" : shortDay(day)} · Empfehlung der WHO · davon Garmin {garminWeekIntensity(day, data)} min</p>
+      <DetailKopf k="intensitaet" day={day} data={data} tone="training" value={im / WHO_MINUTES} center={String(im)} caption={`von ${WHO_MINUTES} min`} label={`Intensitätsminuten diese Woche ${im} von ${WHO_MINUTES}`} meta={`Montag bis ${isToday ? "heute" : shortDay(day)} · davon Garmin ${garminWeekIntensity(day, data)} min`} />
 
       <DaySentence focus="intensitaet" day={day} data={data} rule={rule} nowMinute={nowMinute} isToday={isToday} showLoad={false} />
 

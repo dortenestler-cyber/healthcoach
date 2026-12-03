@@ -8,10 +8,10 @@ export type ExplainTone = "recovery" | "energy" | "training" | "cycle" | "stress
 
 // Erklärkarte unter einem großen Wert (Konzept dunkel 2, Muster 3): ein Satz zum Ergebnis, wichtige Zahlen fett.
 // Darunter der Coach-Einstieg: öffnet den Coach mit einer passenden Frage. Gesendet wird erst nach deinem Tippen.
-export default function ExplainCard({ children, question, tip, tone = "recovery" }: { children: ReactNode; question?: string; tip?: ReactNode; tone?: ExplainTone }) {
+export default function ExplainCard({ children, question, tip, tone = "recovery", plain = false }: { children: ReactNode; question?: string; tip?: ReactNode; tone?: ExplainTone; plain?: boolean }) {
   const coach = useCoachPrefs();
   return (
-    <div className="explain" data-tone={tone}>
+    <div className={plain ? "explain explain-plain" : "explain"} data-tone={tone}>
       <p className="explain-text">{children}</p>
       {tip && <p className="explain-tip">{tip}</p>}
       {question && coach.on && (

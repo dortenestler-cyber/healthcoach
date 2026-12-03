@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HalfGauge } from "@/components/charts";
+import DetailKopf from "@/components/heute/DetailKopf";
 import ExplainCard from "@/components/ui/ExplainCard";
 import { clock } from "@/lib/dates";
 import { gross, zielWort } from "@/lib/einordnung";
@@ -10,7 +11,7 @@ import { dayIntensity } from "@/lib/trainingLoad";
 // Belastung heute als Halbbogen mit Zielbereich, Kacheln und Erklärkarte (Konzept dunkel 2, Muster 2 und 3).
 // Training kräftig, Alltag hell (Konzept Korridore und Alltagslast, Teil B).
 // Steht auf der Seite Tagesziel; auf Heute gibt es nur die Kurzzeile in „Heute steht an“.
-export default function LoadCard({ day, data, target: t }: { day: string; data: Data; target: Target }) {
+export default function LoadCard({ day, data, target: t, hero = false }: { day: string; data: Data; target: Target; hero?: boolean }) {
   const dl = dayLoad(day, data.daily, data.acts);
   const load = dl.pct;
   const first = firstAlltagDay(data.daily);
@@ -22,10 +23,27 @@ export default function LoadCard({ day, data, target: t }: { day: string; data: 
   const word = gross(zielWort(load, t));
   const activeMin = data.acts.filter((a) => (a.start_local ?? "").slice(0, 10) === day).reduce((s, a) => s + (a.duration_s ?? 0) / 60, 0);
 
+  const explain = (
+      <ExplainCard plain={hero} tone="training" question={`Meine Belastung liegt heute bei ${load} %${dl.pctAlltag ? ` (davon Alltag ${dl.pctAlltag} %)` : ""}, Ziel ${t.pause ? "Pause" : `${t.lo}–${t.hi} %`}. Was passt heute noch?`}>
+        {t.pause ? (
+          targetText(t, load)
+        ) : (
+          <>
+            Mit <strong>{load} %</strong> liegst du {zielWort(load, t).replace(/ Ziel$/, "")} Ziel von <strong>{t.lo} bis {t.hi} %</strong>. {load < t.lo ? "Eine Einheit wie geplant bringt dich hinein." : load <= t.hi ? "Für den Rest des Tages reicht leichte Bewegung, etwa Gehen." : "Plane morgen eher leicht."}
+          </>
+        )}
+      </ExplainCard>
+  );
+
   return (
+    <>
+    {hero && (
+      <DetailKopf k="belastung" day={day} data={data} tone="training" value={load / 100} center={loadLabel(dl)} caption={word} label={`Belastung ${load} Prozent${dl.pctAlltag ? `, davon Alltag ${dl.pctAlltag} Prozent` : ""}, ${word}${t.pause ? "" : `, Ziel ${t.lo} bis ${t.hi} Prozent`}`} meta={`${t.pause ? "Heute Pause" : `Ziel heute ${t.lo}–${t.hi} %`}${synced ? ` · Stand ${clock(new Date(synced))}` : ""}`} />
+    )}
+    {hero && explain}
     <section className="card">
-      <span className="eyebrow">Belastung heute</span>
-      <div className="gauge-wrap">
+      <span className="eyebrow">{hero ? "Zusammensetzung" : "Belastung heute"}</span>
+      {!hero && <><div className="gauge-wrap">
         <HalfGauge
           tone="training"
           value={load / 100}
@@ -39,7 +57,7 @@ export default function LoadCard({ day, data, target: t }: { day: string; data: 
       <p className="gauge-meta">
         {t.pause ? "Heute Pause" : `Ziel heute ${t.lo}–${t.hi} %`}
         {synced ? ` · Stand ${clock(new Date(synced))}` : ""}
-      </p>
+      </p></>}
       {dl.quelle && (
         <>
           <p className="load-split">
@@ -74,15 +92,8 @@ export default function LoadCard({ day, data, target: t }: { day: string; data: 
       <p className="meta">{LOAD_CURVE_TEXT}</p>
       <a href="#verlauf" className="settings-link">Belastung über die Zeit ↓</a>
       {recentStart && <span className="meta">Seit {Number(first!.slice(8, 10))}.{Number(first!.slice(5, 7))}. zählt auch Bewegung im Alltag. Deine Werte sind deshalb etwas höher als vorher.</span>}
-      <ExplainCard tone="training" question={`Meine Belastung liegt heute bei ${load} %${dl.pctAlltag ? ` (davon Alltag ${dl.pctAlltag} %)` : ""}, Ziel ${t.pause ? "Pause" : `${t.lo}–${t.hi} %`}. Was passt heute noch?`}>
-        {t.pause ? (
-          targetText(t, load)
-        ) : (
-          <>
-            Mit <strong>{load} %</strong> liegst du {zielWort(load, t).replace(/ Ziel$/, "")} Ziel von <strong>{t.lo} bis {t.hi} %</strong>. {load < t.lo ? "Eine Einheit wie geplant bringt dich hinein." : load <= t.hi ? "Für den Rest des Tages reicht leichte Bewegung, etwa Gehen." : "Plane morgen eher leicht."}
-          </>
-        )}
-      </ExplainCard>
+      {!hero && explain}
     </section>
+    </>
   );
 }

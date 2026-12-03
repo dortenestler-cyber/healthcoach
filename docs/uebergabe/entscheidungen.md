@@ -112,3 +112,4 @@ Was schon in `CLAUDE.md` oder einem Konzept steht, gehört nicht hierher.
 2026-11-30 · OF · Nutzerin: Getränke-Tab mit Karte auf Heute und Schnelltasten, Gewicht über Blatt mit Pfeil-Trend und Zeiträumen, nach Mockup freigegeben
 
 2026-11-30 · OF · Nutzerin: Einrichtung beim ersten Start (Geburtsjahr nur einmal), Zyklus-Bereich nur mit Schalter, Hitzewallungen ausblendbar · im Chat freigegeben2026-12-01 · DA/OF · Nutzerin: Coach-Hinweise werden gespeichert (Migration `coach_hinweise`), Karte oben auf Heute, Ursache oben in Gesundheit, Tippen auf die Mitteilung öffnet die Karte; „Verstanden“ blendet den Hinweis ganz aus; Koffein läuft als Coach-Hinweis · Konzept im Chat freigegeben
+2026-12-03 · OF · Nutzerin: Detailseiten mit Mini-Rosette und gemeinsamer Vorlage; Ansichts-Auswahl Kurve/Bereich/Phasen/Monat entfällt, Zeitraum-Segment bleibt · Konzept im Chat freigegeben
