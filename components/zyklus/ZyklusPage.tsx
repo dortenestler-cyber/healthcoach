@@ -6,8 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { loadOvulation, withOvulation } from "@/lib/ovulation";
 import Link from "next/link";
 import PageHead from "@/components/PageHead";
-import ZyklusView, { type ZyklusAbschnitt } from "@/components/zyklus/ZyklusView";
-import { useAbschnitte } from "@/components/ui/Pille";
+import ZyklusView from "@/components/zyklus/ZyklusView";
 import PeriodBackfill from "@/components/zyklus/PeriodBackfill";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
@@ -53,20 +52,7 @@ export default function ZyklusPage() {
     load();
   }, [load]);
 
-  // Abschnitte ein- und ausblenden (Konzept Einfach, Paket 5); Perioden und Gewohnheiten zuerst aus
-  const abschnitte = useAbschnitte<ZyklusAbschnitt>(
-    "zyklus",
-    [
-      ["werte", "Werte"],
-      ["symptome", "Symptome"],
-      ["stimmung", "Stimmung"],
-      ["gewohnheiten", "Gewohnheiten"],
-      ["perioden", "Perioden"],
-    ],
-    ["werte", "symptome", "stimmung"],
-  );
-
-  // Link auf #perioden (Tagebuch, „Perioden nachtragen“): Abschnitt einschalten, nach dem Laden hinscrollen
+  // Link auf #perioden (Tagebuch, „Perioden nachtragen“): nach dem Laden hinscrollen
   const [ziel, setZiel] = useState(false);
   useEffect(() => {
     const pruefen = () => {
@@ -78,10 +64,9 @@ export default function ZyklusPage() {
   }, []);
   useEffect(() => {
     if (!ziel || !data || !longDiary) return;
-    abschnitte.einschalten("perioden");
     setTimeout(() => document.getElementById("perioden")?.scrollIntoView(), 50);
     setZiel(false);
-  }, [ziel, data, longDiary, abschnitte]);
+  }, [ziel, data, longDiary]);
 
   if (!feat.zyklus) {
     return (
@@ -100,8 +85,8 @@ export default function ZyklusPage() {
       <PageHead title="Zyklus" tone="zyklus" kalender="zyklus" />
       {error && <p className="alert" role="alert">{error}</p>}
       {!error && (!data || !longDiary) && <p className="hint">Lädt …</p>}
-      {data && longDiary && <ZyklusView today={isoDay()} data={data} longDiary={longDiary} flashes={flashes} showFlashes={feat.perimenopause} extra={feat.muskeln ? extra : null} zeile={abschnitte.zeile} zeigt={abschnitte.zeigt} />}
-      {feat.zyklus && abschnitte.zeigt("perioden") && <PeriodBackfill onChanged={load} />}
+      {data && longDiary && <ZyklusView today={isoDay()} data={data} longDiary={longDiary} flashes={flashes} showFlashes={feat.perimenopause} extra={feat.muskeln ? extra : null} />}
+      {feat.zyklus && <PeriodBackfill onChanged={load} />}
     </>
   );
 }

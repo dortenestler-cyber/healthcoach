@@ -20,6 +20,11 @@
   --primary: #f2f4f7;
   --on-primary: #0b0d10;
 
+  /* Ausgewählte Chips, Pillen und Segmente: gedämpftes Schiefergrau mit feinem Rand statt hellem Weiß */
+  --select-bg: #39414e;
+  --select-fg: #f2f4f7;
+  --select-line: #66717f;
+
   /* Marke: App-Symbol und Coach-Knopf */
   --brand: #a3234f;
 
@@ -397,8 +402,9 @@ button {
 }
 
 .pill[aria-pressed="true"], .pill[aria-checked="true"] {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--select-bg);
+  color: var(--select-fg);
+  box-shadow: inset 0 0 0 1px var(--select-line);
   font-weight: 600;
 }
 
@@ -484,6 +490,9 @@ button {
 
 .input {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   min-height: 46px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -493,6 +502,8 @@ button {
   color: var(--text);
   background: var(--card);
 }
+
+input.input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
 
 .input:focus-visible,
 .btn:focus-visible,
@@ -2496,7 +2507,7 @@ body { overflow-x: clip; }
   font-weight: 600;
   cursor: pointer;
 }
-.choice[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
+.choice[aria-pressed="true"] { background: var(--select-bg); color: var(--select-fg); border-color: var(--select-line); font-weight: 700; }
 .choice-wide { margin-top: 6px; }
 
 /* Einstellungen › Gewohnheiten */
@@ -2942,7 +2953,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .unit-tile-note { font-size: var(--fs-small); color: var(--training-fg); }
 .rpe-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0; }
 .rpe-btn { min-height: 44px; border-radius: var(--radius-tile); border: 1px solid var(--line); background: var(--card-2); color: var(--text); font-size: var(--fs-body); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
-.rpe-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.rpe-btn[aria-pressed="true"] { background: var(--select-bg); color: var(--select-fg); border-color: var(--select-line); }
 .zone-bar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; margin: 6px 0 10px; }
 .zone-seg { display: block; min-width: 2px; }
 .zone-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; font-size: var(--fs-small); color: var(--muted); margin-bottom: 8px; }
@@ -3082,7 +3093,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 /* Karate-Prüfungsprogramm: Zeilen mit drei Stufen (offen · übe ich · sitzt) */
 .kp-head { display: flex; align-items: center; gap: 14px; padding: 4px 0; }
 .kp-chip { min-height: 44px; padding: 0 14px; }
-.kp-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+.kp-chip[aria-pressed="true"] { background: var(--select-bg); border-color: var(--select-line); color: var(--select-fg); font-weight: 600; }
 .kp-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line-soft); }
 .kp-check { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; display: flex; align-items: center; gap: 12px; padding: 8px 0; font-family: inherit; font-size: var(--fs-call); color: var(--text); text-align: left; cursor: pointer; }
 .kp-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -3299,7 +3310,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .seg-feld { flex: 1; min-height: 48px; border: 0; border-radius: var(--radius-tile); background: transparent; color: var(--axis); font-family: inherit; font-size: var(--fs-call); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .seg-kompakt .seg-feld { min-height: 36px; font-size: var(--fs-small); }
 .seg-feld:active { transform: scale(0.97); }
-.seg-feld[aria-checked="true"] { background: var(--primary); color: var(--on-primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+.seg-feld[aria-checked="true"] { background: var(--select-bg); color: var(--select-fg); box-shadow: inset 0 0 0 1px var(--select-line); }
 .seg-feld:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .seg-enden { display: flex; justify-content: space-between; padding: 6px 6px 0; font-size: var(--fs-small); color: var(--muted); }
 
