@@ -180,3 +180,5 @@ Biologisches Alter und Alterungstempo (05), empfohlene Schlafens- und Aufstehzei
 - **Sperrbildschirm**: nur das Blatt mit Puls ohne Kachel (`public/icons/mark.svg`), Gruß nach Tageszeit, Ziffernfeld wie beim iPhone mit Buchstaben, Face ID im Ziffernfeld. Nie ein Gesundheitswert.
 - **Icons** statt Kürzeln für Sportarten. Coach-Symbol: Sprechblase mit Pulslinie.
 - **App-Symbol Blatt mit Puls** (seit 25.11.): Blatt in Sage, Mittelrippe als Herzschlag, auf dunklem Grüngrau, für hell und dunkel gleich. Vorher: Zen-Ring (Ensō, mit dem Pinsel gezeichnet, trockene Pinselspuren, ausfaserndes Ende): dunkle Variante freigegeben, seit 23.11. Sage hell auf dunklem Grüngrau (passt zu getönten Symbolen in iOS), für hell und dunkel gleich.
+
+- **Liquid Glass** (Dezember): Auf Seiten mit Wetterhimmel sind Karten, Tab-Leiste, Plus-Knopf, Fächer und Bearbeiten-Bogen halbtransparent mit Unschärfe (`--glass-*` in `app/globals.css`, Block am Ende, nur mit `body:has(.wetter-bg)`). Unschärfe nur auf großen Flächen, nicht auf Kacheln in Karten. Ohne Himmel, ohne `backdrop-filter` und bei „Transparenz reduzieren“ bleiben die vollen Karten. Entwurf: `liquid-glass/` im Projektordner.
