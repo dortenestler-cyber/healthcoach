@@ -3457,3 +3457,14 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 /* Heute: Kopf unter der Rosette (ohne Gruß, ohne Farbverlauf) */
 .day-head-unten { margin-top: var(--sp-4); margin-bottom: var(--sp-2); }
 .day-head-unten .today-date { margin-top: 0; }
+
+/* Detailseiten (Vorlage Detailseiten): Mini-Rosette, Datum mit ‹ ›, Satz ohne Kasten, Kacheln in einer Karte */
+.mini-rosette { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
+.mini-rosette-linie { stroke: var(--c, var(--text-2)); }
+.mini-rosette-punkt { fill: var(--line); }
+.mini-rosette-blatt { cursor: pointer; }
+.mini-rosette-zahl { fill: var(--text); font-size: 46px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.detail-day-nav { display: flex; justify-content: center; align-items: center; gap: 4px; }
+.detail-day-step { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); text-decoration: none; font-size: 22px; }
+.explain.explain-plain { border: 0; background: none; padding: 0 8px; text-align: center; align-items: center; }
+.zusammen .today-tile { background: var(--card-2); }
