@@ -3563,3 +3563,5 @@ button.plan-zelle { cursor: pointer; }
 .plan-neu-text { color: var(--recovery-fg); }
 .plan-pruefen { border: 1px solid var(--brand); }
 .plan-ansicht { margin: var(--sp-3) 0; }
+.plan-vorschlag-zeile { border-bottom: 1px solid var(--line-soft); color: var(--text); text-decoration: none; min-height: 44px; }
+.plan-vorschlag-zeile .eyebrow { color: var(--brand-light); }
