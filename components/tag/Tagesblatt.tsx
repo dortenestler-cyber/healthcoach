@@ -2,8 +2,8 @@
 
 // Tagesblatt (Konzept docs/konzept-buendeln.md, Baustein 1): ein Tag mit allem darin.
 // Öffnet sich von überall, wo ein Datum steht (Trainingskalender, Zyklus-Kalender, später Diagramme).
-// Von oben nach unten: Datum und Zyklustag · Auf einen Blick · Training · Tagebuch · Besonderes.
-// Das Tagebuch bleibt das Zuhause zum Eintragen („Im Tagebuch bearbeiten ›“). Training wird hier geplant und erfasst.
+// Von oben nach unten: Datum und Zyklustag · Auf einen Blick · Training · Besonderes.
+// Eintragen geschieht im Tagebuch. Training wird hier geplant und erfasst.
 // bare: ohne Karte und ohne Datum (im Blatt steht das Datum im Titel).
 // Aufbau angelehnt an Vorlage 02 (Kopf mit Zyklustag, Aktionszeile) und 09 (Kacheln, Aktivitäten).
 
@@ -14,7 +14,7 @@ import { supabase } from "@/lib/supabase";
 import { isoDay, longDate } from "@/lib/dates";
 import { loadActivityOverrides, withOverrides, type Activity } from "@/lib/garmin";
 import { SPOTS, type Illness, type Injury } from "@/lib/health";
-import { ALL_SYMPTOMS, BLEEDING, INFLUENCES, LEGACY_HABIT_LABELS } from "@/lib/catalog";
+import { INFLUENCES, LEGACY_HABIT_LABELS } from "@/lib/catalog";
 import { loadHabits } from "@/lib/habits";
 import { computeTarget, dayLoad, type Data } from "@/lib/insights";
 import { cycleToday, estWord, PHASES, readinessFrom } from "@/lib/cycle";
@@ -23,10 +23,8 @@ import { bereichWort, zielWort } from "@/lib/einordnung";
 import { vitalRows } from "@/lib/today";
 import { sleepScore } from "@/lib/schlaf";
 import type { Session } from "@/lib/training";
-import Icon from "@/components/ui/Icon";
 
 const de1 = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const LEVEL = ["", "leicht", "mittel", "stark"];
 const fromIso = (d: string) => new Date(d + "T12:00:00");
 
 type Span = { started_on: string; ended_on: string | null };
@@ -118,17 +116,6 @@ export default function Tagesblatt({ day, data, onChanged, intro, bare = false, 
     }
   }
 
-  // Tagebuch
-  const entry = data?.diary.find((e) => e.day === day && !e.garminOnly) ?? null;
-  const bleeding = data?.diary.find((e) => e.day === day)?.bleeding ?? 0;
-  const symptoms = entry ? ALL_SYMPTOMS.filter((s) => (entry.symptoms?.[s.key] ?? 0) > 0).map((s) => `${s.label} (${LEVEL[entry.symptoms[s.key]] ?? ""})`) : [];
-  const habits = (data?.diary.find((e) => e.day === day)?.influences ?? []).map((k) => extra?.habitLabels.get(k) ?? k);
-  const diaryLines: [string, string][] = [];
-  if (bleeding > 0) diaryLines.push(["Blutung", BLEEDING[bleeding] ?? ""]);
-  if (symptoms.length) diaryLines.push(["Symptome", symptoms.join(", ")]);
-  if (habits.length) diaryLines.push(["Gewohnheiten", habits.join(", ")]);
-  if (extra?.intakes) diaryLines.push(["Medikamente", `${extra.intakes} ${extra.intakes === 1 ? "Einnahme" : "Einnahmen"} abgehakt`]);
-
   // Besonderes
   const special: [string, string][] = [];
   for (const i of extra?.illDay ?? []) special.push(["Krank", i.label]);
@@ -170,26 +157,6 @@ export default function Tagesblatt({ day, data, onChanged, intro, bare = false, 
         {intro}
         {extra ? <TagTraining day={day} sessions={extra.sessions} acts={extra.acts} illness={extra.illness} injuries={extra.injuries} onChanged={changed} /> : <p className="meta">Lädt …</p>}
       </div>
-
-      {!future && (
-        <div className="tag-sec">
-          <span className="eyebrow">Tagebuch</span>
-          {diaryLines.length ? (
-            diaryLines.map(([k, v]) => (
-              <div key={k} className="card-row list-line">
-                <span className="row-label">{k}</span>
-                <span className="meta tag-val">{v}</span>
-              </div>
-            ))
-          ) : (
-            <p className="meta">Noch nichts eingetragen.</p>
-          )}
-          <Link href={`/tagebuch?tag=${day}`} className="add-row">
-            <span className="add-row-label">Im Tagebuch bearbeiten</span>
-            <span className="add-row-plus" aria-hidden="true"><Icon name="weiter" size={18} /></span>
-          </Link>
-        </div>
-      )}
 
       {special.length > 0 && (
         <div className="tag-sec">
