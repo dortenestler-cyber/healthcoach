@@ -8,10 +8,11 @@ import type { DayRule } from "@/lib/cycle";
 import type { Data } from "@/lib/insights";
 import { supabase } from "@/lib/supabase";
 import Icon from "@/components/ui/Icon";
+import PlanVorschlagKarte from "@/components/training/PlanVorschlagKarte";
 
 // „Heute steht an“: nur, was heute zu tun ist. Hinweise bei Krankheit oder Verletzung · geplantes Training · Medikamente · offener Check-in.
 // Die Belastung steht jetzt als Ring oben, das Ziel im Satz zum Tag.
-export default function TodayAgenda({ day, showPlan }: { day: string; data: Data | null; rule: DayRule | null; showPlan: boolean }) {
+export default function TodayAgenda({ day, data, showPlan }: { day: string; data: Data | null; rule: DayRule | null; showPlan: boolean }) {
   const [checkinOpen, setCheckinOpen] = useState(false);
 
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function TodayAgenda({ day, showPlan }: { day: string; data: Data
         <h2 className="sec-title">Heute steht an</h2>
       </div>
       <div className="card agenda-card">
+        <PlanVorschlagKarte data={data} kompakt />
         <HealthToday>{showPlan ? <TodayPlan /> : null}</HealthToday>
         {checkinOpen && (
           <Link href="/tagebuch" className="agenda-part card-row">

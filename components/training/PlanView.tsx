@@ -16,6 +16,8 @@ import { WEEKDAY_LABELS } from "@/lib/training";
 import { DAUERN, WOCHEN, ZIELE, aktuelleWoche, einheitTag, entlastungsWochen, inKalender, kalenderNachziehen, ladePlan, mitWoche, planErstellen, speicherePlan, unterschiede, wocheAnpassen, type PlanAntworten, type PlanWoche, type TrainingPlan } from "@/lib/trainingsplan";
 import Icon from "@/components/ui/Icon";
 import PlanBlatt, { Vorschau } from "@/components/training/PlanBlatt";
+import PlanVorschlagKarte from "@/components/training/PlanVorschlagKarte";
+import type { Data } from "@/lib/insights";
 import { PlanKalender, PlanZeitstrahl, WochenBalken, tagInfoText, type Auswahl } from "@/components/training/PlanDarstellung";
 import { PHASE4_LABEL } from "@/components/zyklus/CycleRing";
 import { loadInsightData } from "@/lib/insightData";
@@ -44,6 +46,7 @@ export default function PlanView() {
   const [woche, setWoche] = useState(1);
   const [auswahl, setAuswahl] = useState<Auswahl | null>(null);
   const [diary, setDiary] = useState<Diary[]>([]);
+  const [tagesdaten, setTagesdaten] = useState<Data | null>(null);
   const [pruefung, setPruefung] = useState<{ woche: PlanWoche; satz: string } | null>(null);
   const [illness, setIllness] = useState<Illness | null>(null);
   const [injuries, setInjuries] = useState<Injury[]>([]);
@@ -55,7 +58,7 @@ export default function PlanView() {
     } catch {
       // ohne Speicher bleibt der Zeitstrahl
     }
-    loadInsightData().then((d) => setDiary(d?.diary ?? [])).catch(() => {});
+    loadInsightData().then((d) => { setTagesdaten(d); setDiary(d?.diary ?? []); }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -191,6 +194,10 @@ export default function PlanView() {
       {fehler && <p className="alert" role="alert">{fehler}</p>}
       {info && <p className="hint" role="status">{info}</p>}
       {!coach.on && <p className="hint">Der Coach ist ausgeschaltet. <Link href="/einstellungen">In den Einstellungen einschalten</Link></p>}
+
+      {plan && !entwurf && coach.on && (
+        <PlanVorschlagKarte data={tagesdaten} onAngenommen={() => { const sb = supabase(); if (sb) ladePlan(sb).then((r) => { setPlan(r.plan); announceNewData(); }); }} onAnders={(w, t) => { setWoche(w); setAuswahl({ woche: w, tag: t }); }} />
+      )}
 
       {plan && !entwurf && coach.on && (
         <section className="card plan-pruefen" aria-label="Coach prüft den Plan">
