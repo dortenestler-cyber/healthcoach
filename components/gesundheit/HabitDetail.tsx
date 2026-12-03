@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DivergingBars, LineBand } from "@/components/charts";
-import PageHead from "@/components/PageHead";
+import DetailTitel from "@/components/heute/DetailTitel";
+import MiniRosette from "@/components/ui/MiniRosette";
 import ExplainCard from "@/components/ui/ExplainCard";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
@@ -15,7 +15,6 @@ import { loadInsightData } from "@/lib/insightData";
 import type { Data } from "@/lib/insights";
 import { useFeatures } from "@/lib/prefs";
 import Raster from "@/components/ui/Raster";
-import Icon from "@/components/ui/Icon";
 
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const PHASE_LABEL = { menstruation: "Menstruation", follikel: "Follikelphase", eisprung: "Eisprung", luteal: "Lutealphase" } as const;
@@ -121,18 +120,28 @@ export default function HabitDetail({ habitKey }: { habitKey: string }) {
 
   return (
     <>
-      <Link href="/gesundheit" className="back-link"><Icon name="zurueck" size={16} /> Gesundheit</Link>
-      <PageHead title={label} tone="gesundheit" />
+      <DetailTitel title={label} back="/gesundheit" backLabel="Gesundheit" />
       {error && <p className="alert" role="alert">{error}</p>}
       {!data && !error && <p className="hint">Lädt …</p>}
 
       {data && f && (
         <>
+          <div className="detail-hero">
+            <MiniRosette
+              tone="neutral"
+              blaetter={Array.from({ length: 28 }, (_, i) => {
+                const d = addDays(today, i - 27);
+                return { day: d, v: f.days.has(d) ? 1 : null };
+              })}
+              gewaehlt={today}
+              value={Math.min(1, f.month / Math.max(1, Number(today.slice(8, 10))))}
+              center={String(f.month)}
+              caption={`Mal im ${month}`}
+              label={`${label}: ${f.month} Mal im ${month}`}
+            />
+          </div>
+
           <section className="card">
-            <div className="review-count">
-              <span className="review-number">{f.month}</span>
-              <span className="review-unit">Mal im {month}</span>
-            </div>
             {facts.length > 0 && <span className="meta">{facts.join(" · ")}</span>}
             <Raster today={today} weeks={WEEKS} on={(d) => f.days.has(d)} tone="neutral" label={`${label} in den letzten ${WEEKS} Wochen: ${grid.filter((d) => f.days.has(d)).length} Tage`} keyOff="ohne" keyOn={label} />
           </section>
