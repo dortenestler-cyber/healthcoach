@@ -62,7 +62,7 @@ async function ortsname(lat: number, lon: number, signal: AbortSignal): Promise<
 }
 
 export function useWetter(aktiv = true): Wetter | null {
-  const [w, setW] = useState<Wetter | null>(null);
+  const [w, setW] = useState<Wetter | null>(zwischen); // nach dem ersten Laden sofort da, beim Seitenwechsel kein Flackern
   useEffect(() => {
     if (!aktiv) return;
     const alt = lies();
