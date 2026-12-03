@@ -12,8 +12,21 @@ import { loadOvulation, withOvulation } from "@/lib/ovulation";
 import type { MedIntake, MuscleDay, MusterExtra } from "@/lib/muster";
 import { loadSnapshots } from "@/lib/tagesverlauf";
 
+// Zwischenspeicher: Beim Seitenwechsel zeigen die Seiten sofort die zuletzt geladenen Daten
+// und aktualisieren sie im Hintergrund, so entsteht kein Platzhalter und kein Springen.
+const zwischen = new Map<number, Data>();
+export function peekInsightData(days = 180): Data | null {
+  return zwischen.get(days) ?? null;
+}
+
 // Lädt alles, was Tagesziel und Muster brauchen (letzte 180 Tage)
 export async function loadInsightData(days = 180): Promise<Data | null> {
+  const d = await ladeInsightData(days);
+  if (d) zwischen.set(days, d);
+  return d;
+}
+
+async function ladeInsightData(days: number): Promise<Data | null> {
   const sb = supabase();
   if (!sb) return null;
   const from = isoDay(daysAgo(days - 1));

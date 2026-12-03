@@ -3435,6 +3435,9 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .rosette-karte { display: flex; flex-direction: column; gap: var(--sp-2); }
 .rosette { position: relative; width: min(100%, 340px); aspect-ratio: 1; margin: var(--sp-2) auto 0; background: radial-gradient(closest-side, var(--aura) 0%, transparent 78%); border-radius: 50%; }
 .rosette svg { width: 100%; height: 100%; overflow: visible; }
+.rosette-platzhalter .rosette { background: var(--card-2); opacity: 0.5; animation: platzhalter-atem 1.6s ease-in-out infinite; }
+@keyframes platzhalter-atem { 50% { opacity: 0.8; } }
+@media (prefers-reduced-motion: reduce) { .rosette-platzhalter .rosette { animation: none; } }
 .rosette-mitte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
 .rosette-mitte b { font-size: var(--fs-display); line-height: 48px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .rosette-mitte span { max-width: 90px; font-size: var(--fs-small); line-height: 16px; color: var(--muted); }

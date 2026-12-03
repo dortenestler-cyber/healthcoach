@@ -17,7 +17,7 @@ import { daysAgo, isoDay, shortDate } from "@/lib/dates";
 import { SPOTS, ILLNESSES, type Illness, type Injury, type Intake, type Medication } from "@/lib/health";
 import { DEFAULT_HABITS, loadHabits, type Habit } from "@/lib/habits";
 import { hrvEffect, MIN_NIGHTS } from "@/lib/habitStats";
-import { loadInsightData, loadMusterExtra } from "@/lib/insightData";
+import { loadInsightData, peekInsightData, loadMusterExtra } from "@/lib/insightData";
 import { patterns, type Data } from "@/lib/insights";
 import { groupsFor } from "@/lib/intakes";
 import { signAnalysis } from "@/lib/anzeichen";
@@ -44,7 +44,7 @@ const mal = (n: number) => (n === 1 ? "1 Tag" : `${n} Tage`);
 // Muster mit Zyklusbezug stehen auf der Seite Zyklus.
 export default function OverviewSection() {
   const feat = useFeatures();
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<Data | null>(() => peekInsightData());
   const [extra, setExtra] = useState<MusterExtra | null>(null);
   const [habits, setHabits] = useState<Habit[]>(DEFAULT_HABITS);
   const [meds, setMeds] = useState<Medication[]>([]);

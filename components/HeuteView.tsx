@@ -18,7 +18,7 @@ import { ringItems } from "@/components/heute/ringItems";
 import SignHintCard from "@/components/heute/SignHintCard";
 import TwoCol, { useTwoCols } from "@/components/ui/TwoCol";
 import PullToRefresh from "@/components/ui/PullToRefresh";
-import { loadInsightData } from "@/lib/insightData";
+import { loadInsightData, peekInsightData } from "@/lib/insightData";
 import { dayRule } from "@/lib/cycle";
 import { SPOTS } from "@/lib/health";
 import { SPORTS, type Sport } from "@/lib/training";
@@ -32,7 +32,7 @@ import { clock } from "@/lib/dates";
 // Alles Weitere liegt einen Tipp tiefer auf den Detailseiten /heute/… . Ziehen nach unten synchronisiert Garmin.
 export default function HeuteView() {
   const [error, setError] = useState("");
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<Data | null>(() => peekInsightData());
   const [rehaSports, setRehaSports] = useState<string[]>([]);
   const today = useToday();
   const [day, setDay] = useState(today);
@@ -86,6 +86,11 @@ export default function HeuteView() {
   return (
     <PullToRefresh onRefresh={refresh} busy={gsync.busy}>
       <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} />
+      {!data && !error && (
+        <section className="card rosette-karte rosette-platzhalter" aria-busy="true" aria-label="Dein Rhythmus lädt">
+          <div className="rosette" style={{ ["--aura" as string]: "transparent" }} />
+        </section>
+      )}
       {rosetteDa && <Rosette day={day} data={data!} rule={rule!} ringe={ringItems(day, data!, rule!, nowMinute, { showLoad: feat.tagesziel, showGarmin: feat.garmin, showCycle: false }).filter((it) => it.key !== "readiness")} />}
       {error && <p className="alert" role="alert">{error}</p>}
       {gsync.error && <p className="alert" role="alert">{gsync.error}</p>}
@@ -95,8 +100,9 @@ export default function HeuteView() {
         </p>
       )}
 
-      {isToday && <HeuteDrinkCard day={day} />}
-      {isToday && <HinweisKarte />}
+      {/* Karten erst zeigen, wenn die Rosette bereit ist, sonst springt das Layout */}
+      {isToday && (data || error) && <HeuteDrinkCard day={day} />}
+      {isToday && (data || error) && <HinweisKarte />}
 
       {data && rule && !rosetteDa && <RingRow day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} onCenter={setFocus} />}
 
@@ -131,7 +137,6 @@ export default function HeuteView() {
         </>
       )}
 
-      {!data && !error && <p className="meta">Lädt …</p>}
     </PullToRefresh>
   );
 }
