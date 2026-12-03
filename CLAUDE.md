@@ -36,6 +36,7 @@ Zwei Claude-Instanzen arbeiten parallel, Regeln in `docs/konzept-zwei-instanzen.
   Erholung/Readiness Sage `#52B788`, Energie Sage hell `#8FD5B0` · Zyklus/Perimenopause Terracotta `#E8845A` · Menstruation `#F28B8B` auf `#3B1E22` · Training/Garmin Slate-Blau `#7C9AE0` · Symptome/Warnung Amber `#F0A24A` · Mobility Violett `#A98BE0` · Stress Türkis `#45C4C0` (höher = heller, nie roter) · Schlaf neutral `#E5E7EB`.
 - Seitenkopf mit Farbverlauf in der Bereichsfarbe (`PageHead tone`): Heute Sage, Zyklus Terracotta, Training Slate-Blau, Gesundheit Graphit. Tagebuch ohne.
 - Sportfarben bleiben in der Familie Slate-Blau, Ausdauer sehr hell. Türkis gehört nur zu Stress.
+- Auf Seiten mit Wetterhimmel sind Karten, Tab-Leiste und Blätter Liquid Glass (halbtransparent, `--glass-*`), sonst volle Karten.
 - Konzept „dunkel 2“ mit Vorlagen: `docs/design-konzept-dunkel.md`, `docs/bilder/vorlagen/`. Vor jedem Umbau eines Bildschirms den Prompt in `docs/prompt-designkonzept.md` befolgen.
 - Hauptbutton, aktive Auswahl und Links: hell auf dunkel (`#F2F4F7`).
 - Beere `#A3234F` ist Markenfarbe: Coach-Knopf und das Ende des Rand-Verlaufs der Erklärkarte (`#E0527F`).
