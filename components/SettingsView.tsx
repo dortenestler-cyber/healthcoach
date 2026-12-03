@@ -21,6 +21,7 @@ import WaterGoalRows from "@/components/settings/WaterGoalRows";
 import { disablePush } from "@/lib/push";
 import { loadSettings, saveSettings } from "@/lib/training";
 import Icon from "@/components/ui/Icon";
+import { ladeModus, MODI, speichereModus, type VorschlagModus } from "@/lib/planVorschlag";
 
 // Einstellungen: nur, was du einmal einrichtest. Gruppen: Konto & Sicherheit, Funktionen & Gewohnheiten,
 // Geräte, Coach & Mitteilungen, Daten, Hilfe. Auswertungen (Verlauf, Muster) stehen in ihren Bereichen.
@@ -172,10 +173,12 @@ function CoachGroup() {
   const [today, setToday] = useState<number | null>(null);
   const [month, setMonth] = useState<{ cost: number; answers: number } | null>(null);
   const [costNote, setCostNote] = useState("");
+  const [modus, setModus] = useState<VorschlagModus>("warn");
 
   useEffect(() => {
     const sb = supabase();
     if (!sb) return;
+    ladeModus(sb).then(setModus).catch(() => {});
     const monthStart = new Date();
     monthStart.setDate(1);
     monthStart.setHours(0, 0, 0, 0);
@@ -211,6 +214,14 @@ function CoachGroup() {
             <span className="meta">{today === null ? "…" : `Heute ${today} von ${prefs.dailyLimit}`}</span>
           </span>
           <ChipWahl label="Fragen pro Tag" optionen={COACH_LIMITS.map((n) => ({ key: String(n), label: String(n) }))} gewaehlt={[String(prefs.dailyLimit)]} onChange={(g) => g[0] && setCoachPrefs({ dailyLimit: Number(g[0]) })} />
+        </div>
+      )}
+      {prefs.on && (
+        <div className="settings-row">
+          <span className="stack">
+            <span className="row-label">Vorschläge zum Trainingsplan</span>
+          </span>
+          <ChipWahl label="Vorschläge zum Trainingsplan" optionen={MODI} gewaehlt={[modus]} onChange={(g) => { const m = g[0] as VorschlagModus | undefined; const sb = supabase(); if (m && sb) { setModus(m); void speichereModus(sb, m); } }} />
         </div>
       )}
       <Row

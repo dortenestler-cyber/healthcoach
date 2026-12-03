@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import EditSheet from "@/components/ui/EditSheet";
 import ChipWahl from "@/components/ui/ChipWahl";
+import MedsUebersicht from "@/components/gesundheit/MedsUebersicht";
 import { supabase } from "@/lib/supabase";
 import { daysAgo } from "@/lib/dates";
 import { interactionNotes, MED_NOTES, MED_PRESETS, normTime, usualRange, weeklyCounts, weekStart, type Medication } from "@/lib/health";
@@ -84,6 +85,9 @@ export default function MedsSection() {
         </section>
       )}
 
+      {active.length > 0 && <MedsUebersicht meds={active} />}
+
+      {active.length > 0 && <h2 className="gz-titel">Deine Mittel</h2>}
       {active.map((m) => {
         const notes = m.notes_key ? MED_NOTES[m.notes_key] : null;
         const isOpen = open === m.id;
@@ -140,10 +144,8 @@ export default function MedsSection() {
 
       {hasNeeded && (
         <section className="card">
-          <div className="card-row">
-            <h2>Bedarfs-Einnahmen pro Woche</h2>
-            <span className="meta">üblich {range.lo}–{range.hi}</span>
-          </div>
+          <span className="eyebrow">Bedarf pro Woche</span>
+          <h2 className="card-title-lg">{current > range.hi ? `Diese Woche ${current} Einnahmen, mehr als üblich (${range.lo}–${range.hi}).` : `Diese Woche ${current} Einnahmen, üblich ${range.lo}–${range.hi}.`}</h2>
           <div className="bars" role="img" aria-label={`Bedarfs-Einnahmen der letzten ${WEEKS} Wochen, diese Woche ${current}`}>
             {counts.map((c, i) => {
               const over = c > range.hi;
@@ -156,9 +158,6 @@ export default function MedsSection() {
               );
             })}
           </div>
-          <span className="meta">
-            Die letzte Säule ist diese Woche.{range.own ? " Der übliche Bereich kommt aus deinen Vorwochen." : " Bis genug Daten da sind, gilt 2 bis 4 als üblich."}
-          </span>
           {current > range.hi && <p className="alert">Diese Woche brauchst du mehr Bedarfs-Hübe als sonst. Bitte ärztlich abklären. Atemnot trotz Inhalator ist ein Notfall: 112.</p>}
         </section>
       )}
