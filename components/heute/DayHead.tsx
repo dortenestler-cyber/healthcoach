@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTablet } from "@/lib/layout";
-import { useWetter, WETTER_ORT, WETTER_TEXT } from "@/lib/wetter";
+import { useWetter, WETTER_TEXT } from "@/lib/wetter";
 import { clock, greeting, longDate, shiftDay } from "@/lib/dates";
 
 const WEEKDAY = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
@@ -69,7 +69,7 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
           </div>
           {wetter && isToday && (
             <p className="wetter-zeile">
-              {WETTER_ORT.name} · {WETTER_TEXT[wetter.art]} · {wetter.temp} °C
+              {wetter.ort} · {WETTER_TEXT[wetter.art]} · {wetter.temp} °C
             </p>
           )}
           {!isToday && (
