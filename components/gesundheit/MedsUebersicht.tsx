@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
 import { check, groupsFor, shortName, slotLabel, uncheck, type Item } from "@/lib/intakes";
-import type { Intake, Medication } from "@/lib/health";
+import { takenOn, type Intake, type Medication } from "@/lib/health";
 import { loadInsightData } from "@/lib/insightData";
 import { phaseBand } from "@/lib/cycle";
 import { useFeatures } from "@/lib/prefs";
@@ -50,8 +50,8 @@ export default function MedsUebersicht({ meds }: { meds: Medication[] }) {
     if (feat.zyklus) loadInsightData().then(setData).catch(() => undefined);
   }, [feat.zyklus]);
 
-  const heute = useMemo(() => groupsFor(meds, rows.filter((r) => r.day === today)).flatMap((g) => g.items), [meds, rows, today]);
-  const regular = meds.filter((m) => m.active && m.regular);
+  const heute = useMemo(() => groupsFor(meds, rows.filter((r) => r.day === today), today).flatMap((g) => g.items), [meds, rows, today]);
+  const regular = meds.filter((m) => takenOn(m, today) && m.regular);
   const plan = regular.length;
   const done = heute.filter((i) => i.done).length;
 

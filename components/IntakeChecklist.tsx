@@ -20,7 +20,7 @@ type Props = {
 export default function IntakeChecklist({ day, meds, intakes, onChanged, onError, onBufori }: Props) {
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
-  const groups = groupsFor(meds, intakes);
+  const groups = groupsFor(meds, intakes, day);
   const all = groups.flatMap((g) => g.items);
   const done = all.filter((i) => i.done).length;
   if (!all.length) return null;

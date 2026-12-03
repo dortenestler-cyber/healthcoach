@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import EditSheet from "@/components/ui/EditSheet";
-import ChipWahl from "@/components/ui/ChipWahl";
+import Link from "next/link";
 import MedsUebersicht from "@/components/gesundheit/MedsUebersicht";
 import { supabase } from "@/lib/supabase";
-import { daysAgo } from "@/lib/dates";
-import { interactionNotes, MED_NOTES, MED_PRESETS, normTime, usualRange, weeklyCounts, weekStart, type Medication } from "@/lib/health";
+import { daysAgo, isoDay } from "@/lib/dates";
+import { interactionNotes, isPaused, MED_NOTES, WEEKDAYS, usualRange, weeklyCounts, weekStart, type Medication } from "@/lib/health";
 
 const WEEKS = 9;
 
@@ -14,25 +13,15 @@ function scheduleText(m: Medication): string {
   const parts: string[] = [];
   if (m.regular && m.times.length) parts.push("Regelmäßig " + m.times.join(" und "));
   else if (m.regular) parts.push("Regelmäßig");
+  if (m.regular && m.weekdays?.length && m.weekdays.length < 7) parts.push(m.weekdays.map((d) => WEEKDAYS[d - 1]).join(", "));
   if (m.as_needed) parts.push(m.regular ? "dazu bei Bedarf" : "Bei Bedarf");
   return parts.join(", ");
-}
-
-function guessNotesKey(name: string): string | null {
-  const n = name.toLowerCase();
-  if (n.includes("bufori")) return "bufori";
-  if (n.includes("omega")) return "omega3";
-  if (n.includes("magnes")) return "magnesium";
-  if (n.includes("vitamin d") || n.includes("vit. d") || n.includes("vitamin-d")) return "vitd";
-  return null;
 }
 
 export default function MedsSection() {
   const [meds, setMeds] = useState<Medication[] | null>(null);
   const [hubIntakes, setHubIntakes] = useState<{ at: string }[]>([]);
   const [open, setOpen] = useState<string | null>(null);
-  // Eintragen-Blatt: neues Mittel (med = null) oder ein bestehendes ändern
-  const [sheet, setSheet] = useState<{ med: Medication | null } | null>(null);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -54,18 +43,8 @@ export default function MedsSection() {
     load();
   }, [load]);
 
-  const run = async (p: PromiseLike<{ error: { message: string } | null }>) => {
-    const { error: e } = await p;
-    if (e) setError("Das hat nicht geklappt: " + e.message);
-    else setError("");
-    load();
-  };
-
-  const sb = supabase();
-  if (!sb) return null;
-
-  const active = (meds ?? []).filter((m) => m.active);
-  const inactive = (meds ?? []).filter((m) => !m.active);
+  const today = isoDay();
+  const active = (meds ?? []).filter((m) => !isPaused(m, today));
   const hasNeeded = active.some((m) => m.as_needed);
   const counts = weeklyCounts(hubIntakes, WEEKS);
   const range = usualRange(counts.slice(0, -1));
@@ -77,11 +56,8 @@ export default function MedsSection() {
 
       {meds !== null && meds.length === 0 && (
         <section className="card">
-          <h2>Deine Mittel anlegen</h2>
-          <p>Soll ich Bufori (morgens und abends, dazu bei Bedarf) sowie Omega-3, Magnesium und Vitamin D (täglich 08:00) anlegen? Uhrzeiten und Mengen kannst du danach anpassen.</p>
-          <button type="button" className="btn btn-dark" onClick={() => run(sb.from("medications").insert(MED_PRESETS))}>
-            Ja, anlegen
-          </button>
+          <h2>Noch keine Mittel</h2>
+          <Link href="/einstellungen/medikamente" className="btn btn-dark">In den Einstellungen anlegen</Link>
         </section>
       )}
 
@@ -119,12 +95,7 @@ export default function MedsSection() {
                   <p>Für dieses Mittel hat die App keine geprüften Hinweise. Lies die Gebrauchsinformation oder frag in der Apotheke.</p>
                 )}
                 <div className="footer-links left">
-                  <button type="button" className="btn btn-link" onClick={() => setSheet({ med: m })}>
-                    Ändern
-                  </button>
-                  <button type="button" className="btn btn-link" onClick={() => run(sb.from("medications").update({ active: false }).eq("id", m.id))}>
-                    Nicht mehr nehmen
-                  </button>
+                  <Link href="/einstellungen/medikamente" className="btn btn-link">Ändern in den Einstellungen</Link>
                 </div>
               </div>
             )}
@@ -162,111 +133,8 @@ export default function MedsSection() {
         </section>
       )}
 
-      <button type="button" className="btn btn-dashed" onClick={() => setSheet({ med: null })}>
-        + Medikament oder Supplement hinzufügen
-      </button>
 
-      {inactive.length > 0 && (
-        <section className="card">
-          <details className="derive">
-          <summary>Frühere Mittel ({inactive.length})</summary>
-          {inactive.map((m) => (
-            <div key={m.id} className="card-row list-line">
-              <span>{m.name}</span>
-              <span className="footer-links">
-                <button type="button" className="btn btn-link" onClick={() => setSheet({ med: m })}>
-                  Ändern
-                </button>
-                <button type="button" className="btn btn-link" onClick={() => run(sb.from("medications").update({ active: true }).eq("id", m.id))}>
-                  Wieder aufnehmen
-                </button>
-              </span>
-            </div>
-          ))}
-          </details>
-        </section>
-      )}
-
-      <span className="hint">Die Menge trägst du selbst ein, wie sie verordnet ist. Die App schlägt keine Dosis vor.</span>
-
-      {sheet && (
-        <MedSheet
-          key={sheet.med?.id ?? "neu"}
-          med={sheet.med}
-          onClose={() => setSheet(null)}
-          onSave={(m) => {
-            const med = sheet.med;
-            setSheet(null);
-            run(med ? sb.from("medications").update(m).eq("id", med.id) : sb.from("medications").insert(m));
-          }}
-          // Löschen nur bei früheren Mitteln, aktive setzt man auf „Nicht mehr nehmen“
-          onDelete={
-            sheet.med && !sheet.med.active
-              ? () => {
-                  const id = sheet.med!.id;
-                  setSheet(null);
-                  run(sb.from("medications").delete().eq("id", id));
-                }
-              : undefined
-          }
-        />
-      )}
     </>
   );
 }
 
-function parseTimes(text: string): string[] | null {
-  if (!text.trim()) return [];
-  const list = text.split(/[,;\s]+/).filter(Boolean).map(normTime);
-  return list.every(Boolean) ? (list as string[]).sort() : null;
-}
-
-// Ein Blatt zum Anlegen und Ändern (Eintragen-Blatt): Name, Art, regelmäßig/bei Bedarf, Uhrzeiten, Menge.
-// Löschen nur bei früheren Mitteln. Die Menge trägt die Nutzerin selbst ein, die App schlägt keine Dosis vor.
-type MedFields = Omit<Medication, "id" | "active">;
-function MedSheet({ med, onSave, onClose, onDelete }: { med: Medication | null; onSave: (m: MedFields) => void; onClose: () => void; onDelete?: () => void }) {
-  const [name, setName] = useState(med?.name ?? "");
-  const [kind, setKind] = useState<"medikament" | "supplement">(med?.kind ?? "medikament");
-  const [regular, setRegular] = useState(med?.regular ?? true);
-  const [asNeeded, setAsNeeded] = useState(med?.as_needed ?? false);
-  const [times, setTimes] = useState(med ? med.times.join(", ") : "08:00");
-  const [amount, setAmount] = useState(med?.amount ?? "");
-  const [msg, setMsg] = useState("");
-  const submit = () => {
-    if (!name.trim()) return setMsg("Bitte einen Namen eintragen.");
-    if (!regular && !asNeeded) return setMsg("Bitte regelmäßig, bei Bedarf oder beides wählen.");
-    const t = regular ? parseTimes(times) : [];
-    if (t === null) return setMsg("Uhrzeiten bitte so: 07:30, 21:30");
-    onSave({ name: name.trim(), kind, regular, as_needed: asNeeded, times: t, amount: amount.trim() || null, notes_key: guessNotesKey(name) ?? med?.notes_key ?? null });
-  };
-  const id = med?.id ?? "neu";
-  return (
-    <EditSheet
-      title={med ? "Mittel ändern" : "Neues Mittel"}
-      open
-      onClose={onClose}
-      onSave={submit}
-      saveLabel={med ? "Speichern" : "Hinzufügen"}
-      onDelete={onDelete}
-      deleteQuestion={`„${med?.name ?? ""}“ löschen? Alle Einnahmen dazu werden mit gelöscht.`}
-      error={msg}
-    >
-      <label className="field">
-        <span className="label">Name</span>
-        <input id={"n" + id} className="input" value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <ChipWahl label="Art" optionen={[{ key: "medikament", label: "Medikament" }, { key: "supplement", label: "Supplement" }]} gewaehlt={[kind]} onChange={(g) => g[0] && setKind(g[0] as typeof kind)} />
-      <ChipWahl label="Wann" mehrfach optionen={[{ key: "regelmaessig", label: "Regelmäßig" }, { key: "bedarf", label: "Bei Bedarf" }]} gewaehlt={[...(regular ? ["regelmaessig"] : []), ...(asNeeded ? ["bedarf"] : [])]} onChange={(g) => { setRegular(g.includes("regelmaessig")); setAsNeeded(g.includes("bedarf")); }} />
-      {regular && (
-        <label className="field">
-          <span className="label">Uhrzeiten</span>
-          <input id={"t" + id} className="input" value={times} onChange={(e) => setTimes(e.target.value)} placeholder="07:30, 21:30" />
-        </label>
-      )}
-      <label className="field">
-        <span className="label">Menge (wie verordnet, freiwillig)</span>
-        <input id={"a" + id} className="input" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="z. B. 1 Hub" />
-      </label>
-    </EditSheet>
-  );
-}

@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+## Medikamente in Einstellungen (3.12., Entwurfs-PR)
+- Neue Seite `/einstellungen/medikamente` (`components/settings/MedsView.tsx`): Liste nach Art, Hinzufügen, Ändern (`components/medikamente/MedSheet.tsx`: Zeit-Chips, Wochentage), Pausieren (`PauseSheet`: 1/2 Wochen, Datum, offen), Löschen nur bei pausierten. Gesundheit › Medikamente zeigt nur noch Hinweise und verweist auf die Einstellungen.
+- Migration `20261207090000_medikamente_pause_wochentage` (`weekdays`, `paused_until`). `lib/health.ts`: `isPaused`, `takenOn`, `notPaused`; `groupsFor(meds, intakes, day)` beachtet beides.
+- Offen: Push-Erinnerung für Mittel gibt es weiterhin nicht.
+
 ## Wetter-Hintergrund auf Heute (3.12., Entwurfs-PR)
 - `lib/wetter.ts` (`useWetter`): Open-Meteo ohne Schlüssel, fest Nürnberg, Temperatur, Wettercode und Tag/Nacht. Zwischenspeicher im Speicher und in `localStorage` (30 Minuten), der Hintergrund blendet weich ein, kein Flackern. Es gehen nur Koordinaten raus.
 - `DayHead`: `.wetter-bg` (drei weiche, langsam ziehende Flächen, nach unten ausgeblendet, Farben als Variablen `--wetter-*`) und die Zeile „Nürnberg · Wetter · Grad“ nur am heutigen Tag. Arten: klar, wolkig, bedeckt, Nebel, Regen, Schnee, Gewitter, dazu Nacht. „Bewegung reduzieren“ stoppt das Ziehen.

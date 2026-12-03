@@ -3660,3 +3660,7 @@ button.plan-zelle { cursor: pointer; }
 .plan-vorschlag-zeile { border-bottom: 1px solid var(--line-soft); color: var(--text); text-decoration: none; min-height: 44px; }
 .plan-vorschlag-zeile .eyebrow { color: var(--brand-light); }
 .verlauf-group-title { margin: 4px 4px 0; font-size: var(--fs-small); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+.row-flex{display:flex;gap:12px;align-items:center}
+.row-flex .input{flex:1}
+.settings-row-paused{opacity:.62}
