@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
-Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+
+## Gesundheit neu, Etappe 1 (PR 230, Entwurf)
+- Überblick ohne Reiter: Coach-Hinweis, Mini-Rosette Einnahmen (`EinnahmenRosette`, später durch die Mini-Rosette aus PR 229 ersetzbar), Zeitstrahl (`Zeitstrahl`, Spuren Einnahmen, Beschwerden, Krank, Gewicht nur mit Daten, Zyklusband, 7 T · 30 T · 3 M), Körperkarte (`KoerperKarte`) nur mit aktiver Verletzung oder Beschwerde in 14 Tagen, Krankheit nur wenn aktiv, „Was dir guttut“ als Zeilen (`factor-table`), Dein Monat, Muster, Themen-Zeilen.
+- Unterseiten (Medikamente, Krank & verletzt, Körper) bleiben vorerst unverändert, nur mit Zurück-Link statt Reitern.
+- Nächster Schritt: Etappe 2 (Medikamente, Krank & verletzt auf die Detailvorlage), Etappe 3 (Körper, Muster, Dein Monat). Zeitstrahl ist nur mit Beispiel-Mockup, nicht mit echten Daten angesehen.
 
 ## Trainingsplan mit Zeitstrahl, Kalender und Coach (Entwurf, Konzept in /mnt/project-files/trainingsplan/)
 - `PlanView`: Reiter Zeitstrahl (Standard, Wahl wird im Browser gemerkt) und Kalender. `PlanDarstellung.tsx`: Wochenbalken mit Phasenband, Zeitstrahl, Kalender. Phase je Tag über `projectedPhase` aus dem Tagebuch.
