@@ -2905,13 +2905,18 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 
 /* Bearbeiten-Bogen (Punkt 20) */
 .edit-sheet {
-  width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px); overflow: auto; overscroll-behavior: contain;
+  top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom);
   margin: auto; padding: 0; border: 1px solid var(--line-soft); border-radius: var(--radius-card);
   background: var(--card); color: var(--text);
 }
 .edit-sheet::backdrop { background: color-mix(in srgb, var(--bg) 75%, transparent); }
 .edit-sheet-body { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .edit-sheet-body h2 { margin: 0; }
+.edit-sheet-kopf { position: sticky; top: -20px; z-index: 1; margin: -20px -20px 0; padding: 20px 20px 10px; background: var(--card); }
+.edit-sheet .seg-block { margin: 0; }
+.edit-sheet .seg-feld { min-height: 44px; }
 .edit-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .edit-sheet-delete { color: var(--warn); align-self: center; }
 .edit-row { width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
