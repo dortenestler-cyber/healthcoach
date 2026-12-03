@@ -18,7 +18,7 @@ import { ringItems } from "@/components/heute/ringItems";
 import SignHintCard from "@/components/heute/SignHintCard";
 import TwoCol, { useTwoCols } from "@/components/ui/TwoCol";
 import PullToRefresh from "@/components/ui/PullToRefresh";
-import { loadInsightData } from "@/lib/insightData";
+import { loadInsightData, peekInsightData } from "@/lib/insightData";
 import { dayRule } from "@/lib/cycle";
 import { SPOTS } from "@/lib/health";
 import { SPORTS, type Sport } from "@/lib/training";
@@ -32,7 +32,7 @@ import { clock } from "@/lib/dates";
 // Alles Weitere liegt einen Tipp tiefer auf den Detailseiten /heute/… . Ziehen nach unten synchronisiert Garmin.
 export default function HeuteView() {
   const [error, setError] = useState("");
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<Data | null>(() => peekInsightData());
   const [rehaSports, setRehaSports] = useState<string[]>([]);
   const today = useToday();
   const [day, setDay] = useState(today);

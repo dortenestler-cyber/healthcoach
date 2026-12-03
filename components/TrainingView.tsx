@@ -14,7 +14,7 @@ import CardioFokusCard from "@/components/training/CardioFokusCard";
 import { WochenZielCard, FitnessFormCard, JahresvergleichCard, NutzenCard, ZonenTrendCard } from "@/components/training/FormKarten";
 import HabitCard from "@/components/training/HabitCard";
 import { daysAgo, isoDay } from "@/lib/dates";
-import { loadInsightData } from "@/lib/insightData";
+import { loadInsightData, peekInsightData } from "@/lib/insightData";
 import { firstAlltagDay, type Data } from "@/lib/insights";
 import CalendarSection from "@/components/training/CalendarSection";
 import InsightsSection from "@/components/training/InsightsSection";
@@ -44,7 +44,7 @@ export default function TrainingView({ initial }: { initial: string }) {
     if (ALT[initial]) setTab(ALT[initial]);
   }, [initial]);
   const feat = useFeatures();
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<Data | null>(() => peekInsightData());
   const [error, setError] = useState("");
   // Last mit Alltag (Standard) oder nur Training wie bei Garmin; merkt sich die Wahl auf diesem Gerät
   const [alltag, setAlltagState] = useState(true);

@@ -10,19 +10,22 @@ import ZyklusView from "@/components/zyklus/ZyklusView";
 import PeriodBackfill from "@/components/zyklus/PeriodBackfill";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
-import { loadInsightData, loadMusterExtra } from "@/lib/insightData";
+import { loadInsightData, peekInsightData, loadMusterExtra } from "@/lib/insightData";
 import type { MusterExtra } from "@/lib/muster";
 import type { Data, Diary } from "@/lib/insights";
 import { useFeatures } from "@/lib/prefs";
 import { loadGarminCycles, mergeGarminCycles } from "@/lib/garminZyklus";
 
+// Zuletzt geladene Werte: beim Seitenwechsel sofort zeigen, im Hintergrund neu laden
+let zwischen: { longDiary: Diary[]; flashes: string[]; extra: MusterExtra | null } | null = null;
+
 // Lädt die Daten für die Seite Zyklus: 6 Monate Werte, zwei Jahre Tagebuch, 12 Wochen Hitzewallungen.
 // Unten: vergangene Perioden nachtragen (früher im Tagebuch).
 export default function ZyklusPage() {
-  const [data, setData] = useState<Data | null>(null);
-  const [longDiary, setLongDiary] = useState<Diary[] | null>(null);
-  const [flashes, setFlashes] = useState<string[]>([]);
-  const [extra, setExtra] = useState<MusterExtra | null>(null);
+  const [data, setData] = useState<Data | null>(() => peekInsightData());
+  const [longDiary, setLongDiary] = useState<Diary[] | null>(() => zwischen?.longDiary ?? null);
+  const [flashes, setFlashes] = useState<string[]>(() => zwischen?.flashes ?? []);
+  const [extra, setExtra] = useState<MusterExtra | null>(() => zwischen?.extra ?? null);
   const [error, setError] = useState("");
   const feat = useFeatures();
 
@@ -41,8 +44,11 @@ export default function ZyklusPage() {
         setExtra(x);
         if (diary.error) throw new Error(diary.error.message);
         setData(d);
-        setLongDiary(withOvulation(mergeGarminCycles(markAutoRows(((diary.data ?? []) as (Diary & { manual?: boolean })[]).map((e) => ({ ...e, symptoms: e.symptoms ?? {}, influences: e.influences ?? [] }))), gc), ov));
-        setFlashes(((f.data ?? []) as { at: string }[]).map((r) => r.at));
+        const lang = withOvulation(mergeGarminCycles(markAutoRows(((diary.data ?? []) as (Diary & { manual?: boolean })[]).map((e) => ({ ...e, symptoms: e.symptoms ?? {}, influences: e.influences ?? [] }))), gc), ov);
+        const fl = ((f.data ?? []) as { at: string }[]).map((r) => r.at);
+        setLongDiary(lang);
+        setFlashes(fl);
+        zwischen = { longDiary: lang, flashes: fl, extra: x };
       })
       .catch((e) => setError("Daten konnten nicht geladen werden: " + (e instanceof Error ? e.message : String(e))));
   }, []);
@@ -84,7 +90,7 @@ export default function ZyklusPage() {
     <>
       <PageHead title="Zyklus" tone="zyklus" kalender="zyklus" />
       {error && <p className="alert" role="alert">{error}</p>}
-      {!error && (!data || !longDiary) && <p className="hint">Lädt …</p>}
+      {!error && (!data || !longDiary) && <section className="card rosette-karte rosette-platzhalter" aria-busy="true" aria-label="Zyklus lädt"><div className="rosette" /></section>}
       {data && longDiary && <ZyklusView today={isoDay()} data={data} longDiary={longDiary} flashes={flashes} showFlashes={feat.perimenopause} extra={feat.muskeln ? extra : null} />}
       {feat.zyklus && <PeriodBackfill onChanged={load} />}
     </>
