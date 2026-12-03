@@ -7,11 +7,9 @@ import TabBar from "@/components/TabBar";
 import CoachButton from "@/components/CoachButton";
 import CoachPanel from "@/components/CoachPanel";
 import SideNav from "@/components/SideNav";
-import PinLock from "@/components/PinLock";
 import SetupGate from "@/components/SetupGate";
 import UsageTracker from "@/components/UsageTracker";
 import { clearOfflineData } from "@/components/ServiceWorker";
-import { markUnlocked } from "@/lib/pin";
 
 type State = "laden" | "aus" | "login" | "drin";
 
@@ -28,8 +26,6 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     }
     sb.auth.getSession().then(({ data }) => setState(data.session ? "drin" : "login"));
     const { data: sub } = sb.auth.onAuthStateChange((event, session: Session | null) => {
-      // Wer sich gerade mit Passwort angemeldet hat, muss nicht sofort noch die PIN eingeben
-      if (event === "SIGNED_IN" && session) markUnlocked();
       if (event === "SIGNED_OUT") clearOfflineData();
       setState(session ? "drin" : "login");
     });
@@ -50,8 +46,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   }
   if (state === "login") return <Login />;
   return (
-    <PinLock>
-      <SetupGate>
+    <SetupGate>
       <div className="app-frame">
         <SideNav />
         <div className="app-content">{children}</div>
@@ -61,7 +56,6 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       <TabBar />
       <UsageTracker />
       </SetupGate>
-    </PinLock>
   );
 }
 
