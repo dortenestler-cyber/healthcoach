@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import TwoCol from "@/components/ui/TwoCol";
 import Link from "next/link";
 import { DivergingBars } from "@/components/charts";
@@ -20,6 +21,7 @@ import { symptomHeat } from "@/lib/zyklusAuswertung";
 import { MIN_EVENT_DAYS, muscleAnalysis, muscleByPhase, type MusterExtra } from "@/lib/muster";
 import { byCycleDay, CYCLE_METRICS, effectsByPhase, MIN_DAYS, phaseProfile } from "@/lib/zyklusSeite";
 import Icon from "@/components/ui/Icon";
+import PeriodStartQuick from "@/components/zyklus/PeriodStartQuick";
 
 const MONTHS = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
 const date = (iso: string) => `${Number(iso.slice(8, 10))}. ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
@@ -33,12 +35,13 @@ const addDays = (iso: string, n: number) => {
 const isNew = (n: number) => n >= MIN_DAYS && n <= MIN_DAYS + 1; // Schwelle gerade erreicht
 
 export type ZyklusAbschnitt = "werte" | "symptome" | "stimmung" | "gewohnheiten" | "perioden";
-type Props = { today: string; data: Data; longDiary: Diary[]; flashes: string[]; showFlashes: boolean; extra?: MusterExtra | null; zeile?: React.ReactNode; zeigt?: (k: ZyklusAbschnitt) => boolean };
+type Props = { today: string; data: Data; longDiary: Diary[]; flashes: string[]; showFlashes: boolean; extra?: MusterExtra | null; zeile?: React.ReactNode; onChanged?: () => void; zeigt?: (k: ZyklusAbschnitt) => boolean };
 
 // Seite Zyklus: dein Zyklus im Mittelpunkt, Muster innerhalb des Zyklus. Ohne Netzwerk, die Daten kommen von ZyklusPage.
 // Konzept Einfach, Paket 5: Monatskalender ersetzt durch den Wochenstreifen (Kalender › öffnet den zentralen Kalender),
 // Abschnitte Werte · Symptome · Gewohnheiten · Perioden per Pillen ein- und ausblendbar (zeile, zeigt aus ZyklusPage).
-export default function ZyklusView({ today, data, longDiary, flashes, showFlashes, extra, zeile, zeigt = () => true }: Props) {
+export default function ZyklusView({ today, data, longDiary, flashes, showFlashes, extra, zeile, onChanged, zeigt = () => true }: Props) {
+  const router = useRouter();
   const [metric, setMetric] = useState<MetricKey>("hrv");
   const ct = cycleToday(today, longDiary);
   const rule = ct.cycleDay !== null ? dayRule(today, { ...data, diary: longDiary }) : null;
@@ -56,6 +59,11 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
   const muscle = new Map<string, number>();
   for (const m of extra?.muscle ?? []) muscle.set(m.day, Math.max(muscle.get(m.day) ?? 0, m.intensity));
   const heat = symptomHeat(longDiary, muscle);
+  // Periode fällig oder überfällig und heute noch keine Blutung eingetragen: direkt loggen
+  const faellig = !!ct.window && ct.window.earliest <= today && !longDiary.some((e) => e.day === today && (e.bleeding ?? 0) > 0);
+  // Absprung der Zeile: läuft die Periode (heute Blutung) → Tagebuch von heute (Stärke, Ende), sonst → Kalender mit Vorhersage
+  const laeuft = longDiary.some((e) => e.day === today && (e.bleeding ?? 0) > 0);
+  const ziel = laeuft ? "/tagebuch" : "/kalender?von=zyklus";
   const col = ct.cycleDay !== null ? ct.cycleDay - 1 : null;
   const near = col === null ? [] : heat.rows
     .map((r) => ({ label: r.label, v: Math.max(...[col - 1, col, col + 1].map((i) => r.values[i] ?? 0)) }))
@@ -117,9 +125,10 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
           ton="blutung"
           titel={ct.window ? windowText(ct.window, today) : "Noch kein Fenster"}
           text={[ct.window ? (ct.window.earliest === ct.window.latest ? date(ct.window.earliest) : `${date(ct.window.earliest)}–${date(ct.window.latest)}`) : ct.cycleDay !== null ? "Periodenfenster ab 2 Zyklen" : "Trag deine Periode im Tagebuch ein, dann schätzt die App die Phase.", ct.fromGarmin ? "Beginn aus Garmin" : ""].filter(Boolean).join(" · ")}
-          rechts="weiter"
-          onClick={() => { location.hash = "perioden"; }}
+          rechts={faellig ? "keins" : "weiter"}
+          onClick={faellig ? undefined : () => router.push(ziel)}
         />
+        {faellig && <PeriodStartQuick today={today} onChanged={onChanged ?? (() => {})} />}
       </ErfassenGruppe>
 
       <TwoCol

@@ -3305,6 +3305,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .erf-ok, .erf-plus { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
 .erf-ok { background: var(--recovery-bg); color: var(--recovery-fg); }
 .erf-plus { box-shadow: inset 0 0 0 1.5px var(--line); color: var(--text-2); }
+.erf-quick { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); padding: 0 var(--sp-4) var(--sp-4); }
 .erf-weiter { color: var(--axis); display: flex; flex: none; }
 
 /* Segmente */

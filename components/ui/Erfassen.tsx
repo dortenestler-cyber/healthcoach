@@ -15,7 +15,7 @@ export function ErfassenGruppe({ titel, zaehler, children }: { titel: string; za
   );
 }
 
-type Rechts = "erledigt" | "leer" | "weiter";
+type Rechts = "erledigt" | "leer" | "weiter" | "keins";
 
 type ZeileProps = {
   icon: IconName;
@@ -43,7 +43,7 @@ export function ErfassenZeile({ icon, ton = "neutral", titel, text, rechts = "we
         <span className="erf-wert">{wert}{wertText && <small>{wertText}</small>}</span>
       ) : rechts === "erledigt" ? (
         <span className="erf-ok" role="img" aria-label="erledigt"><Icon name="haken" size={18} /></span>
-      ) : rechts === "leer" ? (
+      ) : rechts === "keins" ? null : rechts === "leer" ? (
         <span className="erf-plus" role="img" aria-label="eintragen"><Icon name="plus" size={18} /></span>
       ) : (
         <span className="erf-weiter" aria-hidden="true"><Icon name="weiter" size={20} /></span>
