@@ -49,7 +49,11 @@ async function garminToken(rawKey: string): Promise<string> {
   });
   if (!res.ok) {
     const detail = (await res.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 160);
-    throw new Error(`Garmin-Schlüssel abgelehnt (${res.status}). Ist er abgelaufen?${detail ? " Antwort von Garmin: " + detail : ""}`);
+    // Diagnose ohne den Schlüssel selbst: Länge vor und nach dem Bereinigen, Zeichenarten, ausgewählte Kopfzeilen
+    const kinds = [/[a-z]/.test(apiKey) && "a-z", /[A-Z]/.test(apiKey) && "A-Z", /\d/.test(apiKey) && "0-9", /-/.test(apiKey) && "Bindestrich", /[^A-Za-z0-9-]/.test(apiKey) && "Sonderzeichen"].filter(Boolean).join(",");
+    const heads = ["content-type", "server", "www-authenticate", "x-request-id", "cf-ray", "via"].map((h) => (res.headers.get(h) ? `${h}=${res.headers.get(h)}` : "")).filter(Boolean).join("; ");
+    const diag = ` [Diagnose: Schlüssel ${rawKey.length} Zeichen roh, ${apiKey.length} bereinigt, enthält ${kinds || "nichts"}; Kopfzeilen: ${heads || "keine"}]`;
+    throw new Error(`Garmin-Schlüssel abgelehnt (${res.status}). Ist er abgelaufen?${detail ? " Antwort von Garmin: " + detail : ""}${diag}`);
   }
   const text = (await res.text()).trim();
   // Die Antwort ist der Token als Text; zur Sicherheit auch JSON-Varianten abfangen
