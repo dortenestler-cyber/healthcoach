@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTablet } from "@/lib/layout";
-import WetterHintergrund from "@/components/WetterHintergrund";
 import { useWetter, WETTER_TEXT } from "@/lib/wetter";
 import { clock, greeting, longDate, shiftDay } from "@/lib/dates";
 
@@ -49,7 +48,6 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
   return (
     <header className={"page-head day-head"}>
       <div className="page-glow" data-tone="heute" aria-hidden="true" />
-      {isToday && <WetterHintergrund wetter={wetter} />}
       <div className="page-head-row">
         <div className="page-head-text">
           <h1 className="sr-only">{title}</h1>

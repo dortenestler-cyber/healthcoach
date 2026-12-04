@@ -8,6 +8,7 @@ import CoachButton from "@/components/CoachButton";
 import CoachPanel from "@/components/CoachPanel";
 import SideNav from "@/components/SideNav";
 import SetupGate from "@/components/SetupGate";
+import Himmel from "@/components/Himmel";
 import UsageTracker from "@/components/UsageTracker";
 import { clearOfflineData } from "@/components/ServiceWorker";
 
@@ -47,6 +48,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   if (state === "login") return <Login />;
   return (
     <SetupGate>
+      <Himmel />
       <div className="app-frame">
         <SideNav />
         <div className="app-content">{children}</div>
