@@ -12,6 +12,7 @@ export type Uebung = {
   geraet: string;
   muskeln: string[];
   bild: string | null;
+  karate: string | null; // Gruppe der Karate-Kraftübungen
   favorit: boolean;
   ausgeblendet: boolean;
   notiz: string;
@@ -24,10 +25,10 @@ export const zusammenfuehren = (zeilen: Zeile[]): Uebung[] => {
   const nachKey = new Map(zeilen.filter((z) => z.key).map((z) => [z.key as string, z]));
   const start: Uebung[] = KATALOG.map((k) => {
     const z = nachKey.get(k.key);
-    return { key: k.key, id: z?.id ?? null, name: k.name, geraet: k.geraet, muskeln: k.muskeln, bild: k.bild, favorit: z?.favorite ?? false, ausgeblendet: z?.hidden ?? false, notiz: z?.note ?? "", eigen: false };
+    return { key: k.key, id: z?.id ?? null, name: k.name, geraet: k.geraet, muskeln: k.muskeln, bild: k.bild, karate: k.karate, favorit: z?.favorite ?? false, ausgeblendet: z?.hidden ?? false, notiz: z?.note ?? "", eigen: false };
   });
   const eigene: Uebung[] = zeilen.filter((z) => !z.key).map((z) => ({
-    key: `eigen-${z.id}`, id: z.id, name: z.name, geraet: z.equipment, muskeln: z.muscles ?? [], bild: null, favorit: z.favorite, ausgeblendet: z.hidden, notiz: z.note ?? "", eigen: true,
+    key: `eigen-${z.id}`, id: z.id, name: z.name, geraet: z.equipment, muskeln: z.muscles ?? [], bild: null, karate: null, favorit: z.favorite, ausgeblendet: z.hidden, notiz: z.note ?? "", eigen: true,
   }));
   return [...start, ...eigene];
 };

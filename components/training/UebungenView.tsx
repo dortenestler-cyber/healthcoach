@@ -28,7 +28,7 @@ export default function UebungenView() {
     () =>
       liste
         .filter((u) => (aus ? true : !u.ausgeblendet))
-        .filter((u) => (filter === "alle" ? true : filter === "favoriten" ? u.favorit : filter === "eigen" ? u.eigen : u.geraet === filter))
+        .filter((u) => (filter === "alle" ? true : filter === "favoriten" ? u.favorit : filter === "eigen" ? u.eigen : filter === "karate" ? !!u.karate : u.geraet === filter))
         .filter((u) => !muskel || u.muskeln.includes(muskel))
         .filter((u) => sucheTreffer(u, q))
         .sort((a, b) => Number(b.favorit) - Number(a.favorit) || a.name.localeCompare(b.name, "de")),
@@ -48,7 +48,7 @@ export default function UebungenView() {
           <Icon name="suche" size={18} />
           <input className="input" type="search" placeholder="Übung suchen" aria-label="Übung suchen" value={q} onChange={(e) => { setQ(e.target.value); setMehr(SEITE); }} />
         </div>
-        <ChipWahl label="Gerät" optionen={[{ key: "alle", label: "Alle" }, { key: "favoriten", label: "Favoriten" }, ...GERAETE.map((g) => ({ key: g.key, label: g.label })), { key: "eigen", label: "Eigene" }]} gewaehlt={[filter]} onChange={(g) => { setFilter(g[0] ?? "alle"); setMehr(SEITE); }} />
+        <ChipWahl label="Gerät" optionen={[{ key: "alle", label: "Alle" }, { key: "favoriten", label: "Favoriten" }, { key: "karate", label: "Karate" }, ...GERAETE.map((g) => ({ key: g.key, label: g.label })), { key: "eigen", label: "Eigene" }]} gewaehlt={[filter]} onChange={(g) => { setFilter(g[0] ?? "alle"); setMehr(SEITE); }} />
         <ChipWahl label="Muskelgruppe" optionen={Object.entries(MUSKELN).filter(([k]) => k !== "ganz").map(([k, l]) => ({ key: k, label: l }))} gewaehlt={muskel ? [muskel] : []} onChange={(g) => { setMuskel(g[0] ?? null); setMehr(SEITE); }} />
       </section>
 
@@ -65,7 +65,7 @@ export default function UebungenView() {
             <UebungsMini b={beschr(u)} onClick={() => setOffen(u.key)} />
             <button type="button" className="uebung-text" onClick={() => setOffen(u.key)}>
               <span className="row-strong">{u.name}{u.ausgeblendet ? " (ausgeblendet)" : ""}</span>
-              <span className="meta">{geraetText(u)} · {u.muskeln.map((m) => MUSKELN[m] ?? m).join(", ") || "ohne Muskelgruppe"}</span>
+              <span className="meta">{geraetText(u)}{filter === "karate" && u.karate ? ` · ${u.karate}` : ""} · {u.muskeln.map((m) => MUSKELN[m] ?? m).join(", ") || "ohne Muskelgruppe"}</span>
             </button>
             <button type="button" className={u.favorit ? "uebung-stern an" : "uebung-stern"} aria-pressed={u.favorit} aria-label={`${u.name} als Favorit`} onClick={() => aendern(u, { favorit: !u.favorit })}>
               <Icon name="stern" size={20} />
@@ -78,7 +78,7 @@ export default function UebungenView() {
       <EditSheet title={gewaehlt?.name ?? ""} open={!!gewaehlt} onClose={() => setOffen(null)} instant>
         {gewaehlt && (
           <>
-            <span className="meta">{geraetText(gewaehlt)}</span>
+            <span className="meta">{geraetText(gewaehlt)}{gewaehlt.karate ? ` · Karate: ${gewaehlt.karate}` : ""}</span>
             <UebungsPaar b={beschr(gewaehlt)} />
             <label className="meta">Notiz
               <textarea className="input" rows={2} defaultValue={gewaehlt.notiz} aria-label="Notiz" onBlur={(e) => { if (e.target.value !== gewaehlt.notiz) aendern(gewaehlt, { notiz: e.target.value }); }} />

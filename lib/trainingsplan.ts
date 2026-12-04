@@ -7,6 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isoDay } from "@/lib/dates";
 import { KATALOG, sportByKey } from "@/lib/sportKatalog";
+import { KATALOG as UEBUNGEN, KARATE_GRUPPEN } from "@/lib/uebungenKatalog";
 import { buildCoachContext } from "@/lib/coachContext";
 import { fromIso, loadSettings, saveSettings, SPORTS, WEEKDAY_LABELS, type Sport } from "@/lib/training";
 
@@ -91,6 +92,7 @@ const frageText = (a: PlanAntworten, wunsch?: string, alt?: TrainingPlan) => {
     `Erstelle einen Trainingsplan über ${a.wochen} Wochen.`,
     `${ziele.length > 1 ? "Ziele (gleichzeitig, auf alle hinarbeiten)" : "Ziel"}: ${ziel}. Mögliche Tage: ${a.tage.map((t) => WEEKDAY_LABELS[t - 1]).join(", ")} (Tag 1 = Montag). Dauer je Einheit: etwa ${a.dauer} Minuten.`,
     `Gern gemachte Sportarten (Schlüssel): ${a.favoriten.join(", ") || "keine Angabe"}.`,
+    ziele.includes("Karate-Prüfung") ? `Für Kraft-Einheiten dürfen im Feld „warum“ passende Karate-Kraftübungen genannt werden: ${KARATE_GRUPPEN.map((g) => `${g}: ${UEBUNGEN.filter((u) => u.karate === g).map((u) => u.name).join(", ")}`).join("; ")}.` : "",
     `Einschränkungen: ${a.einschraenkung.trim() || "keine genannt"}.`,
     wunsch ? `Änderungswunsch zum bisherigen Plan: ${wunsch.slice(0, 300)}${kurz}` : "",
   ].filter(Boolean).join("\n");
