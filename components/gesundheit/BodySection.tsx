@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { loadPeriodDays } from "@/lib/garminZyklus";
 import { daysAgo, isoDay, shortDate } from "@/lib/dates";
-import FitnessAgeCard from "@/components/gesundheit/FitnessAgeCard";
 
 type Row = { day: string; weight_kg: number | null; waist_cm: number | null };
 type Mode = "gewicht" | "umfang" | "beide" | "aus";
@@ -33,7 +32,6 @@ export default function BodySection() {
   const [rows, setRows] = useState<Row[]>([]);
   const [periodDays, setPeriodDays] = useState<Set<string>>(new Set());
   const [geladen, setGeladen] = useState(false);
-  const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -52,7 +50,6 @@ export default function BodySection() {
     setRows(((b.data ?? []) as Row[]).map((r) => ({ ...r, weight_kg: r.weight_kg === null ? null : Number(r.weight_kg), waist_cm: r.waist_cm === null ? null : Number(r.waist_cm) })));
     setPeriodDays(d);
     setGeladen(true);
-    setVersion((v) => v + 1);
   }, []);
 
   useEffect(() => {
@@ -73,19 +70,10 @@ export default function BodySection() {
     await saveSettings({ ...settings, body: m });
   };
 
-  // Fitness-Alter braucht den Bauchumfang: Karte dafür einblenden und hinscrollen
-  const showWaist = async () => {
-    if (mode === "gewicht") await changeMode("beide");
-    else if (mode === "aus") await changeMode("umfang");
-    setTimeout(() => document.getElementById("bauchumfang")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
-  };
-
   return (
     <>
       {error && <p className="alert" role="alert">{error}</p>}
       <ChipWahl label="Körperwert" optionen={MODES.map(([k, l]) => ({ key: k, label: l }))} gewaehlt={[mode]} onChange={(g) => g[0] && changeMode(g[0] as Mode)} />
-
-      <FitnessAgeCard settings={settings} version={version} onShowWaist={showWaist} />
 
       {mode === "aus" && (
         <section className="card">
