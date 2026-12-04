@@ -1,5 +1,12 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
+## Krafttraining loggen (4.12., Entwurfs-PR, Konzept `docs/konzept-krafttraining-log.md`)
+- Neue Seite `/training/kraft` (`components/training/KraftView.tsx`): Einheit starten, laufende Einheit (`kraft/LiveEinheit.tsx`: eine Übung im Fokus, Sätze kg/Wdh., Haken, Tastenblock `kraft/Tastenblock.tsx`, Pausentimer als Endzeit mit Ton, Wake Lock, Vorschlag mit „Warum?“), Abschluss mit Anstrengung 1–10 und Notiz. Einstieg: Karte „Krafttraining loggen“ auf Training und auf der Kettlebell-Seite.
+- Verknüpfung mit Garmin in `lib/kraft.ts` (`garminKandidaten`, `abgleich`, Toleranz 15 min, Überlappung mindestens 50 %), ausgeführt beim Beenden und erneut beim Öffnen für Logs der letzten 3 Tage ohne Treffer. Manuell: „Garmin“-Blatt (trennen, bestätigen, andere Aktivität wählen). Auf der Garmin-Einheit zeigt `KraftZuEinheit` das Log.
+- **Keine doppelte Zählung**: Das Log fließt nirgends in Belastung, Intensität oder Trainingstage; nur die Garmin-Aktivität zählt wie bisher. Ohne Garmin-Treffer zählt das Log nicht (vorläufige Belastung aus Dauer × Anstrengung ist noch offen).
+- Daten (Migration `20261208090000_krafttraining_log`, nur neue Tabellen): `workouts`, `workout_sets`, `workout_templates`, `exercises`; im Backup eingetragen. Die Migration schrieb ausdrücklich auf Wunsch der Nutzerin diese Sitzung, nicht die Daten-Rolle.
+- Offen: Import per Screenshot (zweiter PR), Vorlagen-Auswahl beim Start, Übungs-Piktogramme, Bibliothek mit Aliasen in der Oberfläche. Nicht auf dem iPhone geprüft (nur `tsc`, `npm run build`): Tastenblock, Ton, Wake Lock.
+
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 ## Einstellungen aufgeräumt (4.12., PR)
 - Hauptseite `components/SettingsView.tsx` ist eine Liste mit Wert je Zeile, gelber Block oben nur bei Garmin-Warnung. Neue Unterseiten `profil`, `wasser`, `coach`, `mitteilungen`, `garmin` unter `app/einstellungen/`. Garmin vereint Status (`lib/garminCheck.ts`), Uhr-Schlüssel und eingeklappte Hilfe; `/uhr`, `/einstellungen/check`, `/einstellungen/anleitungen` leiten dorthin um (`next.config.ts`). Nutzung steht unter Export & Backup.
