@@ -1,6 +1,10 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Figuren für Maschinen und Kabel (4.12., PR, keine Migration)
+- Neue Datei `lib/maschinenFiguren.ts`: 55 Übungen auf 48 Figuren (Start und Ende), Posen aus Winkeln gerechnet, dazu Maschinenteile (Sitz, Lehne, Polster, Griff, Schiene) und das Seil zum Umlenkpunkt. Zuordnung Übung → Figur in `MASCHINEN_BILD` (`lib/uebungenKatalog.ts`), Darstellung in `UebungsBild.tsx` (Teile `m`, Seil `seil`).
+- Posen sind eine erste Version aus der Seitenansicht; Seitheben, Abduktion und Fly sind verkürzt dargestellt. Korrektur = Winkel in `MASCHINEN_FIGUREN`. Nicht auf dem iPhone geprüft.
+
 ## Restpunkte Krafttraining und Plan-Baukasten (4.12., Entwurfs-PR, keine Migration)
 - Satz: Rekord-Abzeichen (schwerstes Gewicht, beste Wdh., geschätztes 1RM; Vergleich mit früheren Einheiten und den Sätzen davor, `rekordArt` in `lib/kraft.ts`), Lang drücken auf die Zeile öffnet Typ, Duplizieren, Löschen (Rückgängig, Nummern werden nachgezogen), Karte „Danach“ mit nächster Übung.
 - Gewichtsstufen je Gerät (`GERAET_SCHRITTE`): Kettlebell springt auf echte Größen, übrige 2/2,5 (Kurzhantel), 2,5/5 (Lang, Maschine, Kabel); Wechsel im Tastenblock, gemerkt je Gerät in localStorage.

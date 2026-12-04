@@ -3,11 +3,12 @@
 import { useState } from "react";
 import EditSheet from "@/components/ui/EditSheet";
 import { MUSKELN } from "@/lib/uebungenKatalog";
+import { MASCHINEN_FIGUREN, type Pose as MPose } from "@/lib/maschinenFiguren";
 
 // Schlichte Strichfiguren je Übung, selbst gezeichnet aus Gelenkpunkten (keine Fremdbilder, keine Lizenzfragen).
 // Seitenansicht nach rechts, viewBox 120 × 120. Farben aus den App-Variablen.
 type P = [number, number];
-type Pose = { h: P; s: P; p: P; k: P; f: P; e?: P; a?: P; k2?: P; f2?: P; bell?: P };
+type Pose = MPose;
 type Figur = { name: string; a: Pose; b: Pose; la: string; lb: string; muskeln: string[] };
 export const FIGUR_KEYS = () => Object.keys(FIGUREN);
 
@@ -49,6 +50,7 @@ const FIGUREN: Record<string, Figur> = {
     a: { h: [14, 100], s: [28, 100], p: [66, 100], k: [84, 86], f: [96, 100], e: [28, 82], a: [28, 66], bell: [28, 58] },
     b: { h: [50, 24], s: [50, 36], p: [50, 72], k: [50, 92], f: [50, 112], e: [52, 22], a: [52, 8], bell: [52, 6] },
   },
+  ...MASCHINEN_FIGUREN,
 };
 
 // Namen aus dem Plan und der Bibliothek den Figuren zuordnen
@@ -111,6 +113,19 @@ function Figur({ p, muskeln, gewicht }: { p: Pose; muskeln: string[]; gewicht: b
         </radialGradient>
       </defs>
       <ellipse cx="60" cy="62" rx="56" ry="52" fill="url(#ub-glow)" stroke="none" />
+      {p.m && (
+        <g stroke="var(--muted)" opacity={0.55}>
+          {p.m.map((t, i) => (t[0] === t[2] && t[1] === t[3]
+            ? <circle key={i} cx={t[0]} cy={t[1]} r={(t[4] ?? 4) / 2} fill="var(--muted)" stroke="none" />
+            : <path key={i} d={`M${t[0]} ${t[1]}L${t[2]} ${t[3]}`} strokeWidth={t[4] ?? 2} />))}
+        </g>
+      )}
+      {p.seil && (p.seilFuss ? p.f2 : p.a) && (
+        <g stroke="none">
+          <path d={`M${p.seil[0]} ${p.seil[1]}L${(p.seilFuss ? p.f2! : p.a!)[0]} ${(p.seilFuss ? p.f2! : p.a!)[1]}`} stroke="var(--training)" strokeWidth={1.2} opacity={0.85} />
+          <circle cx={p.seil[0]} cy={p.seil[1]} r={3} fill="none" stroke="var(--training)" strokeWidth={1.2} />
+        </g>
+      )}
       {p.k2 && p.f2 && (<><Glied a={p.p} b={p.k2} w={11} /><Glied a={p.k2} b={p.f2} w={8} /></>)}
       <Glied a={p.s} b={p.p} w={14} />
       <Glied a={p.p} b={p.k} w={11} />
