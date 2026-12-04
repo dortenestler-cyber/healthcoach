@@ -3794,3 +3794,10 @@ button.plan-zelle { cursor: pointer; }
   body:has(.wetter-bg) .plus-kreis { background: var(--card-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
   body:has(.wetter-bg) .edit-sheet, body:has(.wetter-bg) .edit-sheet-kopf { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Einstellungen: eingeklappter Block (Anrechnung auf das Ziel, Hilfe bei Fehlern) */
+.settings-fold { margin: 12px 0; }
+.settings-fold > summary { list-style: none; cursor: pointer; background: var(--card); border-radius: var(--radius, 24px); padding: 0 18px; }
+.settings-fold > summary::-webkit-details-marker { display: none; }
+.settings-fold[open] > summary { margin-bottom: 12px; }
+.settings-fold[open] > summary .settings-chevron { transform: rotate(180deg); }

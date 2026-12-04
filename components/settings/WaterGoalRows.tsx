@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import PageHead from "@/components/PageHead";
+import { Group } from "@/components/SettingsView";
 import { supabase } from "@/lib/supabase";
 import { loadSettings, saveSettings } from "@/lib/training";
 import { DEFAULT_FACTORS, DEFAULT_WATER_GOAL, DEFAULT_WATER_GOAL_TRAINING, factorsFrom, fmtAmount, type DrinkFactors } from "@/lib/drinks";
 
-// Wasserziel in Litern: normal und an Trainingstagen (settings.data.waterGoal, waterGoalTraining)
+// Wasser & Getränke: Wasserziel in Litern: normal und an Trainingstagen (settings.data.waterGoal, waterGoalTraining)
 export default function WaterGoalRows() {
   const [goal, setGoal] = useState(DEFAULT_WATER_GOAL);
   const [goalTr, setGoalTr] = useState(DEFAULT_WATER_GOAL_TRAINING);
@@ -68,12 +71,25 @@ export default function WaterGoalRows() {
 
   return (
     <>
-      {line("Wasserziel", "waterGoal", goal)}
-      {line("Wasserziel an Trainingstagen", "waterGoalTraining", goalTr)}
-      {factorLine("Kaffee zählt zum Ziel", "kaffee")}
-      {factorLine("Tee zählt zum Ziel", "tee")}
-      {factorLine("Alkohol zählt zum Ziel", "alkohol")}
-      <p className="settings-note">Eine Tasse oder ein Glas sind 0,2 L. Die Prozentwerte sind Schätzungen ohne Quelle.</p>
+      <Link href="/einstellungen" className="back-link">‹ Einstellungen</Link>
+      <PageHead title="Wasser & Getränke" gear={false} />
+      <Group title="Ziel">
+        {line("Wasserziel", "waterGoal", goal)}
+        {line("An Trainingstagen", "waterGoalTraining", goalTr)}
+      </Group>
+      <details className="settings-fold">
+        <summary className="settings-row">
+          <span className="row-label">Anrechnung auf das Ziel</span>
+          <span className="meta settings-value">Kaffee {Math.round(factors.kaffee * 100)} % · Tee {Math.round(factors.tee * 100)} %</span>
+          <span className="settings-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div className="card settings-card">
+          {factorLine("Kaffee", "kaffee")}
+          {factorLine("Tee", "tee")}
+          {factorLine("Alkohol", "alkohol")}
+        </div>
+        <p className="settings-note">Eine Tasse oder ein Glas sind 0,2 L. Die Prozentwerte sind Schätzungen ohne Quelle.</p>
+      </details>
       {error && <p className="settings-note" role="status">{error}</p>}
     </>
   );

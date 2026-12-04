@@ -14,12 +14,11 @@ const NAMES: Record<string, string> = {
   "/coach": "Coach",
   "/coach/hinweise": "Hinweise des Coachs",
   "/verlauf": "Verlauf",
-  "/uhr": "Uhr verbinden",
+  "/einstellungen/garmin": "Garmin",
   "/begriffe": "Begriffe",
   "/einstellungen": "Einstellungen",
   "/einstellungen/funktionen": "Funktionen",
   "/einstellungen/daten": "Export & Backup",
-  "/einstellungen/check": "Einrichtungs-Check",
   "/einstellungen/nutzung": "Nutzung",
 };
 

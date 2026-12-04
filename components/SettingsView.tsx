@@ -1,35 +1,49 @@
 "use client";
 
-import ChipWahl from "@/components/ui/ChipWahl";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 import { clearPin } from "@/lib/pin";
 import { disableFaceId } from "@/lib/faceid";
-import {
-  COACH_LIMITS,
-  currentProfile,
-  PROFILES,
-  setCoachPrefs,
-  useCoachPrefs,
-  useFeatures,
-} from "@/lib/prefs";
-import { startOfToday } from "@/lib/dates";
+import { currentProfile, PROFILES, useCoachPrefs, useFeatures } from "@/lib/prefs";
 import PageHead from "@/components/PageHead";
-import PushRows from "@/components/settings/PushRows";
-import WaterGoalRows from "@/components/settings/WaterGoalRows";
-import { disablePush } from "@/lib/push";
-import { loadSettings, saveSettings } from "@/lib/training";
+import { disablePush, currentSubscription, loadReminder } from "@/lib/push";
+import { loadSettings } from "@/lib/training";
+import { loadHabits } from "@/lib/habits";
+import { MAX_AKTIONEN, useSchnellaktionen } from "@/lib/schnellaktionen";
+import { ladeModus, MODI } from "@/lib/planVorschlag";
+import { fmtAmount, DEFAULT_WATER_GOAL } from "@/lib/drinks";
+import { runChecks, type Item } from "@/lib/garminCheck";
 import Icon from "@/components/ui/Icon";
-import { ladeModus, MODI, speichereModus, type VorschlagModus } from "@/lib/planVorschlag";
 
-// Einstellungen: nur, was du einmal einrichtest. Gruppen: Konto & Sicherheit, Funktionen & Gewohnheiten,
-// Geräte, Coach & Mitteilungen, Daten, Hilfe. Auswertungen (Verlauf, Muster) stehen in ihren Bereichen.
+type Werte = { birth?: number; meds?: number; habits?: number; water?: number; modus?: string; push?: number | null };
+
+// Einstellungen: Inhaltsverzeichnis. Eine Zeile je Thema mit dem aktuellen Wert, alles Weitere liegt auf Unterseiten.
 export default function SettingsView() {
   const [email, setEmail] = useState("");
+  const [w, setW] = useState<Werte>({});
+  const [checks, setChecks] = useState<Item[] | null>(null);
+  const features = useFeatures();
+  const profile = currentProfile(features);
+  const coach = useCoachPrefs();
+  const [aktionen] = useSchnellaktionen();
 
   useEffect(() => {
-    supabase()?.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
+    const sb = supabase();
+    if (!sb) return;
+    sb.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
+    loadSettings(sb).then((s) => setW((v) => ({ ...v, birth: typeof s.birthYear === "number" ? s.birthYear : undefined, water: typeof s.waterGoal === "number" ? s.waterGoal : DEFAULT_WATER_GOAL })));
+    sb.from("medications").select("id, active").then(({ data }) => setW((v) => ({ ...v, meds: (data ?? []).filter((m: { active: boolean }) => m.active).length })));
+    loadHabits(sb).then((h) => setW((v) => ({ ...v, habits: h.filter((x) => x.on).length }))).catch(() => undefined);
+    ladeModus(sb).then((m) => setW((v) => ({ ...v, modus: MODI.find((x) => x.key === m)?.label }))).catch(() => undefined);
+    currentSubscription()
+      .then(async (sub) => {
+        const r = sub ? await loadReminder(sub) : null;
+        const n = !sub ? null : [r?.checkin_reminder, r?.evening_push, r?.training_push, r?.drink_push, r?.sauna_push].filter((x) => x ?? true).length;
+        setW((v) => ({ ...v, push: n }));
+      })
+      .catch(() => setW((v) => ({ ...v, push: null })));
+    runChecks().then(setChecks).catch(() => setChecks([]));
   }, []);
 
   const signOut = async () => {
@@ -39,159 +53,52 @@ export default function SettingsView() {
     await supabase()?.auth.signOut();
   };
 
-  const features = useFeatures();
-  const profile = currentProfile(features);
+  const warn = (checks ?? []).filter((i) => i.state === "warn");
+  const coachWert = !coach.on ? "Aus" : w.modus ?? "An";
 
   return (
     <>
-      <PageHead title="Einstellungen" sub={email ? `Angemeldet als ${email}` : "Health Coach"} gear={false} />
+      <PageHead title="Einstellungen" gear={false} />
 
-      <Group title="Konto & Sicherheit">
-        <Row label="Abmelden" onClick={signOut} />
-      </Group>
-
-      <Group title="Über dich">
-        <BirthYearRow />
-        <Row label="Medikamente & Supplements" note="Mittel, Uhrzeiten, Wochentage, Pause" href="/einstellungen/medikamente" />
-      </Group>
-
-      <Group title="Funktionen & Gewohnheiten">
-        <Row
-          label="Funktionen"
-          note="Bereiche ein- und ausblenden"
-          value={profile ? PROFILES.find((p) => p.key === profile)?.label : "Eigene Auswahl"}
-          href="/einstellungen/funktionen"
-        />
-        <Row label="Gewohnheiten" note="Sauna, Alkohol, eigene · ein- und ausblenden" href="/einstellungen/gewohnheiten" />
-        <Row label="Schnellaktionen" note="Was das ＋ unten anbietet" href="/einstellungen/schnellaktionen" />
-        <WaterGoalRows />
-      </Group>
-
-      <Group title="Geräte">
-        <Row label="Uhr verbinden" note="Schlüssel für die Fenix anlegen oder löschen." href="/uhr" />
-        <Row label="Einrichtungs-Check" note="Garmin, Coach und letzter Abruf" href="/einstellungen/check" />
-      </Group>
-
-      <CoachGroup />
-
-      <Group title="Daten">
-        <Row label="Export & Backup" note="Sicherung als JSON, Tabellen als CSV, Wiederherstellen" href="/einstellungen/daten" />
-        <Row label="Nutzung" note="Welche Bereiche du wie oft öffnest" href="/einstellungen/nutzung" />
-      </Group>
-
-      <Group title="Hilfe">
-        <Row label="Anleitungen" note="Garmin-Schlüssel erneuern, typische Fehlermeldungen" href="/einstellungen/anleitungen" />
-        <Row label="Begriffe" note="HRV, Body Battery, Ruhepuls und mehr, kurz erklärt" href="/begriffe" />
-        <p className="settings-note">
-          Health Coach stellt keine Diagnosen und schlägt keine Dosierungen vor. Bei Warnzeichen bitte ärztlich abklären lassen.
-        </p>
-      </Group>
-    </>
-  );
-}
-
-function BirthYearRow() {
-  const [year, setYear] = useState<number | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const sb = supabase();
-    if (!sb) return;
-    loadSettings(sb).then((s) => {
-      if (typeof s.birthYear === "number") setYear(s.birthYear);
-      setLoaded(true);
-    });
-  }, []);
-
-  const save = async (v: number) => {
-    setYear(v);
-    const sb = supabase();
-    if (!sb) return;
-    const s = await loadSettings(sb);
-    const { error: e } = await saveSettings(sb, { ...s, birthYear: v });
-    setError(e ? "Speichern hat nicht geklappt: " + e.message : "");
-  };
-
-  const shown = year ?? new Date().getFullYear() - 40;
-  return (
-    <>
-      <div className="settings-row">
-        <span className="row-label">Geburtsjahr</span>
-        <div className="stepper">
-          <button type="button" aria-label="Früher" disabled={!loaded} onClick={() => save(shown - 1)}>−</button>
-          <span>{year ?? "–"}</span>
-          <button type="button" aria-label="Später" disabled={!loaded} onClick={() => save(shown + 1)}>+</button>
-        </div>
-      </div>
-      {error && <p className="settings-note" role="alert">{error}</p>}
-    </>
-  );
-}
-
-function CoachGroup() {
-  const prefs = useCoachPrefs();
-  const [today, setToday] = useState<number | null>(null);
-  const [month, setMonth] = useState<{ cost: number; answers: number } | null>(null);
-  const [costNote, setCostNote] = useState("");
-  const [modus, setModus] = useState<VorschlagModus>("warn");
-
-  useEffect(() => {
-    const sb = supabase();
-    if (!sb) return;
-    ladeModus(sb).then(setModus).catch(() => {});
-    const monthStart = new Date();
-    monthStart.setDate(1);
-    monthStart.setHours(0, 0, 0, 0);
-    sb.from("coach_messages")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "user")
-      .gte("created_at", startOfToday().toISOString())
-      .then(({ count }) => setToday(count ?? 0));
-    sb.from("coach_messages")
-      .select("cost_usd")
-      .eq("role", "assistant")
-      .gte("created_at", monthStart.toISOString())
-      .then(({ data, error }) => {
-        if (error) {
-          setCostNote("Kosten werden erst nach der Datenbank-Ergänzung „coach_kosten“ erfasst.");
-          return;
-        }
-        const rows = (data ?? []) as { cost_usd: number | null }[];
-        setMonth({ cost: rows.reduce((s, r) => s + Number(r.cost_usd ?? 0), 0), answers: rows.length });
-        if (rows.some((r) => r.cost_usd === null)) setCostNote("Ältere Antworten ohne Kostenangabe zählen nicht mit.");
-      });
-  }, []);
-
-  const usd = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  return (
-    <Group title="Coach & Mitteilungen">
-      <Toggle label="Coach" note={prefs.on ? "Fragen gehen an Claude." : "Aus: keine Fragen, keine Kosten."} on={prefs.on} onChange={() => setCoachPrefs({ on: !prefs.on })} />
-      {prefs.on && (
-        <div className="settings-row">
-          <span className="stack">
-            <span className="row-label">Fragen pro Tag</span>
-            <span className="meta">{today === null ? "…" : `Heute ${today} von ${prefs.dailyLimit}`}</span>
-          </span>
-          <ChipWahl label="Fragen pro Tag" optionen={COACH_LIMITS.map((n) => ({ key: String(n), label: String(n) }))} gewaehlt={[String(prefs.dailyLimit)]} onChange={(g) => g[0] && setCoachPrefs({ dailyLimit: Number(g[0]) })} />
-        </div>
+      {warn.length > 0 && (
+        <section className="settings-group settings-attn" aria-label="Braucht Aufmerksamkeit">
+          <div className="card settings-card">
+            {warn.map((i) => (
+              <Row key={i.label} label={`${i.label}: ${i.status}`} value="Prüfen" href="/einstellungen/garmin" />
+            ))}
+          </div>
+        </section>
       )}
-      {prefs.on && (
-        <div className="settings-row">
-          <span className="stack">
-            <span className="row-label">Vorschläge zum Trainingsplan</span>
-          </span>
-          <ChipWahl label="Vorschläge zum Trainingsplan" optionen={MODI} gewaehlt={[modus]} onChange={(g) => { const m = g[0] as VorschlagModus | undefined; const sb = supabase(); if (m && sb) { setModus(m); void speichereModus(sb, m); } }} />
+
+      <Group title="Du">
+        <Row label="Profil" value={w.birth ? String(w.birth) : undefined} href="/einstellungen/profil" />
+        <Row label="Medikamente & Supplements" value={w.meds === undefined ? undefined : `${w.meds} aktiv`} href="/einstellungen/medikamente" />
+      </Group>
+
+      <Group title="App">
+        <Row label="Funktionen" value={profile ? PROFILES.find((p) => p.key === profile)?.label : "Eigene Auswahl"} href="/einstellungen/funktionen" />
+        <Row label="Gewohnheiten" value={w.habits === undefined ? undefined : String(w.habits)} href="/einstellungen/gewohnheiten" />
+        <Row label="Schnellaktionen" value={`${aktionen.length} von ${MAX_AKTIONEN}`} href="/einstellungen/schnellaktionen" />
+        <Row label="Wasser & Getränke" value={w.water === undefined ? undefined : `${fmtAmount(w.water)} L`} href="/einstellungen/wasser" />
+      </Group>
+
+      <Group title="Coach & Mitteilungen">
+        <Row label="Coach" value={coachWert} href="/einstellungen/coach" />
+        <Row label="Mitteilungen" value={w.push === undefined ? undefined : w.push === null ? "Aus" : `${w.push} aktiv`} href="/einstellungen/mitteilungen" />
+      </Group>
+
+      <Group title="Garmin & Daten">
+        <Row label="Garmin" value={checks === null ? "…" : warn.length ? "Prüfen" : "Ok"} href="/einstellungen/garmin" />
+        <Row label="Export & Backup" href="/einstellungen/daten" />
+        <Row label="Begriffe" href="/begriffe" />
+      </Group>
+
+      <section className="settings-group" aria-label="Konto">
+        <div className="card settings-card">
+          <Row label="Abmelden" value={email || undefined} onClick={signOut} />
         </div>
-      )}
-      <Row
-        label="Kosten diesen Monat"
-        note={costNote || (month ? `${month.answers} ${month.answers === 1 ? "Antwort" : "Antworten"}, Preise laut Anthropic` : undefined)}
-        value={month ? usd(month.cost) : "…"}
-      />
-      <PushRows />
-    </Group>
+      </section>
+    </>
   );
 }
 
