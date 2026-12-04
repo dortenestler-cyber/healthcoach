@@ -1,0 +1,459 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { isoDay } from "@/lib/dates";
+import { loadInsightData } from "@/lib/insightData";
+import { cycleToday } from "@/lib/cycle";
+import { stats } from "@/lib/garmin";
+import { daysAgo } from "@/lib/dates";
+import {
+  ANSTRENGUNG, fmtKg, gewichtText, istKettlebell, vorschlag, volumen,
+  type Vorschlag, type Workout,
+} from "@/lib/kraft";
+import ChipWahl from "@/components/ui/ChipWahl";
+import Icon from "@/components/ui/Icon";
+import Tastenblock, { type Feld } from "@/components/training/kraft/Tastenblock";
+import { useBibliothek, sucheTreffer, geraetText, type Uebung as BibUebung } from "@/lib/uebungen";
+import { UebungsBlatt, UebungsMini, useUebungsBlatt } from "@/components/training/kraft/UebungsBild";
+
+type Satz = { id?: string; kg: number; reps: number; rpe: number | null; done: boolean };
+type Uebung = { name: string; kb: boolean; pair: boolean; zielReps: number; sets: Satz[]; letzte: string | null; vorschlag: Vorschlag | null };
+
+const lsGet = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ohne Speicher weiter */ } };
+
+// Ton: der Tipp auf „Satz abhaken“ schaltet Audio frei. Pausenende = Endzeit, kein Zählen im Hintergrund.
+function useTon() {
+  const ctx = useRef<AudioContext | null>(null);
+  const freischalten = useCallback(() => {
+    try {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      ctx.current ??= new AC();
+      if (ctx.current.state === "suspended") void ctx.current.resume();
+    } catch { /* kein Ton */ }
+  }, []);
+  const piep = useCallback((laut: boolean) => {
+    const c = ctx.current;
+    if (!c) return;
+    [0, 0.25, 0.5].forEach((t) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.frequency.value = 880;
+      g.gain.value = laut ? 0.6 : 0.15;
+      o.connect(g).connect(c.destination);
+      o.start(c.currentTime + t);
+      o.stop(c.currentTime + t + 0.15);
+    });
+  }, []);
+  return { freischalten, piep };
+}
+
+export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onEnde: (abgebrochen?: boolean) => void }) {
+  const sb = supabase();
+  const [uebungen, setUebungen] = useState<Uebung[]>([]);
+  const [idx, setIdx] = useState(0);
+  const [edit, setEdit] = useState<{ s: number; feld: Feld } | null>(null);
+  const [fehler, setFehler] = useState("");
+  const [warum, setWarum] = useState(false);
+  const [neu, setNeu] = useState(false);
+  const [abschluss, setAbschluss] = useState(false);
+  const [anstrengung, setAnstrengung] = useState<number | null>(null);
+  const [notiz, setNotiz] = useState("");
+  const [jetzt, setJetzt] = useState(Date.now());
+  const [pauseBis, setPauseBis] = useState<number | null>(null);
+  const [pauseS, setPauseS] = useState(Number(lsGet("kraft-pause", "90")));
+  const [ton, setTon] = useState(lsGet("kraft-ton", "leise"));
+  const [proSatz, setProSatz] = useState(lsGet("kraft-rpe-satz", "aus") === "an");
+  const [optionen, setOptionen] = useState(false);
+  const bild = useUebungsBlatt();
+  const gemeldet = useRef(false);
+  const { freischalten, piep } = useTon();
+  const [erholung, setErholung] = useState<string | null>(null);
+  const [phase, setPhase] = useState<import("@/lib/cycle").Phase | null>(null);
+
+  // Erholung heute und Zyklusphase für den Vorschlag (nur Hinweis)
+  useEffect(() => {
+    (async () => {
+      try {
+        const client = supabase();
+        if (client) {
+          const { data } = await client.from("garmin_daily").select("day, hrv_last_night, bb_max").gte("day", isoDay(daysAgo(29))).order("day");
+          const rows = (data ?? []) as { day: string; hrv_last_night: number | null; bb_max: number | null }[];
+          const latest = rows[rows.length - 1];
+          const hrv = stats(rows.slice(0, -1).map((r) => r.hrv_last_night).filter((v): v is number => v !== null));
+          if (latest && latest.day >= isoDay(daysAgo(1))) {
+            if (latest.bb_max !== null && latest.bb_max < 40) setErholung(`Body Battery nur ${latest.bb_max}`);
+            else if (latest.hrv_last_night !== null && hrv && hrv.sd > 0 && latest.hrv_last_night < hrv.mean - hrv.sd) setErholung(`HRV ${latest.hrv_last_night} ms, unter deinem Normalbereich`);
+          }
+        }
+        const d = await loadInsightData();
+        if (d) setPhase(cycleToday(isoDay(), d.diary).phase);
+      } catch { /* ohne Hinweis weiter */ }
+    })();
+  }, []);
+
+  // Wach bleiben, solange die Einheit läuft (iOS ab 18.4 in der Home-Bildschirm-App)
+  useEffect(() => {
+    let lock: { release: () => Promise<void> } | null = null;
+    const an = async () => {
+      try {
+        const nav = navigator as unknown as { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
+        lock = (await nav.wakeLock?.request("screen")) ?? null;
+      } catch { /* nicht verfügbar */ }
+    };
+    an();
+    const sichtbar = () => { if (document.visibilityState === "visible") an(); };
+    document.addEventListener("visibilitychange", sichtbar);
+    return () => { document.removeEventListener("visibilitychange", sichtbar); lock?.release().catch(() => {}); };
+  }, []);
+
+  // Uhr der Einheit und der Pause
+  useEffect(() => {
+    const t = setInterval(() => setJetzt(Date.now()), 500);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    if (pauseBis && jetzt >= pauseBis && !gemeldet.current) {
+      gemeldet.current = true;
+      if (ton !== "aus") piep(ton === "laut");
+    }
+  }, [jetzt, pauseBis, ton, piep]);
+
+  // Übung laden: letzte Werte vorbelegen, Vorschlag berechnen
+  const uebungLaden = useCallback(async (name: string, kb: boolean, pairStart: boolean, sets: number, reps: number, kg: number): Promise<Uebung> => {
+    let vorSets: Satz[] | null = null;
+    let letzte: string | null = null;
+    let v: Vorschlag | null = null;
+    let pair = pairStart;
+    if (sb) {
+      const { data } = await sb.from("workout_sets").select("workout_id, set_no, weight_kg, reps, rpe, pair, done_at").eq("exercise", name).not("done_at", "is", null).neq("workout_id", workout.id).order("done_at", { ascending: false }).limit(40);
+      const rows = (data ?? []) as { workout_id: string; set_no: number; weight_kg: number; reps: number; rpe: number | null; pair: boolean }[];
+      if (rows.length) {
+        const erste = rows[0].workout_id;
+        const letzteRows = rows.filter((r) => r.workout_id === erste).sort((a, b) => a.set_no - b.set_no);
+        pair = letzteRows[0].pair;
+        vorSets = letzteRows.map((r) => ({ kg: Number(r.weight_kg), reps: r.reps, rpe: r.rpe, done: false }));
+        letzte = `Letztes Mal ${gewichtText(Number(letzteRows[0].weight_kg), pair)} × ${letzteRows[0].reps}`;
+        const ids = Array.from(new Set(rows.map((r) => r.workout_id))).slice(0, 3);
+        const { data: ws } = await sb.from("workouts").select("id, effort").in("id", ids);
+        const effort = new Map(((ws ?? []) as { id: string; effort: number | null }[]).map((w) => [w.id, w.effort]));
+        v = vorschlag({ exercise: name, kb, pair, zielReps: letzteRows[0].reps, verlauf: rows.map((r) => ({ workout_id: r.workout_id, weight_kg: Number(r.weight_kg), reps: r.reps, rpe: r.rpe })), effort, schwachErholung: erholung, phase });
+      }
+    }
+    const start = vorSets ?? Array.from({ length: sets }, () => ({ kg, reps, rpe: null, done: false }));
+    // Bei Vorschlag mit höherem Gewicht die offenen Sätze damit vorbelegen
+    const belegt = v && vorSets ? start.map((s) => ({ ...s, kg: v!.kg })) : start;
+    return { name, kb, pair, zielReps: belegt[0]?.reps ?? reps, sets: belegt, letzte, vorschlag: v };
+  }, [sb, workout.id, erholung, phase]);
+
+  // Gespeicherte Einheit wieder aufnehmen oder mit Startübungen beginnen
+  useEffect(() => {
+    if (!sb) return;
+    (async () => {
+      const { data } = await sb.from("workout_sets").select("*").eq("workout_id", workout.id).order("pos").order("set_no");
+      const rows = (data ?? []) as { id: string; exercise: string; pos: number; set_no: number; weight_kg: number; reps: number; pair: boolean; rpe: number | null; done_at: string | null }[];
+      if (rows.length) {
+        const map = new Map<string, Uebung>();
+        for (const r of rows) {
+          const kb = istKettlebell(r.exercise);
+          const u = map.get(r.exercise) ?? { name: r.exercise, kb, pair: r.pair, zielReps: r.reps, sets: [], letzte: null, vorschlag: null };
+          u.sets.push({ id: r.id, kg: Number(r.weight_kg), reps: r.reps, rpe: r.rpe, done: !!r.done_at });
+          map.set(r.exercise, u);
+        }
+        setUebungen(Array.from(map.values()));
+      } else if (workout.template_id) {
+        // Neue Einheit aus einer Vorlage: Übungen mit Zielwerten, letzte Werte und Vorschlag kommen aus dem Verlauf
+        const { data: t } = await sb.from("workout_templates").select("items").eq("id", workout.template_id).maybeSingle();
+        const items = ((t as { items?: { exercise: string; sets: number; reps: number; kg: number; pair: boolean }[] } | null)?.items ?? []).slice(0, 30);
+        const geladen: Uebung[] = [];
+        for (const it of items) geladen.push(await uebungLaden(it.exercise, istKettlebell(it.exercise), !!it.pair, it.sets, it.reps, it.kg));
+        if (geladen.length) setUebungen(geladen);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sb, workout.id]);
+
+  const aktiv = uebungen[idx];
+
+  const hinzufuegen = async (u: { name: string; kb?: boolean; pair?: boolean; sets?: number; reps?: number; kg?: number }) => {
+    const def = { kb: true, pair: false, sets: 3, reps: 10, kg: 8, ...u };
+    const e = await uebungLaden(def.name, def.kb, def.pair, def.sets, def.reps, def.kg);
+    setUebungen((x) => [...x, e]);
+    setIdx(uebungen.length);
+    setNeu(false);
+  };
+
+  const speichereSatz = async (ex: Uebung, exIdx: number, sIdx: number, s: Satz) => {
+    if (!sb) return s;
+    const row = { workout_id: workout.id, exercise: ex.name, pos: exIdx, set_no: sIdx + 1, weight_kg: s.kg, reps: s.reps, pair: ex.pair, rpe: s.rpe, done_at: new Date().toISOString() };
+    if (s.id) {
+      const { error } = await sb.from("workout_sets").update(row).eq("id", s.id);
+      if (error) setFehler("Satz konnte nicht gespeichert werden: " + error.message);
+      return s;
+    }
+    const { data, error } = await sb.from("workout_sets").insert(row).select("id").single();
+    if (error) setFehler("Satz konnte nicht gespeichert werden: " + error.message);
+    return { ...s, id: (data as { id: string } | null)?.id };
+  };
+
+  const setzeSatz = (sIdx: number, patch: Partial<Satz>) =>
+    setUebungen((all) => all.map((u, i) => (i !== idx ? u : { ...u, sets: u.sets.map((s, j) => (j === sIdx ? { ...s, ...patch } : s)) })));
+
+  // Wert geändert: bei schon abgehaktem Satz sofort mitspeichern
+  const wertAendern = (sIdx: number, feld: Feld, v: number) => {
+    const patch: Partial<Satz> = feld === "kg" ? { kg: v } : feld === "reps" ? { reps: Math.round(v) } : { rpe: v >= 1 && v <= 10 ? Math.round(v) : null };
+    setzeSatz(sIdx, patch);
+  };
+  useEffect(() => {
+    // abgehakte Sätze nach Änderung nachspeichern (leicht verzögert)
+    if (!aktiv) return;
+    const t = setTimeout(() => {
+      aktiv.sets.forEach((s, i) => { if (s.done && s.id) void speichereSatz(aktiv, idx, i, s); });
+    }, 600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aktiv?.sets.map((s) => `${s.kg}-${s.reps}-${s.rpe}`).join("|"), aktiv?.pair]);
+
+  const abhaken = async (sIdx: number) => {
+    freischalten();
+    if (!aktiv) return;
+    const s = aktiv.sets[sIdx];
+    if (s.done) {
+      if (s.id && sb) await sb.from("workout_sets").delete().eq("id", s.id);
+      setzeSatz(sIdx, { done: false, id: undefined });
+      return;
+    }
+    const gespeichert = await speichereSatz(aktiv, idx, sIdx, s);
+    setzeSatz(sIdx, { done: true, id: gespeichert.id });
+    gemeldet.current = false;
+    setPauseBis(Date.now() + pauseS * 1000);
+    setEdit(null);
+  };
+
+  const satzDazu = () => {
+    if (!aktiv) return;
+    const l = aktiv.sets[aktiv.sets.length - 1];
+    setUebungen((all) => all.map((u, i) => (i !== idx ? u : { ...u, sets: [...u.sets, { kg: l?.kg ?? 0, reps: l?.reps ?? 10, rpe: null, done: false }] })));
+  };
+
+  const paarUmschalten = () => {
+    setUebungen((all) => all.map((u, i) => (i !== idx ? u : { ...u, pair: !u.pair })));
+  };
+
+  const beenden = async () => {
+    if (!sb) return;
+    const { error } = await sb.from("workouts").update({ ended_at: new Date().toISOString(), effort: anstrengung, note: notiz.trim() || null }).eq("id", workout.id);
+    if (error) return setFehler("Einheit konnte nicht gespeichert werden: " + error.message);
+    onEnde();
+  };
+
+  const verwerfen = async () => {
+    if (!sb) return;
+    await sb.from("workouts").delete().eq("id", workout.id);
+    onEnde(true);
+  };
+
+  const erledigt = useMemo(() => uebungen.flatMap((u) => u.sets.filter((s) => s.done).map((s) => ({ weight_kg: s.kg, reps: s.reps, pair: u.pair }))), [uebungen]);
+  const dauerMin = Math.max(0, Math.round((jetzt - new Date(workout.started_at).getTime()) / 60000));
+  const rest = pauseBis ? Math.max(0, Math.ceil((pauseBis - jetzt) / 1000)) : null;
+  const restText = rest === null ? "" : `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`;
+  const bearbeitet = edit && aktiv ? aktiv.sets[edit.s] : null;
+  const KB_SCHRITT = aktiv?.kb ? 2 : 2.5;
+
+  if (abschluss) {
+    return (
+      <>
+        <section className="card">
+          <div className="card-row">
+            <h2>Geschafft</h2>
+            <span className="meta">{dauerMin} min</span>
+          </div>
+          <div className="kraft-zahlen">
+            <div><span className="eyebrow">Volumen</span><strong className="value-big">{Math.round(volumen(erledigt)).toLocaleString("de-DE")} kg</strong></div>
+            <div><span className="eyebrow">Sätze</span><strong className="value-big">{erledigt.length}</strong></div>
+          </div>
+        </section>
+        <section className="card">
+          <h2>Wie anstrengend war das Training?</h2>
+          <div className="kraft-skala" role="radiogroup" aria-label="Anstrengung von 1 bis 10">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+              <button key={n} type="button" role="radio" aria-checked={anstrengung === n} className="pill" onClick={() => setAnstrengung(n)}>{n}</button>
+            ))}
+          </div>
+          <span className="meta">{anstrengung ? ANSTRENGUNG[anstrengung] : "1 = sehr leicht, 10 = nichts ging mehr"}</span>
+        </section>
+        <section className="card">
+          <h2>Notiz</h2>
+          <textarea className="input" rows={2} value={notiz} onChange={(e) => setNotiz(e.target.value)} aria-label="Notiz zur Einheit" />
+        </section>
+        {fehler && <p className="alert">{fehler}</p>}
+        <div className="footer-links left">
+          <button type="button" className="btn btn-dark" onClick={beenden}>Speichern</button>
+          <button type="button" className="btn btn-link" onClick={() => setAbschluss(false)}>Zurück</button>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="card-row kraft-kopf">
+        <div>
+          <span className="eyebrow">{workout.name ?? "Krafttraining"}</span>
+          <strong className="kraft-timer">{dauerMin} min</strong>
+        </div>
+        <button type="button" className="btn btn-link" onClick={() => setOptionen(!optionen)}>Optionen</button>
+      </div>
+
+      {optionen && (
+        <section className="card">
+          <span className="eyebrow">Pause</span>
+          <ChipWahl label="Pausenlänge" optionen={[60, 90, 120, 180].map((s) => ({ key: String(s), label: `${s / 60 >= 1 && s % 60 === 0 ? s / 60 + " min" : s + " s"}` }))} gewaehlt={[String(pauseS)]} onChange={(g) => { if (g[0]) { setPauseS(Number(g[0])); lsSet("kraft-pause", g[0]); } }} />
+          <span className="eyebrow">Ton am Pausenende</span>
+          <ChipWahl label="Ton" optionen={[{ key: "aus", label: "Aus" }, { key: "leise", label: "Leise" }, { key: "laut", label: "Laut" }]} gewaehlt={[ton]} onChange={(g) => { if (g[0]) { setTon(g[0]); lsSet("kraft-ton", g[0]); freischalten(); if (g[0] !== "aus") piep(g[0] === "laut"); } }} />
+          <span className="eyebrow">Anstrengung je Satz</span>
+          <ChipWahl label="Anstrengung je Satz" optionen={[{ key: "aus", label: "Nur am Ende" }, { key: "an", label: "Auch je Satz" }]} gewaehlt={[proSatz ? "an" : "aus"]} onChange={(g) => { if (g[0]) { setProSatz(g[0] === "an"); lsSet("kraft-rpe-satz", g[0]); } }} />
+        </section>
+      )}
+
+      {uebungen.length > 1 && (
+        <ChipWahl label="Übung" optionen={uebungen.map((u, i) => ({ key: String(i), label: u.name }))} gewaehlt={[String(idx)]} onChange={(g) => { if (g[0]) { setIdx(Number(g[0])); setEdit(null); } }} />
+      )}
+
+      {!aktiv && (
+        <section className="card">
+          <h2>Erste Übung wählen</h2>
+          <UebungsWahl vorhanden={[]} onWahl={hinzufuegen} />
+        </section>
+      )}
+
+      {aktiv && (
+        <section className="card">
+          <div className="card-row">
+            <div className="card-row">
+              <UebungsMini b={{ name: aktiv.name, geraet: aktiv.kb ? "kettlebell" : undefined }} onClick={() => bild.oeffnen({ name: aktiv.name, geraet: aktiv.kb ? "kettlebell" : undefined })} />
+              <h2>{aktiv.name}</h2>
+            </div>
+            {aktiv.kb && (
+              <button type="button" className="pill pill-sm" aria-pressed={aktiv.pair} onClick={paarUmschalten}>Paar</button>
+            )}
+          </div>
+          {aktiv.letzte && <span className="meta">{aktiv.letzte}</span>}
+          <div className={proSatz ? "kraft-satz kraft-satz-kopf kraft-mit-rpe" : "kraft-satz kraft-satz-kopf"}>
+            <span>Satz</span><span>{aktiv.pair ? "kg je Bell" : "kg"}</span><span>Wdh.</span>{proSatz && <span>Anstr.</span>}<span />
+          </div>
+          {aktiv.sets.map((s, i) => (
+            <div key={i} className={proSatz ? "kraft-satz kraft-mit-rpe" : "kraft-satz"}>
+              <span className="meta">{i + 1}</span>
+              <button type="button" className={edit?.s === i && edit.feld === "kg" ? "kraft-feld an" : "kraft-feld"} onClick={() => setEdit({ s: i, feld: "kg" })} aria-label={`Gewicht Satz ${i + 1}`}>{s.kg > 0 ? fmtKg(s.kg) : "0"}</button>
+              <button type="button" className={edit?.s === i && edit.feld === "reps" ? "kraft-feld an" : "kraft-feld"} onClick={() => setEdit({ s: i, feld: "reps" })} aria-label={`Wiederholungen Satz ${i + 1}`}>{s.reps}</button>
+              {proSatz && <button type="button" className={edit?.s === i && edit.feld === "rpe" ? "kraft-feld an" : "kraft-feld"} onClick={() => setEdit({ s: i, feld: "rpe" })} aria-label={`Anstrengung Satz ${i + 1}`}>{s.rpe ?? "–"}</button>}
+              <button type="button" className={s.done ? "kraft-haken an" : "kraft-haken"} aria-label={s.done ? `Satz ${i + 1} zurücknehmen` : `Satz ${i + 1} abhaken`} aria-pressed={s.done} onClick={() => abhaken(i)}>
+                <Icon name="haken" size={18} />
+              </button>
+            </div>
+          ))}
+          <button type="button" className="btn btn-quiet" onClick={satzDazu}>+ Satz</button>
+        </section>
+      )}
+
+      {rest !== null && (
+        <section className="card kraft-pause">
+          <div className="card-row">
+            <div>
+              <span className="eyebrow">Pause</span>
+              <strong className="kraft-timer">{rest === 0 ? "Weiter" : restText}</strong>
+            </div>
+            <button type="button" className="btn btn-link" onClick={() => setPauseBis(null)}>Ausblenden</button>
+          </div>
+          <div className="kraft-balken"><i style={{ width: `${rest === 0 ? 100 : Math.min(100, 100 - (rest / pauseS) * 100)}%` }} /></div>
+        </section>
+      )}
+
+      {aktiv?.vorschlag && (
+        <section className="card">
+          <div className="card-row">
+            <div>
+              <span className="eyebrow">Vorschlag Coach</span>
+              <div className="row-strong">{aktiv.vorschlag.text}</div>
+            </div>
+            <button type="button" className="pill pill-sm" aria-expanded={warum} onClick={() => setWarum(!warum)}>Warum?</button>
+          </div>
+          {warum && aktiv.vorschlag.gruende.map((g) => <p key={g} className="meta">{g}</p>)}
+          {aktiv.vorschlag.kg !== aktiv.sets[0]?.kg && !aktiv.sets.some((s) => s.done) && (
+            <button type="button" className="btn btn-soft" onClick={() => setUebungen((all) => all.map((u, i) => (i !== idx ? u : { ...u, sets: u.sets.map((s) => ({ ...s, kg: u.vorschlag!.kg })) })))}>Übernehmen</button>
+          )}
+        </section>
+      )}
+
+      {neu ? (
+        <section className="card">
+          <h2>Übung hinzufügen</h2>
+          <UebungsWahl vorhanden={uebungen.map((x) => x.name)} onWahl={hinzufuegen} />
+          <EigeneUebung onAdd={(n) => hinzufuegen({ name: n })} />
+        </section>
+      ) : (
+        <button type="button" className="btn btn-quiet" onClick={() => setNeu(true)}>+ Übung</button>
+      )}
+
+      {fehler && <p className="alert">{fehler}</p>}
+
+      <div className="footer-links left kraft-unten">
+        <button type="button" className="btn btn-dark" onClick={() => { setEdit(null); setAbschluss(true); }} disabled={!erledigt.length}>Beenden</button>
+        <button type="button" className="btn btn-link" onClick={verwerfen}>Verwerfen</button>
+      </div>
+
+      <UebungsBlatt b={bild.b} offen={!!bild.b} onClose={bild.schliessen} />
+
+      {edit && bearbeitet && aktiv && (
+        <Tastenblock
+          feld={edit.feld}
+          wert={edit.feld === "kg" ? bearbeitet.kg : edit.feld === "reps" ? bearbeitet.reps : bearbeitet.rpe ?? 0}
+          schritt={KB_SCHRITT}
+          vorher={edit.s > 0 ? (edit.feld === "kg" ? aktiv.sets[edit.s - 1].kg : edit.feld === "reps" ? aktiv.sets[edit.s - 1].reps : aktiv.sets[edit.s - 1].rpe) : null}
+          onChange={(v) => wertAendern(edit.s, edit.feld, v)}
+          onFeld={(f) => setEdit({ s: edit.s, feld: f === "rpe" && !proSatz ? "kg" : f })}
+          onFertig={() => setEdit(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function EigeneUebung({ onAdd }: { onAdd: (n: string) => void }) {
+  const [n, setN] = useState("");
+  return (
+    <div className="card-row">
+      <input className="input" value={n} onChange={(e) => setN(e.target.value)} placeholder="Eigene Übung" aria-label="Name der eigenen Übung" />
+      <button type="button" className="btn btn-soft" disabled={!n.trim()} onClick={() => { onAdd(n.trim()); setN(""); }}>Hinzufügen</button>
+    </div>
+  );
+}
+
+
+const STANDARD_KG: Record<string, number> = { kettlebell: 12, kurzhantel: 10, langhantel: 20, koerper: 0 };
+
+// Übung aus der Bibliothek wählen: Favoriten zuerst, Suche über alle
+function UebungsWahl({ vorhanden, onWahl }: { vorhanden: string[]; onWahl: (u: { name: string; kb: boolean; pair: boolean; sets: number; reps: number; kg: number }) => void }) {
+  const { liste } = useBibliothek();
+  const [q, setQ] = useState("");
+  const treffer = liste
+    .filter((u) => !u.ausgeblendet && !vorhanden.includes(u.name))
+    .filter((u) => (q.trim() ? sucheTreffer(u, q) : u.favorit))
+    .sort((a, b) => Number(b.favorit) - Number(a.favorit) || a.name.localeCompare(b.name, "de"))
+    .slice(0, 12);
+  const wahl = (u: BibUebung) => onWahl({ name: u.name, kb: u.geraet === "kettlebell", pair: false, sets: 3, reps: /swing/i.test(u.name) ? 15 : 10, kg: STANDARD_KG[u.geraet] ?? 0 });
+  return (
+    <>
+      <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Übung suchen" aria-label="Übung suchen" />
+      <div className="chips">
+        {treffer.map((u) => (
+          <button key={u.key} type="button" className="pill" onClick={() => wahl(u)}>{u.name} · {geraetText(u)}</button>
+        ))}
+      </div>
+      {!q.trim() && treffer.length === 0 && <span className="meta">Noch keine Favoriten. Suche eine Übung oder markiere Favoriten unter Übungen.</span>}
+    </>
+  );
+}

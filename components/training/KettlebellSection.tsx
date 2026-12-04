@@ -10,6 +10,7 @@ import Zielkarte from "@/components/training/Zielkarte";
 import { fromIso, KB_TEMPLATE, kgText, planWeek, targetKg, type KbItem, type KbPlan, type KbSet } from "@/lib/training";
 import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
+import { UebungsBlatt, UebungsMini, useUebungsBlatt } from "@/components/training/kraft/UebungsBild";
 
 type Entry = { reps: number; kg: number; done: boolean };
 
@@ -22,6 +23,7 @@ export default function KettlebellSection() {
   const [log, setLog] = useState<Record<string, Entry[]> | null>(null);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
+  const bild = useUebungsBlatt();
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -177,7 +179,9 @@ export default function KettlebellSection() {
           items.map((it) => (
             <div key={it.id} className="stack list-line">
               <div className="card-row">
-                <span className="row-strong">{it.exercise}</span>
+                <span className="row-strong">
+                  <UebungsMini b={{ name: it.exercise }} onClick={() => bild.oeffnen({ name: it.exercise })} /> {it.exercise}
+                </span>
                 <span className="meta">
                   {it.sets} × {it.reps}{it.per_side ? " je Seite" : ""} · {kgText(targetKg(it, plan, lighter))}
                 </span>
@@ -270,6 +274,8 @@ export default function KettlebellSection() {
           ))}
         </div>
       </section>
+
+      <UebungsBlatt b={bild.b} offen={!!bild.b} onClose={bild.schliessen} />
 
       <button type="button" className="btn btn-link center-link" onClick={() => sb.from("kb_plans").update({ active: false }).eq("id", plan.id).then(() => load())}>
         Plan beenden

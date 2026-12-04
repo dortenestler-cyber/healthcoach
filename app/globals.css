@@ -3817,3 +3817,57 @@ button.plan-zelle { cursor: pointer; }
 .settings-fold > summary::-webkit-details-marker { display: none; }
 .settings-fold[open] > summary { margin-bottom: 12px; }
 .settings-fold[open] > summary .settings-chevron { transform: rotate(180deg); }
+
+/* Krafttraining loggen (Konzept docs/konzept-krafttraining-log.md) */
+.kraft-kopf { align-items: flex-end; }
+.kraft-timer { display: block; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kraft-zahlen { display: flex; gap: 24px; margin: 8px 0; }
+.kraft-zahlen > div { display: flex; flex-direction: column; }
+.kraft-satz { display: grid; grid-template-columns: 28px 1fr 1fr 48px; gap: 8px; align-items: center; padding: 4px 0; }
+.kraft-satz.kraft-mit-rpe { grid-template-columns: 28px 1fr 1fr 1fr 48px; }
+.kraft-satz-kopf { font-size: var(--fs-small); color: var(--muted); padding-bottom: 0; }
+.kraft-feld {
+  min-height: 48px; border-radius: var(--radius-control); border: 0; background: var(--card-2); color: var(--text);
+  font: inherit; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.kraft-feld.an { background: var(--training-bg); outline: 1.5px solid var(--training); }
+.kraft-haken {
+  width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--fill); color: var(--muted);
+  display: grid; place-items: center;
+}
+.kraft-haken.an { background: var(--recovery-bg); color: var(--recovery-fg); }
+.kraft-skala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0; }
+.kraft-balken { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; margin-top: 10px; }
+.kraft-balken i { display: block; height: 100%; background: var(--training); transition: width 0.5s linear; }
+.kraft-unten { padding-bottom: 8px; }
+.kraft-pad {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--card);
+  border-radius: 28px 28px 0 0; padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line-soft); max-width: 640px; margin: 0 auto;
+}
+.kraft-pad-wert { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kraft-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.kraft-keys button {
+  min-height: 52px; border: 0; border-radius: 14px; background: var(--card-2); color: var(--text);
+  font: inherit; font-size: 20px; font-weight: 600;
+}
+.kraft-keys .kraft-key-s { background: var(--fill); color: var(--text-2); font-size: 14px; }
+.kraft-keys .kraft-key-ok { background: var(--text); color: var(--bg); }
+.kraft-keys button:disabled { opacity: 0.4; }
+
+/* Übungs-Piktogramme */
+.uebung-mini { width: 48px; height: 48px; border: 0; border-radius: var(--radius-control); background: var(--card-2); display: grid; place-items: center; flex: none; }
+.uebung-paar { display: flex; justify-content: space-around; gap: 8px; margin: 8px 0; }
+.uebung-paar figure { margin: 0; text-align: center; }
+.kraft-import-zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.kraft-import-zeile label { display: flex; flex-direction: column; gap: 2px; width: 72px; }
+
+/* Übungsbibliothek */
+.uebung-suche { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.uebung-suche .input { flex: 1; }
+.uebung-zeile { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.uebung-zeile:first-of-type { border-top: 0; }
+.uebung-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 4px 0; min-height: 44px; justify-content: center; }
+.uebung-stern { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; flex: none; }
+.uebung-stern.an { color: var(--training-fg); }
+.uebung-stern.an svg { fill: currentColor; }

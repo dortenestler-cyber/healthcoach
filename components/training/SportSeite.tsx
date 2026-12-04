@@ -20,6 +20,12 @@ export default function SportSeite({ slug }: { slug: keyof typeof SEITEN }) {
     <>
       <Link href="/training" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Training</Link>
       <PageHead title={s.titel} tone="training" kalender="training" />
+      {slug === "kettlebell" && (
+        <Link href="/training/kraft" className="card card-link-row" aria-label="Krafttraining loggen">
+          <b>Krafttraining loggen</b>
+          <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
+        </Link>
+      )}
       {s.inhalt}
     </>
   );

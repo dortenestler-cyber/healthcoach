@@ -119,6 +119,10 @@ export default function TrainingView({ initial }: { initial: string }) {
             <b>Trainingsplan</b>
             <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
           </Link>
+          <Link href="/training/kraft" className="card card-link-row" aria-label="Krafttraining loggen">
+            <b>Krafttraining loggen</b>
+            <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
+          </Link>
           {sportarten.length > 0 && (
             <section className="card" aria-label="Deine Sportarten">
               <h2>Deine Sportarten</h2>
