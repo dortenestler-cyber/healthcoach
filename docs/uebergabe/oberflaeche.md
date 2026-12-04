@@ -1,6 +1,10 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+## Einstellungen aufgeräumt (4.12., PR)
+- Hauptseite `components/SettingsView.tsx` ist eine Liste mit Wert je Zeile, gelber Block oben nur bei Garmin-Warnung. Neue Unterseiten `profil`, `wasser`, `coach`, `mitteilungen`, `garmin` unter `app/einstellungen/`. Garmin vereint Status (`lib/garminCheck.ts`), Uhr-Schlüssel und eingeklappte Hilfe; `/uhr`, `/einstellungen/check`, `/einstellungen/anleitungen` leiten dorthin um (`next.config.ts`). Nutzung steht unter Export & Backup.
+- Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`. Konzept: Projektordner `einstellungen-aufgeraeumt/`.
+
 ## Regentropfen auf Glas (4.12., Entwurfs-PR)
 - `components/RegenTropfen.tsx`: Canvas im Wetter-Hintergrund nur bei Regen (ersetzt die Regenstriche). Tropfen perlen an, 8 laufen langsam herunter mit sehr feiner Spur, nach ca. 9 s Stillstand, bei „Bewegung reduzieren“ sofort Endzustand. Vorlage: `regentropfen/mockup.png` (Variante B, Spuren dezenter).
 - Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`. Leistung und Safari offen.

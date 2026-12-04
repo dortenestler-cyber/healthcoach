@@ -67,7 +67,7 @@ export default function DataView() {
         <Row label="Sicherung herunterladen" note="Alle deine Daten als eine JSON-Datei" onClick={busy ? undefined : backup} />
         <Row label="Sicherung wiederherstellen" note="JSON-Datei auswählen" onClick={busy ? undefined : () => file.current?.click()} />
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={restore} />
-        <p className="settings-note">Die Schlüssel der Uhr sind nicht in der Sicherung. Nach dem Wiederherstellen legst du sie unter „Uhr verbinden“ neu an.</p>
+        <p className="settings-note">Die Schlüssel der Uhr sind nicht in der Sicherung. Nach dem Wiederherstellen legst du sie unter „Garmin“ neu an.</p>
       </Group>
       <Group title="Tabelle als CSV">
         <div className="settings-row">
@@ -81,6 +81,9 @@ export default function DataView() {
           </select>
         </div>
         <Row label="CSV herunterladen" note="Mit Semikolon getrennt, öffnet direkt in Numbers und Excel" onClick={busy ? undefined : csv} />
+      </Group>
+      <Group title="Auf diesem Gerät">
+        <Row label="Nutzung" href="/einstellungen/nutzung" />
       </Group>
       {(busy || msg) && (
         <p className="settings-note" role="status">

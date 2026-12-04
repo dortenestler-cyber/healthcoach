@@ -21,7 +21,7 @@ function newToken(): string {
 }
 
 // Uhr verbinden: eigener Schlüssel für die Fenix, nur der Hash wird gespeichert
-export default function UhrView() {
+export default function UhrView({ embedded = false }: { embedded?: boolean } = {}) {
   const [tokens, setTokens] = useState<Token[]>([]);
   const [fresh, setFresh] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -88,8 +88,8 @@ export default function UhrView() {
 
   return (
     <>
-      <Link href="/" className="back-link"><Icon name="zurueck" size={16} /> Heute</Link>
-      <PageHead title="Uhr verbinden" />
+      {!embedded && <Link href="/" className="back-link"><Icon name="zurueck" size={16} /> Heute</Link>}
+      {!embedded && <PageHead title="Uhr verbinden" />}
       {error && <p className="alert">{error}</p>}
 
       {fresh && (
