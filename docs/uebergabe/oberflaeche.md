@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Figuren für alle übrigen Übungen (4.12., PR, keine Migration)
+- Neue Datei `lib/freiFiguren.ts`: 105 Figuren (Start und Ende, Haltungen nur einmal) für Körpergewicht, Kurzhantel, Langhantel, Kettlebell und die Karate-Kraftübungen. Zuordnung Name → Figur in `FREI_BILD` (mit `gerät|Name` für Abweichungen, z. B. Langhantel-Kniebeuge mit Stange im Nacken), eingebunden in `lib/uebungenKatalog.ts`. Gleiche Bewegungen teilen sich eine Figur.
+- Das Gewicht in der Hand wird je Gerät gezeichnet (Kettlebell, Kurzhantel als Punkt, Langhantel als Scheibe), Körpergewicht ohne. Neu in `Pose`: zweiter Arm (`e2`, `a2`, `bell2`) für Vorderansichten.
+- Stand: 269 von 269 Übungen der Bibliothek haben eine Figur. Posen sind eine erste Version aus Winkeln, nicht auf dem iPhone geprüft; Korrektur = Winkel in `FREI_FIGUREN`.
+
 ## Figuren für Maschinen und Kabel (4.12., PR, keine Migration)
 - Neue Datei `lib/maschinenFiguren.ts`: 55 Übungen auf 48 Figuren (Start und Ende), Posen aus Winkeln gerechnet, dazu Maschinenteile (Sitz, Lehne, Polster, Griff, Schiene) und das Seil zum Umlenkpunkt. Zuordnung Übung → Figur in `MASCHINEN_BILD` (`lib/uebungenKatalog.ts`), Darstellung in `UebungsBild.tsx` (Teile `m`, Seil `seil`).
 - Posen sind eine erste Version aus der Seitenansicht; Seitheben, Abduktion und Fly sind verkürzt dargestellt. Korrektur = Winkel in `MASCHINEN_FIGUREN`. Nicht auf dem iPhone geprüft.

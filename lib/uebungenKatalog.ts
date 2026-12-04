@@ -1,5 +1,6 @@
 // Startauswahl der Übungsbibliothek: je 50 Übungen für Körpergewicht, Kurzhantel, Langhantel und Kettlebell sowie Maschinen und Kabelzug
 // (Liste von Dodo geprüft, 4. Dez; dazu Maschinen und Kabelzug). Eigene Übungen und Änderungen (Favorit, ausgeblendet, Notiz) stehen in der Tabelle `exercises`.
+import { freiBild } from "@/lib/freiFiguren";
 // Neue Startübungen hier eintragen: Name | Muskelkürzel | optional Bild (Figur in UebungsBild.tsx).
 
 export type Geraet = "koerper" | "kurzhantel" | "langhantel" | "kettlebell" | "maschine" | "kabel";
@@ -339,7 +340,7 @@ const MASCHINEN_BILD: Record<string, string> = {
 const START: KatalogUebung[] = (Object.keys(LISTEN) as Geraet[]).flatMap((g) =>
   LISTEN[g].split("\n").map((zeile) => {
     const [name, m, b] = zeile.split("|");
-    return { key: `${g}-${slug(name)}`, name, geraet: g, muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : MASCHINEN_BILD[`${g}|${name}`] ?? null, karate: null };
+    return { key: `${g}-${slug(name)}`, name, geraet: g, muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : MASCHINEN_BILD[`${g}|${name}`] ?? freiBild(g, name), karate: null };
   }),
 );
 
@@ -351,7 +352,7 @@ export const KATALOG: KatalogUebung[] = (() => {
       const key = `${g}-${slug(name)}`;
       const vorhanden = liste.find((u) => u.key === key);
       if (vorhanden) vorhanden.karate = gruppe;
-      else liste.push({ key, name, geraet: g as Geraet | "sonstiges", muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : null, karate: gruppe });
+      else liste.push({ key, name, geraet: g as Geraet | "sonstiges", muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : freiBild(g, name), karate: gruppe });
     }
   }
   return liste;
