@@ -1,5 +1,5 @@
 # Übergabe · Oberfläche (OF)
-Belegt: frei
+Belegt: Sitzung session_017zWr1UEzqi44ewucV7C2QG · seit 2026-12-04 18:50
 
 ## Plan-Baukasten (4.12., Entwurfs-PR #280, Konzept im Projektordner plan-baukasten/konzept.md)
 - Seite `/training/baukasten` (Link auf Training › Kraft „Plan bauen“), `components/training/baukasten/` (BaukastenView, Bibliothek), Rechnung in `lib/baukasten.ts`, Stile `.bk-*` in globals.css. Neue Abhängigkeit @dnd-kit (core, sortable, utilities).
