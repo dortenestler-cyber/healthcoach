@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { isoDay } from "@/lib/dates";
+import { planePausenPush, stornierePausenPush } from "@/lib/push";
 import { loadInsightData } from "@/lib/insightData";
 import { cycleToday } from "@/lib/cycle";
 import { stats } from "@/lib/garmin";
@@ -221,6 +222,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     if (!aktiv) return;
     const s = aktiv.sets[sIdx];
     if (s.done) {
+      stornierePausenPush();
       if (s.id && sb) await sb.from("workout_sets").delete().eq("id", s.id);
       setzeSatz(sIdx, { done: false, id: undefined });
       return;
@@ -228,7 +230,9 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     const gespeichert = await speichereSatz(aktiv, idx, sIdx, s);
     setzeSatz(sIdx, { done: true, id: gespeichert.id });
     gemeldet.current = false;
-    setPauseBis(Date.now() + pauseS * 1000);
+    const ende = Date.now() + pauseS * 1000;
+    setPauseBis(ende);
+    planePausenPush(ende);
     setEdit(null);
   };
 
@@ -244,6 +248,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
 
   const beenden = async () => {
     if (!sb) return;
+    stornierePausenPush();
     const { error } = await sb.from("workouts").update({ ended_at: new Date().toISOString(), effort: anstrengung, note: notiz.trim() || null }).eq("id", workout.id);
     if (error) return setFehler("Einheit konnte nicht gespeichert werden: " + error.message);
     onEnde();
@@ -251,6 +256,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
 
   const verwerfen = async () => {
     if (!sb) return;
+    stornierePausenPush();
     await sb.from("workouts").delete().eq("id", workout.id);
     onEnde(true);
   };
@@ -366,7 +372,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
               <span className="eyebrow">Pause</span>
               <strong className="kraft-timer">{rest === 0 ? "Weiter" : restText}</strong>
             </div>
-            <button type="button" className="btn btn-link" onClick={() => setPauseBis(null)}>Ausblenden</button>
+            <button type="button" className="btn btn-link" onClick={() => { setPauseBis(null); stornierePausenPush(); }}>Ausblenden</button>
           </div>
           <div className="kraft-balken"><i style={{ width: `${rest === 0 ? 100 : Math.min(100, 100 - (rest / pauseS) * 100)}%` }} /></div>
         </section>

@@ -2,6 +2,12 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-02 · Sitzung: https://claude.ai/code/session_017zWr1UokKQcrMm9FtYMWK1
 
+## Push-Ausbau: Pausenende, Warnungen, Periode verschoben (4.12., Entwurfs-PR, Wunsch der Nutzerin)
+- Migration `20261210090000_push_pause_warnungen`: Schalter `pause_push`, `warn_push`, `periode_push` (alle an), Tabelle `push_geplant` (RLS), pg_cron-Job `health-coach-push-geplant` alle 10 Sekunden, ruft `push` mit `{"action":"geplant"}` nur auf, wenn etwas fällig ist.
+- `push`: Aktion `geplant` (beansprucht jeden Eintrag atomar über `sent_at`, älter als 5 Minuten wird nur abgehakt); `due` ergänzt um Warnungen (Garmin-Schlüssel bei 7/3/1 Tag und abgelaufen, Abruf fehlgeschlagen; je Hinweis einmal, über `coach_hinweise.schluessel`) und Periode verschoben (erwarteter Beginn ≥ 3 Tage überschritten, einmal je Zyklus; Rechnung wie `periodStarts` in `lib/insights.ts`).
+- App: `lib/push.ts` `planePausenPush`/`stornierePausenPush`, aufgerufen in `LiveEinheit`; drei Schalter in Mitteilungen.
+- Ungeprüft: `deno check` (Deno fehlt), `10 seconds` in pg_cron, echte Mitteilung. Wartet auf: Merge, Läufe Migrationen und Funktionen.
+
 ## Uhr-Fassung der Rosette (2.12., Entwurfs-PR, Wunsch der Nutzerin, von der Oberflächen-Sitzung gebaut)
 - `watch` `today`/`compact` liefert `rosette` (Zeichenkette, eine Ziffer 0–9 je Zyklustag bis heute, `-` ohne Daten) und `cycleLen`. Rechnung wie `targetScore` für heute; vergangene Tage ohne Check-in, daher leichte Abweichung zur App. Scheitert sie, bleibt `rosette` null.
 - Zifferblatt: Schalter `rosette` (Garmin Connect, Standard aus), `FaceView.drawRosette` zeichnet einen Strich je Zyklustag am Rand, heute oben, kommende Tage Punkte; Farbmodus Bedeutung = Salbei, sonst Grau, Nacht dimmt.

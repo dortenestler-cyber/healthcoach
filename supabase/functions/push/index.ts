@@ -14,12 +14,14 @@
 //   { action: "due" }   fälligen Tagesstart, Tagesabschluss und Getränke-Erinnerung verschicken (nur Zeitplan, mit x-cron-secret)
 //   (in "due" auch: samstags ab 10 Uhr der Saunahinweis, einmal am Tag; Koffein- und Infekt-Hinweise)
 //   Hinweise werden zusätzlich in coach_hinweise gespeichert (hinweise.ts), die App zeigt sie als Karte
+//   { action: "geplant" }  fällige Einträge aus push_geplant verschicken, z. B. Pausenende beim Krafttraining (alle 10 Sekunden aus pg_cron, nur wenn etwas fällig ist)
+//   (in "due" auch: Warnungen zum Garmin-Schlüssel und Abruf, höchstens ein Hinweis je Art und Tag; Periode verschoben, einmal je Zyklus)
 //   { action: "training" } neue Einheiten melden (garmin-sync nach dem Abruf, mit x-cron-secret)
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { isSaturday, saunaHinweis } from "./sauna.ts";
-import { infektHinweis, koffeinHinweis, mitHinweis, speichern, hinweisUrl } from "./hinweise.ts";
+import { abrufHinweis, infektHinweis, koffeinHinweis, mitHinweis, periodeHinweis, schluesselHinweis, speichern, hinweisUrl } from "./hinweise.ts";
 import { tagesabschluss, tagesstart, trainingMessages } from "./nachrichten.ts";
 
 const cors = {
@@ -30,7 +32,7 @@ const cors = {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; remind_at: string; time_zone: string; checkin_reminder: boolean; last_sent_on: string | null; training_push?: boolean; show_values?: boolean; evening_push?: boolean; evening_at?: string; evening_sent_on?: string | null; drink_push?: boolean; drink_sent_at?: string | null; sauna_push?: boolean; sauna_sent_on?: string | null };
+type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; remind_at: string; time_zone: string; checkin_reminder: boolean; last_sent_on: string | null; training_push?: boolean; show_values?: boolean; evening_push?: boolean; evening_at?: string; evening_sent_on?: string | null; drink_push?: boolean; drink_sent_at?: string | null; sauna_push?: boolean; sauna_sent_on?: string | null; pause_push?: boolean; warn_push?: boolean; periode_push?: boolean };
 
 function serviceKey(): string {
   const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -104,6 +106,8 @@ Deno.serve(async (req) => {
       const lastDrink = new Map<string, string | null>();
       const koffein = new Map<string, Awaited<ReturnType<typeof koffeinHinweis>>>();
       const infekt = new Map<string, Awaited<ReturnType<typeof infektHinweis>> | null>();
+      const warnung = new Map<string, Awaited<ReturnType<typeof abrufHinweis>>[]>();
+      const periode = new Map<string, Awaited<ReturnType<typeof periodeHinweis>> | null>();
       for (const s of (data ?? []) as Sub[]) {
         const tz = safeTz(s.time_zone);
         const today = localDay(tz);
@@ -154,6 +158,31 @@ Deno.serve(async (req) => {
             }
           }
         }
+        // Warnungen (Garmin-Schlüssel, Abruf fehlgeschlagen): zwischen 8 und 21 Uhr, je Hinweis nur beim ersten Mal (gespeichert in coach_hinweise)
+        if (s.warn_push !== false && now >= "08:00" && now < "21:00") {
+          const wk = s.user_id + today + "w";
+          if (!warnung.has(wk)) {
+            const list = [schluesselHinweis(today), await abrufHinweis(admin, s.user_id, today).catch(() => null)].filter((h): h is NonNullable<typeof h> => !!h);
+            warnung.set(wk, list);
+          }
+          for (const wh of warnung.get(wk)!) {
+            const r = await speichern(admin, s.user_id, wh);
+            if (r?.neu && (await send(admin, s, { title: wh.titel, body: wh.text, url: "/?hinweis=" + r.id }))) sent++;
+          }
+        }
+        // Periode verschoben: ab der Tagesstart-Zeit, einmal je Zyklus
+        if (s.periode_push !== false && now >= s.remind_at && now < "20:00") {
+          const pk = s.user_id + today + "p";
+          if (!periode.has(pk)) periode.set(pk, await periodeHinweis(admin, s.user_id, today).catch(() => null));
+          const ph = periode.get(pk);
+          if (ph) {
+            const r = await speichern(admin, s.user_id, ph);
+            if (r?.neu) {
+              const m = { title: ph.titel, body: ph.text, url: "/?hinweis=" + r.id };
+              if (await send(admin, s, s.show_values === false ? { ...m, body: "Ein Hinweis zu deinem Zyklus wartet in der App." } : m)) sent++;
+            }
+          }
+        }
         // Getränke-Erinnerung: zwischen 8 und 20 Uhr, wenn seit 3 Stunden nichts getrunken oder erinnert wurde
         if (s.drink_push !== false && now >= "08:00" && now < "20:00") {
           if (!lastDrink.has(s.user_id)) {
@@ -180,6 +209,30 @@ Deno.serve(async (req) => {
         await admin.from("push_subscriptions").update({ last_sent_on: today }).eq("id", s.id);
         if (await send(admin, s, s.show_values === false ? m.quiet : m.full)) sent++;
       }
+      return json(200, { ok: true, sent });
+    }
+
+    // Fällige Einträge aus push_geplant (Pausenende): jeden Eintrag zuerst für sich beanspruchen, damit nichts doppelt rausgeht.
+    // Einträge, die älter als 5 Minuten fällig sind, werden nur noch abgehakt.
+    if (action === "geplant") {
+      const secret = Deno.env.get("PUSH_CRON_SECRET");
+      if (!secret || req.headers.get("x-cron-secret") !== secret) return json(401, { error: "Nicht erlaubt." });
+      const admin = createClient(url, serviceKey());
+      const nowIso = new Date().toISOString();
+      const { data: due, error } = await admin.from("push_geplant").select("id, user_id, art, send_at, title, body, url").is("sent_at", null).lte("send_at", nowIso).order("send_at").limit(20);
+      if (error) return json(500, { error: error.message });
+      let sent = 0;
+      for (const g of due ?? []) {
+        const { data: mine } = await admin.from("push_geplant").update({ sent_at: nowIso }).eq("id", g.id).is("sent_at", null).select("id");
+        if (!mine?.length) continue;
+        if (Date.now() - Date.parse(g.send_at) > 5 * 60e3) continue;
+        const { data: subs } = await admin.from("push_subscriptions").select("*").eq("user_id", g.user_id);
+        for (const s of (subs ?? []) as Sub[]) {
+          if (g.art === "pause" && s.pause_push === false) continue;
+          if (await send(admin, s, { title: g.title, body: g.body, url: g.url })) sent++;
+        }
+      }
+      await admin.from("push_geplant").delete().lt("created_at", new Date(Date.now() - 2 * 864e5).toISOString());
       return json(200, { ok: true, sent });
     }
 
