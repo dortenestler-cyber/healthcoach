@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { isoDay } from "@/lib/dates";
 import { planePausenPush, stornierePausenPush } from "@/lib/push";
@@ -17,10 +17,12 @@ import Icon from "@/components/ui/Icon";
 import Anordnen from "@/components/training/kraft/Anordnen";
 import Tastenblock, { type Feld } from "@/components/training/kraft/Tastenblock";
 import { useBibliothek, sucheTreffer, geraetText, type Uebung as BibUebung } from "@/lib/uebungen";
+import MuskelKarte from "@/components/training/kraft/MuskelKarte";
+import { muskelName, stufe, stundenText, wirksameSaetze, zeilenAus, erholung as muskelErholung } from "@/lib/muskeln";
 import { UebungsBlatt, UebungsMini, useUebungsBlatt } from "@/components/training/kraft/UebungsBild";
 
 type Satz = { id?: string; kg: number; reps: number; rpe: number | null; done: boolean };
-type Uebung = { name: string; gruppe: number | null; kb: boolean; pair: boolean; zielReps: number; sets: Satz[]; letzte: string | null; vorschlag: Vorschlag | null };
+type Uebung = { vor?: { kg: number; reps: number }[]; name: string; gruppe: number | null; kb: boolean; pair: boolean; zielReps: number; sets: Satz[]; letzte: string | null; vorschlag: Vorschlag | null };
 
 const lsGet = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ohne Speicher weiter */ } };
@@ -71,6 +73,8 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   const [optionen, setOptionen] = useState(false);
   const [anordnen, setAnordnen] = useState(false);
   const bild = useUebungsBlatt();
+  const { liste: bib } = useBibliothek();
+  const [rueck, setRueck] = useState<{ text: string; undo: () => void } | null>(null);
   const gemeldet = useRef(false);
   const { freischalten, piep } = useTon();
   const [erholung, setErholung] = useState<string | null>(null);
@@ -148,7 +152,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     const start = vorSets ?? Array.from({ length: sets }, () => ({ kg, reps, rpe: null, done: false }));
     // Bei Vorschlag mit höherem Gewicht die offenen Sätze damit vorbelegen
     const belegt = v && vorSets ? start.map((s) => ({ ...s, kg: v!.kg })) : start;
-    return { name, gruppe: null, kb, pair, zielReps: belegt[0]?.reps ?? reps, sets: belegt, letzte, vorschlag: v };
+    return { vor: vorSets?.map((x) => ({ kg: x.kg, reps: x.reps })), name, gruppe: null, kb, pair, zielReps: belegt[0]?.reps ?? reps, sets: belegt, letzte, vorschlag: v };
   }, [sb, workout.id, erholung, phase]);
 
   // Gespeicherte Einheit wieder aufnehmen oder mit Startübungen beginnen
@@ -255,6 +259,28 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     setUebungen((all) => all.map((u, i) => (i !== idx ? u : { ...u, sets: [...u.sets, { kg: l?.kg ?? 0, reps: l?.reps ?? 10, rpe: null, done: false }] })));
   };
 
+  // Letzten Satz entfernen, 6 Sekunden Rückgängig (ein abgehakter Satz wird dabei wieder gespeichert)
+  const satzWeg = async () => {
+    if (!aktiv || aktiv.sets.length < 2) return;
+    const ex = aktiv, exIdx = idx, sIdx = ex.sets.length - 1, weg = ex.sets[sIdx];
+    if (weg.done) { stornierePausenPush(); if (weg.id && sb) await sb.from("workout_sets").delete().eq("id", weg.id); }
+    setUebungen((all) => all.map((u, i) => (i !== exIdx ? u : { ...u, sets: u.sets.slice(0, -1) })));
+    setEdit(null);
+    setRueck({
+      text: `Satz ${sIdx + 1} entfernt`,
+      undo: async () => {
+        const neu = weg.done ? await speichereSatz(ex, exIdx, sIdx, weg) : weg;
+        setUebungen((all) => all.map((u, i) => (i !== exIdx ? u : { ...u, sets: [...u.sets, { ...weg, id: neu.id }] })));
+        setRueck(null);
+      },
+    });
+  };
+  useEffect(() => {
+    if (!rueck) return;
+    const t = setTimeout(() => setRueck(null), 6000);
+    return () => clearTimeout(t);
+  }, [rueck]);
+
   const paarUmschalten = () => {
     setUebungen((all) => all.map((u, i) => (i !== idx ? u : { ...u, pair: !u.pair })));
   };
@@ -290,6 +316,13 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   };
 
   const erledigt = useMemo(() => uebungen.flatMap((u) => u.sets.filter((s) => s.done).map((s) => ({ weight_kg: s.kg, reps: s.reps, pair: u.pair }))), [uebungen]);
+  const muskelStufen = useMemo(() => {
+    const eff = wirksameSaetze(uebungen.flatMap((u) => u.sets.filter((x) => x.done).map((x) => ({ exercise: u.name, reps: x.reps, rpe: x.rpe }))), bib);
+    const out: Record<string, number> = {};
+    for (const k in eff) out[k] = stufe(eff[k]);
+    return { eff, out };
+  }, [uebungen, bib]);
+  const muskelRest = useMemo(() => muskelErholung([{ ende: new Date().toISOString(), saetze: uebungen.flatMap((u) => u.sets.filter((x) => x.done).map((x) => ({ exercise: u.name, reps: x.reps, rpe: x.rpe }))) }], bib, Date.now()), [uebungen, bib]);
   const dauerMin = Math.max(0, Math.round((jetzt - new Date(workout.started_at).getTime()) / 60000));
   const rest = pauseBis ? Math.max(0, Math.ceil((pauseBis - jetzt) / 1000)) : null;
   const restText = rest === null ? "" : `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`;
@@ -310,6 +343,14 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
             <div><span className="eyebrow">Sätze</span><strong className="value-big">{erledigt.length}</strong></div>
           </div>
         </section>
+        {Object.keys(muskelStufen.out).length > 0 && (
+          <MuskelKarte
+            kopf="Beanspruchte Muskeln"
+            titel={`${muskelName(zeilenAus(muskelStufen.out, () => "")[0]?.key ?? "ganz")} war heute am stärksten dran`}
+            stufen={muskelStufen.out}
+            zeilen={zeilenAus(muskelStufen.out, (k) => `${Math.round(muskelStufen.eff[k])} Sätze · ${stundenText(muskelRest[k] ?? 0)}`)}
+          />
+        )}
         <section className="card">
           <h2>Wie anstrengend war das Training?</h2>
           <div className="kraft-skala" role="radiogroup" aria-label="Anstrengung von 1 bis 10">
@@ -384,7 +425,8 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
             <span>Satz</span><span>{aktiv.pair ? "kg je Bell" : "kg"}</span><span>Wdh.</span>{proSatz && <span>Anstr.</span>}<span />
           </div>
           {aktiv.sets.map((s, i) => (
-            <div key={i} className={proSatz ? "kraft-satz kraft-mit-rpe" : "kraft-satz"}>
+            <Fragment key={i}>
+            <div className={proSatz ? "kraft-satz kraft-mit-rpe" : "kraft-satz"}>
               <span className="meta">{i + 1}</span>
               <button type="button" className={edit?.s === i && edit.feld === "kg" ? "kraft-feld an" : "kraft-feld"} onClick={() => setEdit({ s: i, feld: "kg" })} aria-label={`Gewicht Satz ${i + 1}`}>{s.kg > 0 ? fmtKg(s.kg) : "0"}</button>
               <button type="button" className={edit?.s === i && edit.feld === "reps" ? "kraft-feld an" : "kraft-feld"} onClick={() => setEdit({ s: i, feld: "reps" })} aria-label={`Wiederholungen Satz ${i + 1}`}>{s.reps}</button>
@@ -393,8 +435,13 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
                 <Icon name="haken" size={18} />
               </button>
             </div>
+            {aktiv.vor?.[i] && !s.done && <span className="meta kraft-vor">letztes Mal {fmtKg(aktiv.vor[i].kg)} × {aktiv.vor[i].reps}</span>}
+            </Fragment>
           ))}
-          <button type="button" className="btn btn-quiet" onClick={satzDazu}>+ Satz</button>
+          <div className="card-row">
+            <button type="button" className="btn btn-quiet" onClick={satzDazu}>+ Satz</button>
+            {aktiv.sets.length > 1 && <button type="button" className="btn btn-quiet" onClick={satzWeg}>− Satz</button>}
+          </div>
         </section>
       )}
 
@@ -447,6 +494,13 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       <Anordnen open={anordnen} titel="Übungen anordnen" liste={uebungen} onChange={ordnungAnwenden} onClose={() => setAnordnen(false)} />
 
       <UebungsBlatt b={bild.b} offen={!!bild.b} onClose={bild.schliessen} />
+
+      {rueck && (
+        <div className="kraft-undo" role="status" style={edit ? { bottom: 330 } : undefined}>
+          <span>{rueck.text}</span>
+          <button type="button" className="btn btn-link" onClick={rueck.undo}>Rückgängig</button>
+        </div>
+      )}
 
       {edit && bearbeitet && aktiv && (
         <Tastenblock

@@ -15,6 +15,7 @@ import { sportSummary, trainingPatterns, unitDay, type Unit } from "@/lib/traini
 import SportIcon from "@/components/ui/SportIcon";
 import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
+import MuskelInsights from "@/components/training/MuskelInsights";
 
 const ORDER: Sport[] = ["karate", "kettlebell", "klettern", "ausdauer"];
 const shortDay = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
@@ -41,6 +42,7 @@ export default function InsightsSection({ data }: { data: Data | null }) {
 
   return (
     <>
+      <MuskelInsights />
       {acts && !present.length && <p className="meta">Sobald Garmin-Einheiten da sind, erscheinen hier Verläufe und Muster.</p>}
       {present.length > 0 && (
         <ChipWahl label="Sportart" optionen={present.map((s) => ({ key: s, label: SPORTS[s].label }))} gewaehlt={shown ? [shown] : []} onChange={(g) => g[0] && setSport(g[0] as typeof present[number])} />
