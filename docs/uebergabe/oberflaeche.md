@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Krafttraining-Einheit aufgeräumt (4.12., Entwurfs-PR)
+- Auswahlliste `kraft/UebungsAuswahl.tsx` (Blatt): Suche, Filter Gerät und Muskelgruppe, zuletzt benutzte oben, Favoriten zuerst, eigene Übung aus dem Suchtext. Vorher zeigte die Suche ohne Text nur Favoriten.
+- Ursache der rutschenden Leiste: iOS verschiebt bei offener Tastatur feste Elemente (Tab-Leiste, Coach-Knopf) mitten in die Ansicht. Jetzt ausgeblendet bei Fokus im Eingabefeld und bei offenem Tastenblock (`body:has(...)` in globals.css).
+- Kompaktere Zeilen (44 px), Auswahl Schiefergrau, Aktionen als Textknöpfe, Übungsleiste scrollt waagerecht. Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`.
+
 ## Supersätze und Übungen anordnen (4.12., Entwurfs-PR, Wunsch der Nutzerin)
 - `components/training/kraft/Anordnen.tsx`: Blatt mit Karten untereinander, Auf/Ab, „Als Supersatz verbinden/lösen“; Supersatz-Übungen blau umrandet, verbunden durch eine Linie, Kürzel A1/A2. Rechnung in `lib/kraft.ts` (`verbinde`, `loese`, `verschiebe`, `gruppeBereinigen`, `gruppenLabels`, `gruppeVon`).
 - Laufende Einheit: „Anordnen“ neben den Übungs-Chips; Satz abhaken springt zur nächsten Übung der Runde, Pause (und Pause-Push) erst nach der letzten. Gespeichert in `workout_sets.pos` und neuer Spalte `grp`.

@@ -3823,16 +3823,16 @@ button.plan-zelle { cursor: pointer; }
 .kraft-timer { display: block; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .kraft-zahlen { display: flex; gap: 24px; margin: 8px 0; }
 .kraft-zahlen > div { display: flex; flex-direction: column; }
-.kraft-satz { display: grid; grid-template-columns: 36px 1fr 1fr 48px; gap: 8px; align-items: center; padding: 4px 0; }
-.kraft-satz.kraft-mit-rpe { grid-template-columns: 36px 1fr 1fr 1fr 48px; }
+.kraft-satz { display: grid; grid-template-columns: 32px 1fr 1fr 44px; gap: 8px; align-items: center; padding: 2px 0; }
+.kraft-satz.kraft-mit-rpe { grid-template-columns: 32px 1fr 1fr 1fr 44px; }
 .kraft-satz-kopf { font-size: var(--fs-small); color: var(--muted); padding-bottom: 0; }
 .kraft-feld {
-  min-height: 48px; border-radius: var(--radius-control); border: 0; background: var(--card-2); color: var(--text);
-  font: inherit; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
+  min-height: 44px; border-radius: 12px; border: 0; background: var(--card-2); color: var(--text);
+  font: inherit; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-.kraft-feld.an { background: var(--training-bg); outline: 1.5px solid var(--training); }
+.kraft-feld.an { background: var(--fill); outline: 1px solid var(--training); }
 .kraft-haken {
-  width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--fill); color: var(--muted);
+  width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--fill); color: var(--muted);
   display: grid; place-items: center;
 }
 .kraft-haken.an { background: var(--recovery-bg); color: var(--recovery-fg); }
@@ -3918,9 +3918,26 @@ button.plan-zelle { cursor: pointer; }
 .muskel-zeile .kraft-balken { margin-top: 0; height: 8px; }
 .muskel-zeile .meta { text-align: right; }
 .kraft-undo { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; }
-.kraft-vor { margin: -4px 0 4px 36px; font-size: 12px; }
+.kraft-vor { margin: -2px 0 2px 32px; font-size: 12px; }
 .kraft-typ { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; }
 .kraft-typ:not([data-typ="normal"]) { background: var(--training-bg); color: var(--training-fg); font-weight: 700; }
 .kraft-notiz { display: block; width: 100%; text-align: left; border: 0; background: var(--card-2); color: var(--text-2); border-radius: var(--radius-control); padding: 10px 12px; font: inherit; font-size: 14px; min-height: 44px; }
-.kraft-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
+.kraft-aktionen { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.kraft-aktionen .btn { min-height: 44px; width: auto; padding: 0; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 500; }
+.kraft-leiste { display: flex; align-items: center; gap: 8px; }
+.kraft-leiste .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.kraft-leiste .chips::-webkit-scrollbar { display: none; }
+.kraft-leiste .pill { white-space: nowrap; flex: none; min-height: 40px; }
+.kraft-leer { align-items: flex-start; }
+.kraft-filter { display: flex; flex-direction: column; gap: 6px; }
+.kraft-filter .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; }
+.kraft-filter .pill { white-space: nowrap; flex: none; min-height: 36px; font-size: var(--fs-small); }
+.kraft-wahl-liste { display: flex; flex-direction: column; }
+.kraft-wahl-liste .eyebrow { margin: 10px 0 2px; }
+.kraft-wahl-zeile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; text-align: left; justify-content: center; }
+.kraft-wahl-zeile:first-child { border-top: 0; }
+.kraft-wahl-name { font-size: 16px; font-weight: 600; }
+/* Tastatur offen: schwebende Leisten ausblenden, sonst rutschen sie mitten in den Bildschirm */
+body:has(input:focus, textarea:focus) .tabbar, body:has(input:focus, textarea:focus) .coach-fab { display: none; }
+body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .kraft-nach { grid-template-columns: 36px 1fr 1fr 72px; }

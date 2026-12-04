@@ -17,7 +17,8 @@ import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 import Anordnen from "@/components/training/kraft/Anordnen";
 import Tastenblock, { type Feld } from "@/components/training/kraft/Tastenblock";
-import { useBibliothek, sucheTreffer, geraetText, type Uebung as BibUebung } from "@/lib/uebungen";
+import { useBibliothek, type Uebung as BibUebung } from "@/lib/uebungen";
+import UebungsAuswahl from "@/components/training/kraft/UebungsAuswahl";
 import MuskelKarte from "@/components/training/kraft/MuskelKarte";
 import { muskelName, stufe, stundenText, wirksameSaetze, zeilenAus, erholung as muskelErholung } from "@/lib/muskeln";
 import { UebungsBlatt, UebungsMini, useUebungsBlatt } from "@/components/training/kraft/UebungsBild";
@@ -426,16 +427,16 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       )}
 
       {uebungen.length > 1 && (
-        <div className="card-row">
+        <div className="kraft-leiste">
           <ChipWahl label="Übung" optionen={uebungen.map((u, i) => ({ key: String(i), label: labels[i] ? `${labels[i]} ${u.name}` : u.name }))} gewaehlt={[String(idx)]} onChange={(g) => { if (g[0]) { setIdx(Number(g[0])); setEdit(null); } }} />
           <button type="button" className="btn btn-link" onClick={() => setAnordnen(true)}>Anordnen</button>
         </div>
       )}
 
       {!aktiv && (
-        <section className="card">
-          <h2>Erste Übung wählen</h2>
-          <UebungsWahl vorhanden={[]} onWahl={hinzufuegen} />
+        <section className="card kraft-leer">
+          <h2>Womit startest du?</h2>
+          <button type="button" className="btn btn-dark" onClick={() => setNeu(true)}>Übung wählen</button>
         </section>
       )}
 
@@ -512,15 +513,8 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
         </section>
       )}
 
-      {neu ? (
-        <section className="card">
-          <h2>Übung hinzufügen</h2>
-          <UebungsWahl vorhanden={uebungen.map((x) => x.name)} onWahl={hinzufuegen} />
-          <EigeneUebung onAdd={(n) => hinzufuegen({ name: n })} />
-        </section>
-      ) : (
-        <button type="button" className="btn btn-quiet" onClick={() => setNeu(true)}>+ Übung</button>
-      )}
+      {aktiv && <button type="button" className="btn btn-quiet" onClick={() => setNeu(true)}>+ Übung</button>}
+      <UebungsAuswahl open={neu} vorhanden={uebungen.map((x) => x.name)} onWahl={(u) => hinzufuegen(waehle(u))} onEigene={(n) => hinzufuegen({ name: n, kb: false, kg: 0 })} onClose={() => setNeu(false)} />
 
       {fehler && <p className="alert">{fehler}</p>}
 
@@ -561,38 +555,6 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   );
 }
 
-function EigeneUebung({ onAdd }: { onAdd: (n: string) => void }) {
-  const [n, setN] = useState("");
-  return (
-    <div className="card-row">
-      <input className="input" value={n} onChange={(e) => setN(e.target.value)} placeholder="Eigene Übung" aria-label="Name der eigenen Übung" />
-      <button type="button" className="btn btn-soft" disabled={!n.trim()} onClick={() => { onAdd(n.trim()); setN(""); }}>Hinzufügen</button>
-    </div>
-  );
-}
-
-
 const STANDARD_KG: Record<string, number> = { kettlebell: 12, kurzhantel: 10, langhantel: 20, koerper: 0 };
 
-// Übung aus der Bibliothek wählen: Favoriten zuerst, Suche über alle
-function UebungsWahl({ vorhanden, onWahl }: { vorhanden: string[]; onWahl: (u: { name: string; kb: boolean; pair: boolean; sets: number; reps: number; kg: number }) => void }) {
-  const { liste } = useBibliothek();
-  const [q, setQ] = useState("");
-  const treffer = liste
-    .filter((u) => !u.ausgeblendet && !vorhanden.includes(u.name))
-    .filter((u) => (q.trim() ? sucheTreffer(u, q) : u.favorit))
-    .sort((a, b) => Number(b.favorit) - Number(a.favorit) || a.name.localeCompare(b.name, "de"))
-    .slice(0, 12);
-  const wahl = (u: BibUebung) => onWahl({ name: u.name, kb: u.geraet === "kettlebell", pair: false, sets: 3, reps: /swing/i.test(u.name) ? 15 : 10, kg: STANDARD_KG[u.geraet] ?? 0 });
-  return (
-    <>
-      <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Übung suchen" aria-label="Übung suchen" />
-      <div className="chips">
-        {treffer.map((u) => (
-          <button key={u.key} type="button" className="pill" onClick={() => wahl(u)}>{u.name} · {geraetText(u)}</button>
-        ))}
-      </div>
-      {!q.trim() && treffer.length === 0 && <span className="meta">Noch keine Favoriten. Suche eine Übung oder markiere Favoriten unter Übungen.</span>}
-    </>
-  );
-}
+const waehle = (u: BibUebung) => ({ name: u.name, kb: u.geraet === "kettlebell", pair: false, sets: 3, reps: /swing/i.test(u.name) ? 15 : 10, kg: STANDARD_KG[u.geraet] ?? 0 });
