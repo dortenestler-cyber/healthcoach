@@ -3849,3 +3849,5 @@ button.plan-zelle { cursor: pointer; }
 .uebung-mini { width: 48px; height: 48px; border: 0; border-radius: var(--radius-control); background: var(--card-2); display: grid; place-items: center; flex: none; }
 .uebung-paar { display: flex; justify-content: space-around; gap: 8px; margin: 8px 0; }
 .uebung-paar figure { margin: 0; text-align: center; }
+.kraft-import-zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.kraft-import-zeile label { display: flex; flex-direction: column; gap: 2px; width: 72px; }

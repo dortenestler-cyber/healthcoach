@@ -44,6 +44,7 @@ export default function KraftView() {
   const [bereit, setBereit] = useState(false);
   const [blatt, setBlatt] = useState<Workout | null>(null);
   const [auswahl, setAuswahl] = useState<GarminAct[]>([]);
+  const [vorlagen, setVorlagen] = useState<{ id: string; name: string }[]>([]);
 
   const laden = useCallback(async () => {
     if (!sb) return;
@@ -73,15 +74,17 @@ export default function KraftView() {
       const { data: g } = await sb.from("garmin_activities").select("activity_id, type_key, name, start_local, duration_s, avg_hr, max_hr").in("activity_id", gids);
       setActs(new Map(((g ?? []) as GarminAct[]).map((a) => [a.activity_id, a])));
     }
+    const { data: vl } = await sb.from("workout_templates").select("id, name").order("created_at", { ascending: false }).limit(12);
+    setVorlagen((vl ?? []) as { id: string; name: string }[]);
     setBereit(true);
   }, [sb]);
 
   useRefresh(laden);
   useEffect(() => { laden(); }, [laden]);
 
-  const starten = async () => {
+  const starten = async (vorlage?: { id: string; name: string }) => {
     if (!sb) return;
-    const { data, error } = await sb.from("workouts").insert({ day: isoDay(), started_at: new Date().toISOString(), name: "Krafttraining" }).select("*").single();
+    const { data, error } = await sb.from("workouts").insert({ day: isoDay(), started_at: new Date().toISOString(), name: vorlage?.name ?? "Krafttraining", template_id: vorlage?.id ?? null }).select("*").single();
     if (error || !data) return setFehler("Einheit konnte nicht gestartet werden: " + (error?.message ?? ""));
     lsSet((data as Workout).id);
     setAktiv(data as Workout);
@@ -134,7 +137,19 @@ export default function KraftView() {
       ) : (
         bereit && !fehler && (
           <>
-            <button type="button" className="btn btn-dark" onClick={starten}>Einheit starten</button>
+            <button type="button" className="btn btn-dark" onClick={() => starten()}>Einheit starten</button>
+            {vorlagen.length > 0 && (
+              <section className="card">
+                <h2>Aus Vorlage</h2>
+                <div className="chips">
+                  {vorlagen.map((v) => <button key={v.id} type="button" className="pill" onClick={() => starten(v)}>{v.name}</button>)}
+                </div>
+              </section>
+            )}
+            <Link href="/training/kraft/import" className="card card-link-row" aria-label="Plan aus Screenshots übernehmen">
+              <b>Plan aus Screenshots übernehmen</b>
+              <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
+            </Link>
             {liste.length === 0 && (
               <section className="card">
                 <h2>Noch keine Einheit</h2>

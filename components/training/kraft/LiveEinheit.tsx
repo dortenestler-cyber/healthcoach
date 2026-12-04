@@ -162,8 +162,16 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
           map.set(r.exercise, u);
         }
         setUebungen(Array.from(map.values()));
+      } else if (workout.template_id) {
+        // Neue Einheit aus einer Vorlage: Übungen mit Zielwerten, letzte Werte und Vorschlag kommen aus dem Verlauf
+        const { data: t } = await sb.from("workout_templates").select("items").eq("id", workout.template_id).maybeSingle();
+        const items = ((t as { items?: { exercise: string; sets: number; reps: number; kg: number; pair: boolean }[] } | null)?.items ?? []).slice(0, 30);
+        const geladen: Uebung[] = [];
+        for (const it of items) geladen.push(await uebungLaden(it.exercise, true, !!it.pair, it.sets, it.reps, it.kg));
+        if (geladen.length) setUebungen(geladen);
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sb, workout.id]);
 
   const aktiv = uebungen[idx];
