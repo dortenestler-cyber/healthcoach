@@ -13,7 +13,7 @@ import type { Illness, Injury } from "@/lib/health";
 import { announceNewData } from "@/lib/refresh";
 import { KATALOG, STANDARD_FAVORITEN } from "@/lib/sportKatalog";
 import { WEEKDAY_LABELS } from "@/lib/training";
-import { DAUERN, WOCHEN, ZIELE, aktuelleWoche, einheitTag, entlastungsWochen, inKalender, kalenderNachziehen, ladePlan, mitWoche, planErstellen, speicherePlan, unterschiede, wocheAnpassen, type PlanAntworten, type PlanWoche, type TrainingPlan } from "@/lib/trainingsplan";
+import { DAUERN, WOCHEN, ZIELE, aktuelleWoche, einheitTag, entlastungsWochen, inKalender, kalenderNachziehen, ladePlan, mitWoche, planErstellen, speicherePlan, unterschiede, wocheAnpassen, zielKeys, zielLabels, type PlanAntworten, type PlanWoche, type TrainingPlan } from "@/lib/trainingsplan";
 import Icon from "@/components/ui/Icon";
 import PlanBlatt, { Vorschau } from "@/components/training/PlanBlatt";
 import PlanVorschlagKarte from "@/components/training/PlanVorschlagKarte";
@@ -70,7 +70,7 @@ export default function PlanView() {
       if (p) setWoche(aktuelleWoche(p));
       if (favoriten.length) setFavs(favoriten);
       if (p) {
-        setZiel([p.antworten.ziel]);
+        setZiel(zielKeys(p.antworten));
         setTage(p.antworten.tage.map(String));
         setDauer([String(p.antworten.dauer)]);
         setWahlFav(p.antworten.favoriten);
@@ -84,8 +84,8 @@ export default function PlanView() {
   }, []);
 
   const favOptionen = useMemo(() => favs.map((k) => KATALOG.find((x) => x.key === k)).filter((x): x is (typeof KATALOG)[number] => !!x).map((x) => ({ key: x.key, label: x.label })), [favs]);
-  const antworten = (): PlanAntworten => ({ ziel: ziel[0], tage: tage.map(Number).sort(), dauer: Number(dauer[0]), favoriten: wahlFav, einschraenkung: einschr, wochen: Number(wochen[0]) });
-  const bereit = ziel.length === 1 && tage.length > 0 && dauer.length === 1 && wochen.length === 1;
+  const antworten = (): PlanAntworten => ({ ziel: ziel[0], ziele: ziel, tage: tage.map(Number).sort(), dauer: Number(dauer[0]), favoriten: wahlFav, einschraenkung: einschr, wochen: Number(wochen[0]) });
+  const bereit = ziel.length > 0 && tage.length > 0 && dauer.length === 1 && wochen.length === 1;
 
   const erstellen = async (w?: string) => {
     const sb = supabase();
@@ -223,7 +223,7 @@ export default function PlanView() {
       {zeige && (
         <section className="card" aria-label="Plan">
           <div className="card-row">
-            <h2>{zeige.antworten.wochen} Wochen · {ZIELE.find((z) => z.key === zeige.antworten.ziel)?.label}</h2>
+            <h2>{zeige.antworten.wochen} Wochen · {zielLabels(zeige.antworten)}</h2>
             {zeige.vorschlag && <span className="chip chip-warn">Vorschlag</span>}
           </div>
           {zeige.hinweis && <div className="plan-coach"><span className="plan-coach-kopf" aria-hidden="true"><Icon name="puls" size={16} /></span><p>{zeige.hinweis}</p></div>}
@@ -288,7 +288,7 @@ export default function PlanView() {
         <section className="card" aria-label="Fragen">
           <h2>Dein Plan</h2>
           <h3>Ziel</h3>
-          <ChipWahl label="Ziel" optionen={ZIELE} gewaehlt={ziel} onChange={setZiel} />
+          <ChipWahl label="Ziel" mehrfach optionen={ZIELE} gewaehlt={ziel} onChange={setZiel} />
           <h3>Tage, an denen du trainieren kannst</h3>
           <ChipWahl label="Tage" mehrfach optionen={TAGE} gewaehlt={tage} onChange={setTage} />
           <h3>Dauer je Einheit</h3>

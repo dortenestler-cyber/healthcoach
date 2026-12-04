@@ -21,7 +21,11 @@ export const ZIELE = [
 export const DAUERN = [30, 45, 60, 90];
 export const WOCHEN = [4, 8, 12];
 
-export type PlanAntworten = { ziel: string; tage: number[]; dauer: number; favoriten: string[]; einschraenkung: string; wochen: number };
+// ziel = erstes Ziel (alte Pläne und Abwärtskompatibilität), ziele = alle gewählten Ziele (neu)
+export type PlanAntworten = { ziel: string; ziele?: string[]; tage: number[]; dauer: number; favoriten: string[]; einschraenkung: string; wochen: number };
+export const zielKeys = (a: PlanAntworten): string[] => (a.ziele?.length ? a.ziele : a.ziel ? [a.ziel] : []);
+export const zielLabels = (a: PlanAntworten): string => zielKeys(a).map((k) => ZIELE.find((z) => z.key === k)?.label ?? k).join(" + ");
+
 export type PlanEinheit = { tag: number; sport: string; min: number; warum: string; leicht?: boolean };
 export type PlanWoche = { nr: number; fokus: string; einheiten: PlanEinheit[] };
 export type TrainingPlan = { start: string; erstellt: string; antworten: PlanAntworten; wochen: PlanWoche[]; vorschlag: boolean; hinweis?: string };
@@ -80,11 +84,12 @@ export function pruefePlan(roh: string, a: PlanAntworten): PlanWoche[] {
 }
 
 const frageText = (a: PlanAntworten, wunsch?: string, alt?: TrainingPlan) => {
-  const ziel = ZIELE.find((z) => z.key === a.ziel)?.label ?? a.ziel;
+  const ziele = zielKeys(a).map((k) => ZIELE.find((z) => z.key === k)?.label ?? k);
+  const ziel = ziele.join(", ");
   const kurz = alt ? "\nBisheriger Plan (Kurzform): " + alt.wochen.map((w) => `W${w.nr}: ${w.einheiten.map((e) => `${e.tag}${e.sport}${e.min}`).join(" ")}`).join("; ") : "";
   return [
     `Erstelle einen Trainingsplan über ${a.wochen} Wochen.`,
-    `Ziel: ${ziel}. Mögliche Tage: ${a.tage.map((t) => WEEKDAY_LABELS[t - 1]).join(", ")} (Tag 1 = Montag). Dauer je Einheit: etwa ${a.dauer} Minuten.`,
+    `${ziele.length > 1 ? "Ziele (gleichzeitig, auf alle hinarbeiten)" : "Ziel"}: ${ziel}. Mögliche Tage: ${a.tage.map((t) => WEEKDAY_LABELS[t - 1]).join(", ")} (Tag 1 = Montag). Dauer je Einheit: etwa ${a.dauer} Minuten.`,
     `Gern gemachte Sportarten (Schlüssel): ${a.favoriten.join(", ") || "keine Angabe"}.`,
     `Einschränkungen: ${a.einschraenkung.trim() || "keine genannt"}.`,
     wunsch ? `Änderungswunsch zum bisherigen Plan: ${wunsch.slice(0, 300)}${kurz}` : "",

@@ -56,7 +56,7 @@ So antwortest du:
 // Trainingsplan (Paket E): feste Antwortform, die die App prüft. Der Coach schlägt vor, die Nutzerin entscheidet.
 const PLAN_SYSTEM = `Du erstellst für die Frau aus der Zusammenfassung einen Trainingsplan als Vorschlag. Rechnen tut die App, du wählst nur aus und begründest.
 Regeln:
-- Antworte NUR mit einem JSON-Objekt, optional davor ein Satz Hinweis. Form: {"wochen":[{"fokus":"kurz, 2 bis 5 Wörter","einheiten":[{"tag":1,"sport":"kettlebell","min":45,"leicht":false,"warum":"ein Satz, höchstens 140 Zeichen"}]}]}
+- Es können mehrere Ziele gleichzeitig genannt sein: verteile die Einheiten so, dass alle Ziele vorkommen, und nenne im Fokus oder Warum, welchem Ziel eine Einheit dient. Antworte NUR mit einem JSON-Objekt, optional davor ein Satz Hinweis. Form: {"wochen":[{"fokus":"kurz, 2 bis 5 Wörter","einheiten":[{"tag":1,"sport":"kettlebell","min":45,"leicht":false,"warum":"ein Satz, höchstens 140 Zeichen"}]}]}
 - tag: 1 = Montag bis 7 = Sonntag, nur aus den genannten möglichen Tagen, höchstens eine Einheit pro Tag. Nutze nicht alle möglichen Tage, wenn weniger sinnvoll ist.
 - sport: nur ein Schlüssel aus dieser Liste: kettlebell, krafttraining, hanteltraining, calisthenics, hiit, functional-training, zirkeltraining, laufen, radfahren, wandern, spazierengehen, nordic-walking, rudern, crosstrainer, bouldern, klettern, yoga, pilates, mobility, dehnen, rückentraining, tanzen, schwimmen, tennis, padel, karate, judo, boxen, kickboxen, selbstverteidigung sowie die Schlüssel der genannten Lieblingssportarten.
 - Genau so viele Wochen, wie verlangt. Steigere langsam, jede 4. Woche ist eine leichtere Woche. Ruhetage sind gut.
