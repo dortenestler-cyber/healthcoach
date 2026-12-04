@@ -4016,3 +4016,29 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .bk-block[data-block="karate"] .bk-block-kopf b { color: var(--sport-karate); }
 .bk-block[data-block="karate"] .bk-block-kopf b::before { content: "空"; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 8px; background: var(--sport-karate); color: var(--bg); font-size: var(--fs-small); }
 .bk-block[data-block="karate"] .bk-zeile { border-left: 3px solid var(--sport-karate); border-radius: 6px 18px 18px 6px; }
+
+/* Plan-Baukasten: Woche */
+.bk-tabs { margin: 4px 0 8px; }
+.bk-woche-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.bk-woche-nav b { flex: 1; min-width: 160px; text-align: center; font-variant-numeric: tabular-nums; }
+.bk-woche-vorlagen .bk-liste { flex-direction: row; flex-wrap: wrap; }
+.bk-vorlage { width: auto; min-width: 160px; flex: 0 1 220px; }
+.bk-woche { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.bk-woche-tag { display: flex; flex-direction: column; gap: 6px; min-height: 96px; padding: 10px; border-radius: var(--radius-tile, 18px); background: var(--card); border: 1.5px solid transparent; }
+.bk-woche-tag.heute { border-color: var(--training); }
+.bk-woche-tag.ist-ziel { border-color: var(--training); background: var(--training-bg); }
+.bk-woche-kopf { display: flex; justify-content: space-between; color: var(--muted); font-size: var(--fs-small); }
+.bk-woche-kopf b { color: var(--text); }
+.bk-woche-einheit { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 4px 4px 4px 10px; border-radius: 14px; background: var(--card-2); border-left: 3px solid var(--sport-kettlebell); }
+.bk-woche-einheit[data-sport="karate"] { border-left-color: var(--sport-karate); }
+.bk-woche-einheit.ist-gezogen { opacity: 0.35; }
+.bk-woche-einheit.erledigt { opacity: 0.7; }
+.bk-woche-text { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.bk-woche-text b { font-weight: 600; font-size: var(--fs-call); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-woche-text small { color: var(--muted); font-size: var(--fs-small); }
+.bk-woche-plus { align-self: flex-start; width: 44px; height: 44px; border: 1.5px dashed var(--fill); border-radius: 12px; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+@media (min-width: 1024px) {
+  .bk-woche { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .bk-woche-tag { min-height: 180px; }
+  .bk-woche-text b { white-space: normal; }
+}

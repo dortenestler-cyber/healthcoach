@@ -13,6 +13,7 @@ import { SPORTS, type Session } from "@/lib/training";
 import { ALL_SYMPTOMS } from "@/lib/catalog";
 import { cardioPerDay, musclePerDay, series, tiredCheck, ZUSTAND_NAMEN, type ClimbRow, type KbSet, type ZeitPunkt } from "@/lib/belastungZeit";
 import { sleepScore } from "@/lib/schlaf";
+import { erholungsHinweis } from "@/lib/erholungPlan";
 
 // Kompakte Zusammenfassung für den Coach: Kennzahlen und Hinweise, keine Rohdaten
 export async function buildCoachContext(): Promise<string> {
@@ -96,6 +97,8 @@ export async function buildCoachContext(): Promise<string> {
   for (const i of (inj.data ?? []) as Pick<Injury, "spot" | "kind" | "started_on">[]) lines.push(`Verletzung: ${SPOTS[i.spot]?.label ?? i.spot}${i.kind ? " (" + i.kind + ")" : ""} seit ${i.started_on}.`);
   const p = (plan.data ?? []) as Pick<Session, "day" | "sport" | "time" | "status">[];
   if (p.length) lines.push("Plan nächste 7 Tage: " + p.filter((x) => x.status !== "ausgelassen").map((x) => `${x.day.slice(5)} ${SPORTS[x.sport].label}${x.status === "erledigt" ? " (erledigt)" : ""}`).join(", ") + ".");
+  const erholtHeute = await erholungsHinweis(sb, day);
+  if (erholtHeute) lines.push(`Heute geplantes Krafttraining: ${erholtHeute} (Schätzung aus dem Log, nur als Hinweis nennen, kein Verbot).`);
   const sets = (kb.data ?? []) as { day: string; exercise: string; reps: number; weight_kg: number }[];
   if (sets.length) {
     const byEx = new Map<string, { reps: number; kg: number }>();

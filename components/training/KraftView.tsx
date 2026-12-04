@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PageHead from "@/components/PageHead";
 import EditSheet from "@/components/ui/EditSheet";
 import Icon from "@/components/ui/Icon";
@@ -94,6 +94,21 @@ export default function KraftView() {
     lsSet((data as Workout).id);
     setAktiv(data as Workout);
   };
+
+  // Aus dem Wochenplan: ?vorlage=<id> startet die Einheit mit dieser Vorlage (einmal, dann Adresse bereinigen)
+  const autoStart = useRef(false);
+  useEffect(() => {
+    if (!bereit || aktiv || autoStart.current) return;
+    const id = new URLSearchParams(window.location.search).get("vorlage");
+    if (!id) return;
+    autoStart.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    (async () => {
+      const { data } = await sb!.from("workout_templates").select("id, name").eq("id", id).maybeSingle();
+      if (data) await starten(data as { id: string; name: string });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bereit, aktiv]);
 
   const vorlageOeffnen = async (v: { id: string; name: string }) => {
     const { data } = await sb!.from("workout_templates").select("items").eq("id", v.id).maybeSingle();
