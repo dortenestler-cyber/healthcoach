@@ -3899,3 +3899,15 @@ button.plan-zelle { cursor: pointer; }
 .gs-plus { min-height: 64px; font-size: 20px; }
 .gs-sass { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
 .gs-sass:first-child { border-top: 0; }
+
+/* Supersätze und Anordnen (Schiefer-Blau = Training) */
+.kraft-reihe { display: flex; flex-direction: column; }
+.kraft-reihe-karte { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--radius-tile, 18px); background: var(--card-2); border: 1.5px solid transparent; }
+.kraft-reihe-karte.in-gruppe { border-color: var(--training); }
+.kraft-reihe-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kraft-reihe-knoepfe { display: flex; gap: 4px; }
+.kraft-reihe-kette { display: flex; justify-content: center; position: relative; padding: 6px 0; }
+.kraft-reihe-kette.an::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--training); }
+.kraft-reihe-kette.an .pill { position: relative; background: var(--training-bg); color: var(--text); }
+.kraft-gruppe-tag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-small); font-weight: 600; color: var(--training); white-space: nowrap; }
+.kraft-vorlage { display: inline-flex; align-items: center; gap: 4px; }

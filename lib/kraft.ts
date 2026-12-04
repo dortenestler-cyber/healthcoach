@@ -20,6 +20,7 @@ export type Workout = {
 };
 
 export type WSet = {
+  grp?: number | null;
   id: string;
   workout_id: string;
   exercise: string;
@@ -166,3 +167,74 @@ export function vorschlag(opts: {
   if (opts.phase === "luteal-spaet" || opts.phase === "menstruation") gruende.push("Zyklus: Phase, in der Training oft schwerer fällt (Hinweis, ändert das Gewicht nicht)");
   return { kg: neu, reps: opts.zielReps, text, gruende };
 }
+
+// ---- Supersätze und Reihenfolge ----
+// `gruppe` = Nummer eines Supersatzes (Übungen direkt nacheinander, abwechselnd, Pause erst nach der Runde); null = einzeln.
+// Gruppen sind immer zusammenhängend und haben mindestens zwei Übungen.
+export type MitGruppe = { gruppe: number | null };
+
+export function gruppeBereinigen<T extends MitGruppe>(liste: T[]): T[] {
+  const out = liste.map((x) => ({ ...x }));
+  let naechste = Math.max(0, ...out.map((x) => x.gruppe ?? 0)) + 1;
+  // getrennte Abschnitte derselben Nummer bekommen eigene Nummern
+  const gesehen = new Set<number>();
+  for (let i = 0; i < out.length; i++) {
+    const g = out[i].gruppe;
+    if (g === null) continue;
+    if (i > 0 && out[i - 1].gruppe === g) continue;
+    if (gesehen.has(g)) {
+      const neu = naechste++;
+      for (let j = i; j < out.length && out[j].gruppe === g; j++) out[j].gruppe = neu;
+    } else gesehen.add(g);
+  }
+  // Einzelne Reste lösen
+  for (let i = 0; i < out.length; i++) {
+    const g = out[i].gruppe;
+    if (g !== null && out[i - 1]?.gruppe !== g && out[i + 1]?.gruppe !== g) out[i].gruppe = null;
+  }
+  return out;
+}
+
+// Übung i mit der nächsten verbinden
+export function verbinde<T extends MitGruppe>(liste: T[], i: number): T[] {
+  if (i < 0 || i >= liste.length - 1) return liste;
+  const a = liste[i].gruppe;
+  const b = liste[i + 1].gruppe;
+  const ziel = a ?? b ?? Math.max(0, ...liste.map((x) => x.gruppe ?? 0)) + 1;
+  return gruppeBereinigen(liste.map((x, j) => (j === i || j === i + 1 || (b !== null && x.gruppe === b) ? { ...x, gruppe: ziel } : x)));
+}
+
+// Verbindung zwischen i und der nächsten lösen
+export function loese<T extends MitGruppe>(liste: T[], i: number): T[] {
+  const g = liste[i]?.gruppe ?? null;
+  if (g === null || liste[i + 1]?.gruppe !== g) return liste;
+  const neu = Math.max(0, ...liste.map((x) => x.gruppe ?? 0)) + 1;
+  return gruppeBereinigen(liste.map((x, j) => (j > i && x.gruppe === g ? { ...x, gruppe: neu } : x)));
+}
+
+export function verschiebe<T extends MitGruppe>(liste: T[], i: number, richtung: -1 | 1): T[] {
+  const j = i + richtung;
+  if (j < 0 || j >= liste.length) return liste;
+  const l = liste.slice();
+  [l[i], l[j]] = [l[j], l[i]];
+  return gruppeBereinigen(l);
+}
+
+// Beschriftung A1, A2, B1 … je Position (null bei Einzelübung)
+export function gruppenLabels(liste: MitGruppe[]): (string | null)[] {
+  const buchstaben = new Map<number, string>();
+  const zaehler = new Map<number, number>();
+  return liste.map((x) => {
+    if (x.gruppe === null) return null;
+    if (!buchstaben.has(x.gruppe)) buchstaben.set(x.gruppe, String.fromCharCode(65 + buchstaben.size));
+    const n = (zaehler.get(x.gruppe) ?? 0) + 1;
+    zaehler.set(x.gruppe, n);
+    return buchstaben.get(x.gruppe)! + n;
+  });
+}
+
+// Mitglieder (Indizes) des Supersatzes, zu dem Position i gehört
+export const gruppeVon = (liste: MitGruppe[], i: number): number[] => {
+  const g = liste[i]?.gruppe ?? null;
+  return g === null ? [i] : liste.map((x, j) => (x.gruppe === g ? j : -1)).filter((j) => j >= 0);
+};

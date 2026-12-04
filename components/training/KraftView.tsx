@@ -6,10 +6,11 @@ import PageHead from "@/components/PageHead";
 import EditSheet from "@/components/ui/EditSheet";
 import Icon from "@/components/ui/Icon";
 import LiveEinheit from "@/components/training/kraft/LiveEinheit";
+import Anordnen from "@/components/training/kraft/Anordnen";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay, longDate, shiftDay } from "@/lib/dates";
 import { useRefresh } from "@/lib/refresh";
-import { abgleich, garminKandidaten, volumen, type GarminAct, type Workout, type WSet } from "@/lib/kraft";
+import { abgleich, garminKandidaten, gruppeBereinigen, volumen, type GarminAct, type Workout, type WSet } from "@/lib/kraft";
 import { durationText } from "@/lib/garmin";
 
 const AKTIV = "kraft-aktiv";
@@ -45,6 +46,8 @@ export default function KraftView() {
   const [blatt, setBlatt] = useState<Workout | null>(null);
   const [auswahl, setAuswahl] = useState<GarminAct[]>([]);
   const [vorlagen, setVorlagen] = useState<{ id: string; name: string }[]>([]);
+  type VItem = { exercise: string; group?: number | null; [k: string]: unknown };
+  const [bearb, setBearb] = useState<{ id: string; name: string; items: VItem[] } | null>(null);
 
   const laden = useCallback(async () => {
     if (!sb) return;
@@ -88,6 +91,17 @@ export default function KraftView() {
     if (error || !data) return setFehler("Einheit konnte nicht gestartet werden: " + (error?.message ?? ""));
     lsSet((data as Workout).id);
     setAktiv(data as Workout);
+  };
+
+  const vorlageOeffnen = async (v: { id: string; name: string }) => {
+    const { data } = await sb!.from("workout_templates").select("items").eq("id", v.id).maybeSingle();
+    setBearb({ ...v, items: ((data as { items?: VItem[] } | null)?.items ?? []) });
+  };
+  const vorlageSpeichern = async (items: VItem[]) => {
+    if (!bearb) return;
+    setBearb({ ...bearb, items });
+    const { error } = await sb!.from("workout_templates").update({ items }).eq("id", bearb.id);
+    if (error) setFehler("Vorlage konnte nicht gespeichert werden: " + error.message);
   };
 
   const ende = async (abgebrochen?: boolean) => {
@@ -142,7 +156,12 @@ export default function KraftView() {
               <section className="card">
                 <h2>Aus Vorlage</h2>
                 <div className="chips">
-                  {vorlagen.map((v) => <button key={v.id} type="button" className="pill" onClick={() => starten(v)}>{v.name}</button>)}
+                  {vorlagen.map((v) => (
+                    <span key={v.id} className="kraft-vorlage">
+                      <button type="button" className="pill" onClick={() => starten(v)}>{v.name}</button>
+                      <button type="button" className="btn btn-link" onClick={() => vorlageOeffnen(v)} aria-label={`${v.name} anordnen`}>Anordnen</button>
+                    </span>
+                  ))}
                 </div>
               </section>
             )}
@@ -187,6 +206,16 @@ export default function KraftView() {
             })}
           </>
         )
+      )}
+
+      {bearb && (
+        <Anordnen
+          open
+          titel={bearb.name}
+          liste={bearb.items.map((it) => ({ ...it, name: it.exercise, gruppe: it.group ?? null }))}
+          onChange={(neu) => vorlageSpeichern(gruppeBereinigen(neu).map(({ name: _n, gruppe, ...rest }) => ({ ...rest, group: gruppe })) as VItem[])}
+          onClose={() => setBearb(null)}
+        />
       )}
 
       <EditSheet title="Garmin-Aktivität" open={!!blatt} onClose={() => setBlatt(null)} instant>
