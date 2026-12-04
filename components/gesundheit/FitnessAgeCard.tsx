@@ -11,7 +11,7 @@ const MONTHS = 6;
 
 // Eigenes Fitness-Alter (HUNT-Modell), Rechnung in lib/fitnessAge.ts.
 // Bauchumfang ohne Zielvorgabe: er geht in die Rechnung ein, wird aber nicht als Hebel angeboten.
-export default function FitnessAgeCard({ settings, onShowWaist }: { settings: Record<string, unknown>; onShowWaist: () => void }) {
+export default function FitnessAgeCard({ settings, version, onShowWaist }: { settings: Record<string, unknown>; version: number; onShowWaist: () => void }) {
   const [days, setDays] = useState<FitDay[]>([]);
   const [acts, setActs] = useState<FitAct[]>([]);
   const [ill, setIll] = useState<FitIllness[]>([]);
@@ -44,7 +44,7 @@ export default function FitnessAgeCard({ settings, onShowWaist }: { settings: Re
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, version]);
 
   const today = isoDay();
   const waist = waistOn(waists, today);
@@ -52,6 +52,13 @@ export default function FitnessAgeCard({ settings, onShowWaist }: { settings: Re
     () => (birthYear && waist ? fitnessAge({ birthYear, waist: waist.value, days, acts, ill, day: today }) : null),
     [birthYear, waist, days, acts, ill, today],
   );
+
+  // Ruhepuls-Tage der letzten 28 Tage (ohne Krankheitstage), wie in der Rechnung
+  const rhrDays = useMemo(() => {
+    const from = isoDay(daysAgo(27));
+    const sick = (d: string) => ill.some((i) => d >= i.started_on && d <= (i.ended_on ?? today));
+    return days.filter((r) => r.day >= from && r.resting_hr !== null && !sick(r.day)).length;
+  }, [days, ill, today]);
 
   // Verlauf: Fitness-Alter am Monatsende der letzten Monate, mit den Daten bis zu diesem Tag
   const history = useMemo(() => {
@@ -102,13 +109,12 @@ export default function FitnessAgeCard({ settings, onShowWaist }: { settings: Re
         {result && <span className="row-strong">echtes Alter {result.age}</span>}
       </div>
 
-      {!waist && (
+      {!result && (
         <>
-          <p>Für die Rechnung fehlt dein Bauchumfang. Trag ihn einmal ein, danach reicht einmal im Monat.</p>
-          <button type="button" className="btn btn-dark" onClick={onShowWaist}>Bauchumfang eintragen</button>
+          <p>Es fehlt noch: {[!waist && "Bauchumfang (einmal eintragen, danach reicht einmal im Monat)", rhrDays < 7 && `Ruhepuls aus Garmin (${rhrDays} von 7 Tagen in den letzten 4 Wochen)`].filter(Boolean).join(" · ")}.</p>
+          {!waist && <button type="button" className="btn btn-dark" onClick={onShowWaist}>Bauchumfang eintragen</button>}
         </>
       )}
-      {waist && !result && <p>Noch zu wenige Tage mit Ruhepuls aus Garmin. Es braucht mindestens 7 in den letzten 4 Wochen.</p>}
 
       {result && (
         <>
