@@ -1,5 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
+
+## Karate-Grundschule (4.12., Entwurfs-PR, Konzept `docs/konzept-karate-grundschule.md`)
+- Techniken in `lib/karate/grundschule.ts` (27, Gruppen Stände · Stöße · Abwehr · Tritte · Bewegung; Posen als Gelenkpunkte, Phase 2 = Mittelwert, Kennung `gs.<name>`), Figur `components/training/karate/TechnikFigur.tsx` im Stil der Übungsfiguren (zweiter Arm neu). Posen sind eine erste Version, Dodo prüft sie am Gerät; Korrektur = Zahlen in `TECHNIKEN`.
+- Seiten `/training/karate/grundschule` (Liste, Blatt mit Phasen, Stufe, Notiz, „Heute geübt“) und `/training/karate/ueben` (4 Techniken, Rechts/Links zählen, Pause 45 s, „Was saß heute?“). Karte `GrundschuleKarte` auf Training › Karate. Stufe in `karate_progress` (Kennung `gs.…`), Wiederholungen in neuer Tabelle `karate_uebung`, Notizen in `settings.karate.notizen`. Ohne Migration gehen Ansehen und Stufen, Zählen speichert dann nicht.
+- Üben zählt nicht in Belastung oder Trainingstage, erzeugt keine Aktivität (keine Doppelung mit Garmin). Offen: Verknüpfung der Prüfungs-Kihon-Zeilen mit den Techniken, Coach-Anbindung, Verlauf der Übungstage.
+- Nicht auf dem iPhone geprüft, nur `tsc`, `npm run build`, Figuren als Bild geprüft.
 ## Krafttraining loggen (4.12., Entwurfs-PR, Konzept `docs/konzept-krafttraining-log.md`)
 - Neue Seite `/training/kraft` (`components/training/KraftView.tsx`): Einheit starten, laufende Einheit (`kraft/LiveEinheit.tsx`: eine Übung im Fokus, Sätze kg/Wdh., Haken, Tastenblock `kraft/Tastenblock.tsx`, Pausentimer als Endzeit mit Ton, Wake Lock, Vorschlag mit „Warum?“), Abschluss mit Anstrengung 1–10 und Notiz. Einstieg: Karte „Krafttraining loggen“ auf Training und auf der Kettlebell-Seite.
 - Verknüpfung mit Garmin in `lib/kraft.ts` (`garminKandidaten`, `abgleich`, Toleranz 15 min, Überlappung mindestens 50 %), ausgeführt beim Beenden und erneut beim Öffnen für Logs der letzten 3 Tage ohne Treffer. Manuell: „Garmin“-Blatt (trennen, bestätigen, andere Aktivität wählen). Auf der Garmin-Einheit zeigt `KraftZuEinheit` das Log.

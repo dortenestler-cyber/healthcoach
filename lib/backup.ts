@@ -32,6 +32,7 @@ export const TABLES: { name: string; label: string; key: string }[] = [
   { name: "climbs", label: "Bouldern", key: "id" },
   { name: "karate_items", label: "Karate", key: "id" },
   { name: "karate_progress", label: "Karate-Prüfungsprogramm", key: "user_id,item_key" },
+  { name: "karate_uebung", label: "Karate-Grundschule geübt", key: "user_id,item_key,day" },
   { name: "coach_chats", label: "Coach-Chats", key: "id" },
   { name: "coach_messages", label: "Coach-Verlauf", key: "id" },
 ];

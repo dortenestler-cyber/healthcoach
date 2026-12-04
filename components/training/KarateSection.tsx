@@ -9,6 +9,7 @@ import { useAnsicht } from "@/lib/ansicht";
 import { Details, Pille, PillenZeile } from "@/components/ui/Pille";
 import Zielkarte from "@/components/training/Zielkarte";
 import KarateUeben from "@/components/training/KarateUeben";
+import GrundschuleKarte from "@/components/training/karate/GrundschuleKarte";
 import { GRUPPEN, HINWEISE, KUERZEL, NEXT, QUELLE, STATUS_WORT, grad, satz, stand, type Punkt, type Status } from "@/lib/karate/programm";
 import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
@@ -224,6 +225,8 @@ export default function KarateSection() {
       </Zielkarte>
 
       {ziel >= 1 && kyu === ziel && <KarateUeben key={version} tag={today} art="naechstes" onChanged={load} />}
+
+      <GrundschuleKarte />
 
       <section className="card">
         <h2>Prüfungsprogramm</h2>

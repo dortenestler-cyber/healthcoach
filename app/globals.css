@@ -3871,3 +3871,31 @@ button.plan-zelle { cursor: pointer; }
 .uebung-stern { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; flex: none; }
 .uebung-stern.an { color: var(--training-fg); }
 .uebung-stern.an svg { fill: currentColor; }
+
+/* Karate-Grundschule (Technikliste, Figuren, Üben) */
+.gs-figur { display: block; width: 100%; height: auto; }
+.gs-mini { width: 56px; height: 56px; border-radius: var(--radius-control); background: var(--card-2); display: grid; place-items: center; flex: none; overflow: hidden; }
+.gs-streifen { display: flex; gap: 8px; margin: 10px 0 14px; }
+.gs-karte .link-small { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.gs-liste { display: flex; flex-direction: column; }
+.gs-zeile { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 8px 0; background: none; border: 0; border-top: 1px solid var(--line); color: inherit; text-align: left; width: 100%; font: inherit; }
+.gs-zeile:first-child { border-top: 0; }
+.gs-zeile[data-spaeter] { opacity: 0.6; }
+.gs-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.gs-stufe { font-size: var(--fs-small); font-weight: 700; padding: 6px 10px; border-radius: 999px; background: var(--card-2); color: var(--muted); white-space: nowrap; }
+.gs-stufe[data-state="sitzt"] { color: var(--recovery-fg, var(--text)); }
+.gs-stufe[data-state="uebe"] { color: var(--training-fg); }
+.gs-phasen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.gs-phasen figure { margin: 0; background: var(--card-2); border-radius: var(--radius-tile, 18px); padding: 8px 4px; text-align: center; }
+.gs-phasen figcaption { font-size: var(--fs-small); color: var(--muted); }
+.gs-phasen figcaption b { color: var(--text); }
+.gs-merk { margin: 6px 0 12px; padding-left: 18px; line-height: 1.55; }
+.gs-gross { text-align: center; }
+.gs-gross .gs-figur { max-width: 200px; margin: 0 auto; }
+.gs-gross .gs-merk { text-align: left; }
+.gs-zaehler { text-align: center; }
+.gs-zahl { font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.gs-zahl span { font-size: 24px; color: var(--muted); }
+.gs-plus { min-height: 64px; font-size: 20px; }
+.gs-sass { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.gs-sass:first-child { border-top: 0; }
