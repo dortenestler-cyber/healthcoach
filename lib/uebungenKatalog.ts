@@ -20,7 +20,40 @@ export const MUSKELN: Record<string, string> = {
 const KUERZEL: Record<string, string> = { B: "brust", S: "schultern", T: "trizeps", I: "bizeps", R: "ruecken", N: "nacken", K: "rumpf", G: "gesaess", Q: "quads", H: "beinbeuger", W: "waden", U: "unterarme", A: "ganz" };
 export const BILD_KUERZEL: Record<string, string> = { gq: "goblet-squat", sw: "kettlebell-swing", lp: "liegestuetz", cp: "clean-press", rd: "rumaenisches-kreuzheben", au: "ausfallschritt", tu: "tuerkischer-aufstieg" };
 
-export type KatalogUebung = { key: string; name: string; geraet: Geraet; muskeln: string[]; bild: string | null };
+export type KatalogUebung = { key: string; name: string; geraet: Geraet | "sonstiges"; muskeln: string[]; bild: string | null; karate: string | null };
+
+// Karate-Kraftübungen (Filter „Karate“): Gruppe → Zeilen `Gerät|Name|Muskeln|optional Bild`.
+// Gibt es Gerät und Name schon in der Startauswahl, wird sie nur mit der Gruppe verknüpft, sonst neu angelegt.
+export const KARATE_GRUPPEN = ["Schlagkraft", "Schulter, Arm, Faust", "Hüfte und Beine", "Rumpf"];
+const KARATE: Record<string, string> = {
+  "Schlagkraft": `sonstiges|Medizinball-Rotationswurf an die Wand|KSG
+kettlebell|Swing beidhändig|GHR
+kurzhantel|Russian Twist|K
+kettlebell|Woodchopper|KSG
+kurzhantel|Woodchopper|K
+sonstiges|Woodchopper am Kabel|KSG
+langhantel|Landmine Rotation|KSG
+koerper|Explosive Liegestütze mit Abdruck|BTS
+kurzhantel|Push Press|SQT`,
+  "Schulter, Arm, Faust": `kurzhantel|Einarmiges Drücken im Stand mit Gegenrotation|STK
+sonstiges|Gummiband-Schlag gegen Widerstand|SBT
+kettlebell|Bottoms-up Press|SKU
+koerper|Dips am Stuhl|TBS
+kurzhantel|Handgelenk-Curl|U
+sonstiges|Unterarmcurls mit Hantel|U
+koerper|Faust-Liegestütze auf den Knöcheln|BTU`,
+  "Hüfte und Beine": `koerper|Cossack Squat|QGH
+koerper|Seitlicher Ausfallschritt|QGH
+koerper|Hüftbeuger-Heben im Stand|KQ
+kurzhantel|Rumänisches Kreuzheben|HGR
+koerper|Sprung-Ausfallschritt|QGW
+kurzhantel|Kiba-Dachi-Halten mit Gewicht|QG`,
+  "Rumpf": `sonstiges|Pallof Press|K
+koerper|Seitstütz mit Beinheben|KG
+koerper|Hollow Hold|K
+koerper|Dead Bug|K
+kettlebell|Türkischer Aufstieg|KSG|tu`,
+};
 
 const slug = (s: string) => s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -227,9 +260,23 @@ Pullover|BR
 Trizepsstrecken über Kopf|T`,
 };
 
-export const KATALOG: KatalogUebung[] = (Object.keys(LISTEN) as Geraet[]).flatMap((g) =>
+const START: KatalogUebung[] = (Object.keys(LISTEN) as Geraet[]).flatMap((g) =>
   LISTEN[g].split("\n").map((zeile) => {
     const [name, m, b] = zeile.split("|");
-    return { key: `${g}-${slug(name)}`, name, geraet: g, muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : null };
+    return { key: `${g}-${slug(name)}`, name, geraet: g, muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : null, karate: null };
   }),
 );
+
+export const KATALOG: KatalogUebung[] = (() => {
+  const liste = [...START];
+  for (const [gruppe, zeilen] of Object.entries(KARATE)) {
+    for (const zeile of zeilen.split("\n")) {
+      const [g, name, m, b] = zeile.split("|");
+      const key = `${g}-${slug(name)}`;
+      const vorhanden = liste.find((u) => u.key === key);
+      if (vorhanden) vorhanden.karate = gruppe;
+      else liste.push({ key, name, geraet: g as Geraet | "sonstiges", muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : null, karate: gruppe });
+    }
+  }
+  return liste;
+})();
