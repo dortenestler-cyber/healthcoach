@@ -517,3 +517,11 @@ Sammelliste Runde 2 (Punkte 14–21) umgesetzt in PR #83, inklusive Teil A der D
 - Laufende Einheit: „letztes Mal“ je Satz, „− Satz“ mit Rückgängig (6 s).
 - Offen (Migration nötig, wartet auf Freigabe): Satztypen/Aufwärmsätze, Notiz je Übung, Nebenmuskeln je Übung (heute: erster Eintrag Haupt, weitere halb), Bearbeiten beendeter Einheiten.
 - Nicht auf dem iPhone geprüft, nur `tsc`, `npm run build`.
+
+## Krafttraining: Satztypen, Aufwärmen, Notiz, Bearbeiten (4.12., Entwurfs-PR, freigegeben)
+- Migration `20261212090000_kraft_satztyp` (nur Spalte `workout_sets.set_type`). Ohne sie speichern Sätze ohne Typ (Fallback in `speichereSatz`).
+- Satznummer antippen: Arbeitssatz, Aufwärmen (A), Versagen (V), Drop (D). Aufwärm- und Drop-Sätze starten keine Pause; Aufwärmsätze zählen nicht in Volumen, „letztes Mal“, Vorschlag und Muskelbelastung. „Aufwärmen“-Knopf legt 50 % × 8 und 75 % × 5 an (nur vor dem ersten abgehakten Satz).
+- Notiz je Übung steht in der Bibliothek (`exercises.note`) und erscheint oben in der Einheit.
+- Beendete Einheit: „Bearbeiten“ in der Liste (`kraft/Nachbearbeiten.tsx`), speichert sofort, Garmin-Verknüpfung bleibt.
+- Nicht auf dem iPhone geprüft, nur `tsc`, `npm run build`.
+

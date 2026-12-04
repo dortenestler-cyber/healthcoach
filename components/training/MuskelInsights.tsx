@@ -18,8 +18,8 @@ export default function MuskelInsights() {
     const { data: w } = await sb.from("workouts").select("id, ended_at").not("ended_at", "is", null).gte("day", isoDay(daysAgo(7)));
     const ws = (w ?? []) as { id: string; ended_at: string }[];
     if (!ws.length) return setEinheiten([]);
-    const { data: s } = await sb.from("workout_sets").select("workout_id, exercise, reps, rpe").in("workout_id", ws.map((x) => x.id)).not("done_at", "is", null);
-    const rows = (s ?? []) as { workout_id: string; exercise: string; reps: number; rpe: number | null }[];
+    const { data: s } = await sb.from("workout_sets").select("*").in("workout_id", ws.map((x) => x.id)).not("done_at", "is", null);
+    const rows = ((s ?? []) as { workout_id: string; exercise: string; reps: number; rpe: number | null; set_type?: string | null }[]).filter((r) => r.set_type !== "warm");
     setEinheiten(ws.map((x) => ({ ende: x.ended_at, saetze: rows.filter((r) => r.workout_id === x.id) })));
   }, []);
   useRefresh(laden);

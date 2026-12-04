@@ -31,7 +31,16 @@ export type WSet = {
   pair: boolean;
   rpe: number | null;
   done_at: string | null;
+  set_type?: SatzTyp | null;
 };
+
+export type SatzTyp = "normal" | "warm" | "versagen" | "drop";
+export const SATZ_TYPEN: { key: SatzTyp; label: string; kurz: string }[] = [
+  { key: "normal", label: "Arbeitssatz", kurz: "" },
+  { key: "warm", label: "Aufwärmsatz", kurz: "A" },
+  { key: "versagen", label: "Bis zum Versagen", kurz: "V" },
+  { key: "drop", label: "Drop-Satz", kurz: "D" },
+];
 
 export type GarminAct = {
   activity_id: number;
@@ -75,7 +84,8 @@ export const naechsteStufe = (kg: number) => KB_STUFEN.find((s) => s > kg) ?? kg
 // Gewicht-Anzeige: bei Paar 2 × kg
 export const gewichtText = (kg: number, pair: boolean) => (kg <= 0 ? "Körpergewicht" : pair ? `2 × ${fmtKg(kg)} kg` : `${fmtKg(kg)} kg`);
 export const fmtKg = (kg: number) => String(Math.round(kg * 10) / 10).replace(".", ",");
-export const volumen = (s: Pick<WSet, "weight_kg" | "reps" | "pair">[]) => s.reduce((a, x) => a + x.weight_kg * (x.pair ? 2 : 1) * x.reps, 0);
+// Aufwärmsätze zählen nicht ins Volumen
+export const volumen = (s: (Pick<WSet, "weight_kg" | "reps" | "pair"> & { set_type?: SatzTyp | null })[]) => s.reduce((a, x) => a + (x.set_type === "warm" ? 0 : x.weight_kg * (x.pair ? 2 : 1) * x.reps), 0);
 
 // Anstrengung 1–10 in einfachen Worten
 export const ANSTRENGUNG: Record<number, string> = {
