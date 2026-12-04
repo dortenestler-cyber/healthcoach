@@ -1,6 +1,10 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
+## Regentropfen auf Glas (4.12., Entwurfs-PR)
+- `components/RegenTropfen.tsx`: Canvas im Wetter-Hintergrund nur bei Regen (ersetzt die Regenstriche). Tropfen perlen an, 8 laufen langsam herunter mit sehr feiner Spur, nach ca. 9 s Stillstand, bei „Bewegung reduzieren“ sofort Endzustand. Vorlage: `regentropfen/mockup.png` (Variante B, Spuren dezenter).
+- Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`. Leistung und Safari offen.
+
 ## Wetter-Hintergrund realistisch (3.12., Entwurfs-PR, Vorbild iPhone-Wetter)
 - Zwei Wolkenschichten aus vorab erzeugten Texturen (`public/wetter/*.webp`, zusammen etwa 570 KB, erzeugt mit `node scripts/wetter-texturen.mjs`), sehr langsam verschoben (Zug 56 und 80 s). Himmelsverlauf je Wetter und Tag/Nacht über Variablen `--h0..2`, dazu Regen, Schnee, Sterne, Mond, Sonne und Blitz-Aufleuchten in CSS. Nachts nur für klar und wolkig eigene Texturen, die übrigen werden abgedunkelt.
 - `WetterHintergrund.tsx` rendert die Schichten, `PageHead` und `DayHead` unverändert. Bei „Bewegung reduzieren“ steht alles still. Nicht auf dem iPhone geprüft, nur Vorschau im Browser (`wetter-hintergrund/app-vorschau.png`).
