@@ -3546,6 +3546,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .rosette-ringe-name { font-size: var(--fs-group); color: var(--muted); line-height: 14px; }
 .rosette-ringe-zeile b { font-size: var(--fs-call); font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
 .rosette-text { margin: 0; text-align: center; font-size: var(--fs-small); color: var(--text-2); min-height: 18px; }
+.rosette-weiter { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; }
 .rosette-treffer { cursor: pointer; outline: none; }
 .rosette-treffer:focus-visible { stroke: var(--focus-ring); stroke-width: 2; }
 .rosette-blatt, .rosette-atem, .rosette-kern { transform-origin: var(--ursprung, 140px) var(--ursprung, 140px); transform-box: view-box; }
