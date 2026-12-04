@@ -43,16 +43,30 @@ const cleanKey = (k: string) => k.trim().replace(/^["']+|["']+$/g, "").trim();
 
 async function garminToken(rawKey: string): Promise<string> {
   const apiKey = cleanKey(rawKey);
-  const res = await fetch(`${GARMIN}/personalapitoken-service/personal-api/personal-api-key/token`, {
-    method: "POST",
-    headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*" },
-  });
+  const url = `${GARMIN}/personalapitoken-service/personal-api/personal-api-key/token`;
+  // Bei 5xx bis zu 3 Versuche mit Pause (2 s, 4 s); 4xx sofort melden
+  let res!: Response;
+  let ms = 0;
+  let tries = 0;
+  while (tries < 3) {
+    tries++;
+    const t0 = Date.now();
+    res = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*", "User-Agent": "HealthCoach/1.0" },
+    });
+    ms = Date.now() - t0;
+    if (res.status < 500 || tries === 3) break;
+    await sleep(2000 * tries);
+  }
   if (!res.ok) {
-    const detail = (await res.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 160);
-    // Diagnose ohne den Schlüssel selbst: Länge vor und nach dem Bereinigen, Zeichenarten, ausgewählte Kopfzeilen
-    const kinds = [/[a-z]/.test(apiKey) && "a-z", /[A-Z]/.test(apiKey) && "A-Z", /\d/.test(apiKey) && "0-9", /-/.test(apiKey) && "Bindestrich", /[^A-Za-z0-9-]/.test(apiKey) && "Sonderzeichen"].filter(Boolean).join(",");
+    const detail = (await res.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 300);
+    // Diagnose ohne den Schlüssel: Länge, Anfang, Anzahl „GCDC_“, Zeichenarten, Kopfzeilen, Dauer
+    const kinds = [/[a-z]/.test(apiKey) && "a-z", /[A-Z]/.test(apiKey) && "A-Z", /\d/.test(apiKey) && "0-9", /-/.test(apiKey) && "Bindestrich", /_/.test(apiKey) && "Unterstrich", /[^A-Za-z0-9_-]/.test(apiKey) && "Sonderzeichen"].filter(Boolean).join(",");
+    const gcdc = apiKey.split("GCDC_").length - 1;
+    const start = apiKey.startsWith("GCDC_") ? "beginnt mit GCDC_" : "beginnt nicht mit GCDC_";
     const heads = ["content-type", "server", "www-authenticate", "x-request-id", "cf-ray", "via"].map((h) => (res.headers.get(h) ? `${h}=${res.headers.get(h)}` : "")).filter(Boolean).join("; ");
-    const diag = ` [Diagnose: Schlüssel ${rawKey.length} Zeichen roh, ${apiKey.length} bereinigt, enthält ${kinds || "nichts"}; Kopfzeilen: ${heads || "keine"}]`;
+    const diag = ` [Diagnose: Schlüssel ${rawKey.length} Zeichen roh, ${apiKey.length} bereinigt, ${start}, GCDC_ ${gcdc}×, enthält ${kinds || "nichts"}; ${tries} Versuch(e), ${ms} ms; Kopfzeilen: ${heads || "keine"}]`;
     throw new Error(`Garmin-Schlüssel abgelehnt (${res.status}). Ist er abgelaufen?${detail ? " Antwort von Garmin: " + detail : ""}${diag}`);
   }
   const text = (await res.text()).trim();
