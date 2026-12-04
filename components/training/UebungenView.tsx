@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PageHead from "@/components/PageHead";
 import ChipWahl from "@/components/ui/ChipWahl";
 import EditSheet from "@/components/ui/EditSheet";
 import Icon from "@/components/ui/Icon";
 import { UebungsMini, UebungsPaar, type Beschr } from "@/components/training/kraft/UebungsBild";
-import { geraetText, sucheTreffer, useBibliothek, type Uebung } from "@/lib/uebungen";
+import { anzeigeName, geraetText, sucheTreffer, useBibliothek, type Uebung } from "@/lib/uebungen";
+import { supabase } from "@/lib/supabase";
 import { GERAETE, MUSKELN } from "@/lib/uebungenKatalog";
 
 const beschr = (u: Uebung): Beschr => ({ name: u.name, bild: u.bild, muskeln: u.muskeln, geraet: u.geraet });
@@ -64,7 +65,7 @@ export default function UebungenView() {
           <div key={u.key} className="uebung-zeile">
             <UebungsMini b={beschr(u)} onClick={() => setOffen(u.key)} />
             <button type="button" className="uebung-text" onClick={() => setOffen(u.key)}>
-              <span className="row-strong">{u.name}{u.ausgeblendet ? " (ausgeblendet)" : ""}</span>
+              <span className="row-strong">{anzeigeName(u, liste)}{u.ausgeblendet ? " (ausgeblendet)" : ""}</span>
               <span className="meta">{geraetText(u)}{filter === "karate" && u.karate ? ` · ${u.karate}` : ""} · {u.muskeln.map((m) => MUSKELN[m] ?? m).join(", ") || "ohne Muskelgruppe"}</span>
             </button>
             <button type="button" className={u.favorit ? "uebung-stern an" : "uebung-stern"} aria-pressed={u.favorit} aria-label={`${u.name} als Favorit`} onClick={() => aendern(u, { favorit: !u.favorit })}>
@@ -75,11 +76,12 @@ export default function UebungenView() {
         {treffer.length > mehr && <button type="button" className="btn btn-quiet" onClick={() => setMehr(mehr + SEITE)}>Mehr anzeigen</button>}
       </section>
 
-      <EditSheet title={gewaehlt?.name ?? ""} open={!!gewaehlt} onClose={() => setOffen(null)} instant>
+      <EditSheet title={gewaehlt ? anzeigeName(gewaehlt, liste) : ""} open={!!gewaehlt} onClose={() => setOffen(null)} instant>
         {gewaehlt && (
           <>
             <span className="meta">{geraetText(gewaehlt)}{gewaehlt.karate ? ` · Karate: ${gewaehlt.karate}` : ""}</span>
             <UebungsPaar b={beschr(gewaehlt)} />
+            <ZumPlan key={gewaehlt.key} name={anzeigeName(gewaehlt, liste)} kb={gewaehlt.geraet === "kettlebell"} />
             <label className="meta">Notiz
               <textarea className="input" rows={2} defaultValue={gewaehlt.notiz} aria-label="Notiz" onBlur={(e) => { if (e.target.value !== gewaehlt.notiz) aendern(gewaehlt, { notiz: e.target.value }); }} />
             </label>
@@ -126,5 +128,80 @@ function EigeneInhalt({ start, offen, onClose, onSave, onDelete }: { start: Uebu
       <ChipWahl mehrfach label="Muskelgruppen" optionen={Object.entries(MUSKELN).map(([k, l]) => ({ key: k, label: l }))} gewaehlt={muskeln} onChange={setMuskeln} />
       <textarea className="input" rows={2} value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="Notiz (optional)" aria-label="Notiz" />
     </EditSheet>
+  );
+}
+
+type Vorlage = { id: string; name: string; items: Record<string, unknown>[] };
+
+// Übung mit Sätzen, Wiederholungen und Gewicht in eine Vorlage des Krafttrainings legen (oder eine neue)
+function ZumPlan({ name, kb }: { name: string; kb: boolean }) {
+  const [vorlagen, setVorlagen] = useState<Vorlage[]>([]);
+  const [ziel, setZiel] = useState("neu");
+  const [neuName, setNeuName] = useState("");
+  const [saetze, setSaetze] = useState("3");
+  const [wdh, setWdh] = useState("10");
+  const [kg, setKg] = useState(kb ? "8" : "10");
+  const [paar, setPaar] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const sb = supabase();
+    if (!sb) return;
+    (async () => {
+      const { data } = await sb.from("workout_templates").select("id, name, items").order("created_at", { ascending: false }).limit(20);
+      const v = (data ?? []) as Vorlage[];
+      setVorlagen(v);
+      if (v[0]) setZiel(v[0].id);
+      // Werte vom letzten Mal vorbelegen
+      const { data: s } = await sb.from("workout_sets").select("workout_id, set_no, weight_kg, reps, pair").eq("exercise", name).not("done_at", "is", null).order("done_at", { ascending: false }).limit(20);
+      const rows = (s ?? []) as { workout_id: string; weight_kg: number; reps: number; pair: boolean }[];
+      if (rows.length) {
+        const letzte = rows.filter((r) => r.workout_id === rows[0].workout_id);
+        setSaetze(String(letzte.length));
+        setWdh(String(rows[0].reps));
+        setKg(String(Number(rows[0].weight_kg)).replace(".", ","));
+        setPaar(rows[0].pair);
+      }
+    })();
+  }, [name]);
+
+  const num = (v: string) => parseFloat(v.replace(",", ".")) || 0;
+  const hinzu = async () => {
+    const sb = supabase();
+    if (!sb) return;
+    setBusy(true);
+    setMsg("");
+    const eintrag = { exercise: name, sets: Math.max(1, Math.round(num(saetze))), reps: Math.max(1, Math.round(num(wdh))), kg: num(kg), pair: kb && paar, rest_s: null };
+    const v = vorlagen.find((x) => x.id === ziel);
+    const { error } = v
+      ? await sb.from("workout_templates").update({ items: [...v.items, eintrag] }).eq("id", v.id)
+      : await sb.from("workout_templates").insert({ name: neuName.trim() || "Meine Einheit", items: [eintrag] });
+    setBusy(false);
+    if (error) return setMsg(error.message.includes("workout_templates") ? "Die Tabellen für das Krafttraining fehlen noch." : "Speichern fehlgeschlagen: " + error.message);
+    setMsg(v ? `Zu „${v.name}“ hinzugefügt.` : "Neue Vorlage angelegt.");
+    if (!v) {
+      const { data } = await sb.from("workout_templates").select("id, name, items").order("created_at", { ascending: false }).limit(20);
+      const l = (data ?? []) as Vorlage[];
+      setVorlagen(l);
+      if (l[0]) setZiel(l[0].id);
+      setNeuName("");
+    }
+  };
+
+  return (
+    <div className="stack">
+      <span className="eyebrow">Zum Plan hinzufügen</span>
+      <ChipWahl label="Vorlage" optionen={[...vorlagen.map((v) => ({ key: v.id, label: v.name })), { key: "neu", label: "Neue Vorlage" }]} gewaehlt={[ziel]} onChange={(g) => g[0] && setZiel(g[0])} />
+      {ziel === "neu" && <input className="input" value={neuName} onChange={(e) => setNeuName(e.target.value)} placeholder="Name der Vorlage" aria-label="Name der Vorlage" />}
+      <div className="chips">
+        <label className="meta">Sätze<input className="input" inputMode="numeric" value={saetze} onChange={(e) => setSaetze(e.target.value)} aria-label="Sätze" /></label>
+        <label className="meta">Wdh.<input className="input" inputMode="numeric" value={wdh} onChange={(e) => setWdh(e.target.value)} aria-label="Wiederholungen" /></label>
+        <label className="meta">kg<input className="input" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} aria-label="Gewicht in Kilogramm" /></label>
+      </div>
+      {kb && <button type="button" className="pill" aria-pressed={paar} onClick={() => setPaar(!paar)}>Zwei Kettlebells</button>}
+      <button type="button" className="btn btn-dark" disabled={busy} onClick={hinzu}>Zum Plan hinzufügen</button>
+      {msg && <span className="meta" role="status">{msg}</span>}
+    </div>
   );
 }

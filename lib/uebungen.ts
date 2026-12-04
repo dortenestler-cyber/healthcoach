@@ -33,6 +33,10 @@ export const zusammenfuehren = (zeilen: Zeile[]): Uebung[] => {
   return [...start, ...eigene];
 };
 
+// Name für Listen und Pläne: bei gleichem Namen mit anderem Gerät kommt das Gerät in Klammern dazu
+export const anzeigeName = (u: Pick<Uebung, "name" | "geraet">, liste: Pick<Uebung, "name" | "geraet" | "ausgeblendet">[]) =>
+  liste.some((x) => x.name.toLowerCase() === u.name.toLowerCase() && x.geraet !== u.geraet) ? `${u.name} (${GERAET_LABEL[u.geraet] ?? u.geraet})` : u.name;
+
 export const geraetText = (u: Pick<Uebung, "geraet">) => GERAET_LABEL[u.geraet] ?? u.geraet;
 
 export function useBibliothek() {
