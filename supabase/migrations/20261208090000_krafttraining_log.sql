@@ -3,18 +3,26 @@
 -- Bestehende kb_plans, kb_sets und garmin_activities bleiben unverändert.
 -- Mehrfaches Ausführen schadet nicht.
 
--- Übungsbibliothek mit Aliasnamen (für spätere Zuordnung beim Import)
+-- Übungsbibliothek: Startauswahl liegt im Code (Schlüssel `key`), hier stehen nur DEINE Übungen und deine Änderungen
+-- an der Startauswahl (Favorit, ausgeblendet, eigene Notiz). So kann die Startauswahl später wachsen, ohne deine Daten anzufassen.
 create table if not exists public.exercises (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  key text,                                      -- Schlüssel der Startauswahl; null = eigene Übung
   name text not null,
   aliases text[] not null default '{}',
   equipment text not null default 'sonstiges' check (equipment in ('kettlebell', 'langhantel', 'kurzhantel', 'maschine', 'koerper', 'sonstiges')),
-  muscle text,
+  muscles text[] not null default '{}',          -- Muskelgruppen (Schlüssel aus dem Code)
+  muscle text,                                   -- frei, älterer Weg
   pair_default boolean not null default false,   -- zwei Kettlebells
+  favorite boolean not null default false,
+  hidden boolean not null default false,
+  note text,
+  photo_path text,                               -- optional, späterer Schritt (Speicher)
   created_at timestamptz not null default now()
 );
-create unique index if not exists exercises_user_name on public.exercises (user_id, lower(name));
+create unique index if not exists exercises_user_name on public.exercises (user_id, lower(name), equipment);
+create unique index if not exists exercises_user_key on public.exercises (user_id, key) where key is not null;
 
 -- Vorlagen (Übungen mit Zielsätzen), auch Ziel für den Import
 create table if not exists public.workout_templates (
