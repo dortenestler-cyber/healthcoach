@@ -555,6 +555,6 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   );
 }
 
-const STANDARD_KG: Record<string, number> = { kettlebell: 12, kurzhantel: 10, langhantel: 20, koerper: 0 };
+const STANDARD_KG: Record<string, number> = { kettlebell: 12, kurzhantel: 10, langhantel: 20, maschine: 20, kabel: 10, koerper: 0 };
 
 const waehle = (u: BibUebung) => ({ name: u.name, kb: u.geraet === "kettlebell", pair: false, sets: 3, reps: /swing/i.test(u.name) ? 15 : 10, kg: STANDARD_KG[u.geraet] ?? 0 });

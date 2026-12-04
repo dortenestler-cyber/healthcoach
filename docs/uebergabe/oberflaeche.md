@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Maschinen und Kabelzug in der Bibliothek (4.12., Entwurfs-PR)
+- `lib/uebungenKatalog.ts`: Geräte „Maschine“ (33) und „Kabel“ (22) mit Haupt-/Nebenmuskeln; gleiche Namen mit anderem Gerät zeigen das Gerät in Klammern. Startgewicht Maschine 20, Kabel 10 kg (`LiveEinheit.tsx`), Schritt 2,5 kg.
+- Migration `20261213090000_exercises_kabel` (DA/Freigabe nötig) erlaubt „kabel“ in `exercises.equipment`.
+- Offen: eigene Figuren je Maschine (bisher Silhouette mit markierten Muskeln), Schritt 5 kg je Gerät.
+
 ## Krafttraining-Einheit aufgeräumt (4.12., Entwurfs-PR)
 - Auswahlliste `kraft/UebungsAuswahl.tsx` (Blatt): Suche, Filter Gerät und Muskelgruppe, zuletzt benutzte oben, Favoriten zuerst, eigene Übung aus dem Suchtext. Vorher zeigte die Suche ohne Text nur Favoriten.
 - Ursache der rutschenden Leiste: iOS verschiebt bei offener Tastatur feste Elemente (Tab-Leiste, Coach-Knopf) mitten in die Ansicht. Jetzt ausgeblendet bei Fokus im Eingabefeld und bei offenem Tastenblock (`body:has(...)` in globals.css).

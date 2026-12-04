@@ -1,15 +1,17 @@
-// Startauswahl der Übungsbibliothek: je 50 Übungen für Körpergewicht, Kurzhantel, Langhantel und Kettlebell
-// (Liste von Dodo geprüft, 4. Dez). Eigene Übungen und Änderungen (Favorit, ausgeblendet, Notiz) stehen in der Tabelle `exercises`.
+// Startauswahl der Übungsbibliothek: je 50 Übungen für Körpergewicht, Kurzhantel, Langhantel und Kettlebell sowie Maschinen und Kabelzug
+// (Liste von Dodo geprüft, 4. Dez; dazu Maschinen und Kabelzug). Eigene Übungen und Änderungen (Favorit, ausgeblendet, Notiz) stehen in der Tabelle `exercises`.
 // Neue Startübungen hier eintragen: Name | Muskelkürzel | optional Bild (Figur in UebungsBild.tsx).
 
-export type Geraet = "koerper" | "kurzhantel" | "langhantel" | "kettlebell";
+export type Geraet = "koerper" | "kurzhantel" | "langhantel" | "kettlebell" | "maschine" | "kabel";
 export const GERAETE: { key: Geraet; label: string }[] = [
   { key: "koerper", label: "Körpergewicht" },
   { key: "kurzhantel", label: "Kurzhantel" },
   { key: "langhantel", label: "Langhantel" },
   { key: "kettlebell", label: "Kettlebell" },
+  { key: "maschine", label: "Maschine" },
+  { key: "kabel", label: "Kabel" },
 ];
-export const GERAET_LABEL: Record<string, string> = { koerper: "Körpergewicht", kurzhantel: "Kurzhantel", langhantel: "Langhantel", kettlebell: "Kettlebell", maschine: "Maschine", sonstiges: "Sonstiges" };
+export const GERAET_LABEL: Record<string, string> = { koerper: "Körpergewicht", kurzhantel: "Kurzhantel", langhantel: "Langhantel", kettlebell: "Kettlebell", maschine: "Maschine", kabel: "Kabel", sonstiges: "Sonstiges" };
 
 // Muskelgruppen (Schlüssel → Anzeige)
 export const MUSKELN: Record<string, string> = {
@@ -258,6 +260,61 @@ Russian Twist|K
 Woodchopper|K
 Pullover|BR
 Trizepsstrecken über Kopf|T`,
+  maschine: `Brustpresse|BTS
+Schrägbank-Brustpresse|BST
+Butterfly|BS
+Reverse Butterfly|SRN
+Schulterpresse|ST
+Seitheben an der Maschine|S
+Latzug|RI
+Latzug enger Griff|RI
+Rudern sitzend|RI
+Rudern brustgestützt|RI
+Assistierter Klimmzug|RI
+Pullover-Maschine|RB
+Rückenstrecker|RGH
+Bizeps-Curl|I
+Trizepspresse|T
+Dip-Maschine|TBS
+Beinpresse|QGH
+Beinstrecker|Q
+Beinbeuger sitzend|H
+Beinbeuger liegend|H
+Adduktoren|QG
+Abduktoren|G
+Wadenheben sitzend|W
+Wadenpresse an der Beinpresse|W
+Hip Thrust|GH
+Glute Kickback|G
+Hackenschmidt-Kniebeuge|QG
+Kniebeuge an der Smith-Maschine|QGH
+Bankdrücken an der Smith-Maschine|BTS
+Schulterdrücken an der Smith-Maschine|ST
+Rudern an der Smith-Maschine|RI
+Bauchpresse|K
+Rumpfrotation|K`,
+  kabel: `Cable Crossover|BS
+Kabel-Fly von unten|BS
+Kabel-Brustpressen|BT
+Latzug|RI
+Rudern sitzend|RI
+Rudern einarmig|RI
+Straight-Arm Pulldown|R
+Face Pull|SNR
+Reverse Fly am Kabel|SR
+Seitheben am Kabel|S
+Frontheben am Kabel|S
+Aufrechtes Rudern|SN
+Bizeps-Curl|I
+Hammer-Curl am Seil|IU
+Trizepsdrücken am Seil|T
+Trizepsdrücken an der Stange|T
+Trizepsstrecken über Kopf|T
+Trizeps Kickback|T
+Glute Kickback|G
+Hüftabduktion am Kabel|G
+Pull-Through|GHR
+Kabel-Crunch|K`,
 };
 
 const START: KatalogUebung[] = (Object.keys(LISTEN) as Geraet[]).flatMap((g) =>
