@@ -38,12 +38,19 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // deno-lint-ignore no-explicit-any
 type Any = any;
 
-async function garminToken(apiKey: string): Promise<string> {
+// Beim Einfügen ins Secret rutschen oft Leerzeichen, Zeilenumbrüche oder Anführungszeichen mit.
+const cleanKey = (k: string) => k.trim().replace(/^["']+|["']+$/g, "").trim();
+
+async function garminToken(rawKey: string): Promise<string> {
+  const apiKey = cleanKey(rawKey);
   const res = await fetch(`${GARMIN}/personalapitoken-service/personal-api/personal-api-key/token`, {
     method: "POST",
     headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*" },
   });
-  if (!res.ok) throw new Error(`Garmin-Schlüssel abgelehnt (${res.status}). Ist er abgelaufen?`);
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 160);
+    throw new Error(`Garmin-Schlüssel abgelehnt (${res.status}). Ist er abgelaufen?${detail ? " Antwort von Garmin: " + detail : ""}`);
+  }
   const text = (await res.text()).trim();
   // Die Antwort ist der Token als Text; zur Sicherheit auch JSON-Varianten abfangen
   if (text.startsWith("{")) {
