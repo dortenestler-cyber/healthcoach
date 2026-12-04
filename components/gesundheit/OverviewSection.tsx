@@ -4,7 +4,6 @@ import { Details, useAbschnitte } from "@/components/ui/Pille";
 import DeinMonatKarte from "@/components/gesundheit/DeinMonatKarte";
 import Zeitstrahl, { type Spur } from "@/components/gesundheit/Zeitstrahl";
 import KoerperKarte, { type Stelle } from "@/components/gesundheit/KoerperKarte";
-import EinnahmenRosette from "@/components/gesundheit/EinnahmenRosette";
 import SpanSwitch from "@/components/ui/SpanSwitch";
 
 import { trainingPatterns } from "@/lib/trainingInsights";
@@ -185,37 +184,17 @@ export default function OverviewSection() {
     return teile.join(" · ");
   };
 
-  // Mini-Rosette: Anteil der Einnahmen an den letzten 28 Tagen
-  const rosetteTage = Array.from({ length: 28 }, (_, i) => {
-    const d = addDays(today, i - 27);
-    if (!plan) return null;
-    if (d === today) return intake && intake.total ? intake.done / intake.total : null;
-    return Math.min(1, (proTag.get(d)?.size ?? 0) / plan);
-  });
-
   // ---------- Körperkarte: nur mit aktiver Verletzung oder Beschwerde in den letzten 14 Tagen
   const jungeBeschwerden = [...muskelTage.keys()].filter((d) => d >= addDays(today, -13));
   const stellen: Stelle[] = [];
   if (feat.verletzung) for (const x of injuries) stellen.push({ spot: x.spot, text: `${x.kind ?? "Verletzung"} seit ${kurzTag(x.started_on)}`, href: "/gesundheit?t=krankverl" });
   if (feat.muskeln && jungeBeschwerden.length) stellen.push({ spot: "wade", text: `Zucken oder Krampf an ${mal(jungeBeschwerden.length)} in 14 Tagen`, href: "/gesundheit?t=koerper" });
 
-  const satz = [
-    intake && intake.total ? (intake.done === intake.total ? "Alle Einnahmen heute erledigt" : `${intake.done} von ${intake.total} Einnahmen heute erledigt`) : "",
-    illness ? `${ILLNESSES.find((x) => x.key === illness.kind)?.label ?? "Krank"} eingetragen` : "",
-    injuries[0] ? `${SPOTS[injuries[0].spot]?.label ?? "Verletzung"} in Reha` : "",
-  ].filter(Boolean);
   const letztesGewicht = weights[weights.length - 1];
 
   return (
     <>
       {error && <p className="alert" role="alert">{error}</p>}
-
-      {feat.medikamente && intake && intake.total > 0 && (
-        <section aria-label="Heute">
-          <EinnahmenRosette tage={rosetteTage} zahl={`${intake.done}/${intake.total}`} wort="Einnahmen" anteil={intake.done / intake.total} />
-          <p className="gz-satz">{satz.join(". ")}.</p>
-        </section>
-      )}
 
       {spuren.length > 0 && (
         <>
