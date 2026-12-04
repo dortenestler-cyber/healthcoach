@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import PageHead from "@/components/PageHead";
-import { Group } from "@/components/SettingsView";
+import { Group, Row } from "@/components/SettingsView";
 
 type State = "ok" | "warn" | "wait";
 type Item = { label: string; state: State; status: string; note: string };
@@ -109,6 +109,7 @@ export default function CheckView() {
           </div>
         ))}
       </Group>
+      <Row label="Anleitung: Garmin-Schlüssel erneuern" href="/einstellungen/anleitungen" />
       <button type="button" className="btn btn-soft" disabled={busy} onClick={check}>
         {busy ? "Prüft …" : "Erneut prüfen"}
       </button>

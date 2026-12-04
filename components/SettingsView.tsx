@@ -80,6 +80,7 @@ export default function SettingsView() {
       </Group>
 
       <Group title="Hilfe">
+        <Row label="Anleitungen" note="Garmin-Schlüssel erneuern, typische Fehlermeldungen" href="/einstellungen/anleitungen" />
         <Row label="Begriffe" note="HRV, Body Battery, Ruhepuls und mehr, kurz erklärt" href="/begriffe" />
         <p className="settings-note">
           Health Coach stellt keine Diagnosen und schlägt keine Dosierungen vor. Bei Warnzeichen bitte ärztlich abklären lassen.
