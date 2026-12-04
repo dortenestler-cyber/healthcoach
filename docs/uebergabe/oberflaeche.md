@@ -5,7 +5,8 @@ Belegt: frei
 - Verknüpfung mit Garmin in `lib/kraft.ts` (`garminKandidaten`, `abgleich`, Toleranz 15 min, Überlappung mindestens 50 %), ausgeführt beim Beenden und erneut beim Öffnen für Logs der letzten 3 Tage ohne Treffer. Manuell: „Garmin“-Blatt (trennen, bestätigen, andere Aktivität wählen). Auf der Garmin-Einheit zeigt `KraftZuEinheit` das Log.
 - **Keine doppelte Zählung**: Das Log fließt nirgends in Belastung, Intensität oder Trainingstage; nur die Garmin-Aktivität zählt wie bisher. Ohne Garmin-Treffer zählt das Log nicht (vorläufige Belastung aus Dauer × Anstrengung ist noch offen).
 - Daten (Migration `20261208090000_krafttraining_log`, nur neue Tabellen): `workouts`, `workout_sets`, `workout_templates`, `exercises`; im Backup eingetragen. Die Migration schrieb ausdrücklich auf Wunsch der Nutzerin diese Sitzung, nicht die Daten-Rolle.
-- Offen: Import per Screenshot (zweiter PR), Vorlagen-Auswahl beim Start, Übungs-Piktogramme, Bibliothek mit Aliasen in der Oberfläche. Nicht auf dem iPhone geprüft (nur `tsc`, `npm run build`): Tastenblock, Ton, Wake Lock.
+- Übungs-Piktogramme: `components/training/kraft/UebungsBild.tsx`, selbst gezeichnete Strichfiguren (Gelenkpunkte, zwei Positionen) für Goblet Squat, Swing, Liegestütz, Clean & Press, Rumänisches Kreuzheben, Ausfallschritt, Türkischer Aufstieg. Tipp auf das Bild neben dem Übungsnamen öffnet das Blatt (Live-Einheit und Kettlebell-Plan). Neue Übung = neuer Eintrag in `FIGUREN` und `ALIAS`.
+- Offen: Import per Screenshot (zweiter PR, braucht Bildannahme in der Funktion `coach`), Vorlagen-Auswahl beim Start, Bibliothek mit Aliasen in der Oberfläche. Nicht auf dem iPhone geprüft (nur `tsc`, `npm run build`): Tastenblock, Ton, Wake Lock.
 
 Zuletzt aktualisiert: 2026-12-03 · Sitzung: https://claude.ai/code/session_017zWr1V3fV7iiYF1qPeUazU
 ## Einstellungen aufgeräumt (4.12., PR)

@@ -14,6 +14,7 @@ import {
 import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 import Tastenblock, { type Feld } from "@/components/training/kraft/Tastenblock";
+import { UebungsBlatt, UebungsMini, useUebungsBlatt } from "@/components/training/kraft/UebungsBild";
 
 type Satz = { id?: string; kg: number; reps: number; rpe: number | null; done: boolean };
 type Uebung = { name: string; kb: boolean; pair: boolean; zielReps: number; sets: Satz[]; letzte: string | null; vorschlag: Vorschlag | null };
@@ -65,6 +66,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   const [ton, setTon] = useState(lsGet("kraft-ton", "leise"));
   const [proSatz, setProSatz] = useState(lsGet("kraft-rpe-satz", "aus") === "an");
   const [optionen, setOptionen] = useState(false);
+  const bild = useUebungsBlatt();
   const gemeldet = useRef(false);
   const { freischalten, piep } = useTon();
   const [erholung, setErholung] = useState<string | null>(null);
@@ -325,7 +327,10 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       {aktiv && (
         <section className="card">
           <div className="card-row">
-            <h2>{aktiv.name}</h2>
+            <div className="card-row">
+              <UebungsMini name={aktiv.name} onClick={() => bild.oeffnen(aktiv.name)} />
+              <h2>{aktiv.name}</h2>
+            </div>
             {aktiv.kb && (
               <button type="button" className="pill pill-sm" aria-pressed={aktiv.pair} onClick={paarUmschalten}>Paar</button>
             )}
@@ -398,6 +403,8 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
         <button type="button" className="btn btn-dark" onClick={() => { setEdit(null); setAbschluss(true); }} disabled={!erledigt.length}>Beenden</button>
         <button type="button" className="btn btn-link" onClick={verwerfen}>Verwerfen</button>
       </div>
+
+      <UebungsBlatt name={bild.name ?? ""} offen={!!bild.name} onClose={bild.schliessen} />
 
       {edit && bearbeitet && aktiv && (
         <Tastenblock

@@ -3844,3 +3844,8 @@ button.plan-zelle { cursor: pointer; }
 .kraft-keys .kraft-key-s { background: var(--fill); color: var(--text-2); font-size: 14px; }
 .kraft-keys .kraft-key-ok { background: var(--text); color: var(--bg); }
 .kraft-keys button:disabled { opacity: 0.4; }
+
+/* Übungs-Piktogramme */
+.uebung-mini { width: 48px; height: 48px; border: 0; border-radius: var(--radius-control); background: var(--card-2); display: grid; place-items: center; flex: none; }
+.uebung-paar { display: flex; justify-content: space-around; gap: 8px; margin: 8px 0; }
+.uebung-paar figure { margin: 0; text-align: center; }
