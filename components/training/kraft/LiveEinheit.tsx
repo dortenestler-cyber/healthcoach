@@ -182,7 +182,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       } else if (workout.template_id) {
         // Neue Einheit aus einer Vorlage: Übungen mit Zielwerten, letzte Werte und Vorschlag kommen aus dem Verlauf
         const { data: t } = await sb.from("workout_templates").select("items").eq("id", workout.template_id).maybeSingle();
-        const items = ((t as { items?: { exercise: string; sets: number; reps: number; kg: number; pair: boolean; group?: number | null }[] } | null)?.items ?? []).slice(0, 30);
+        const items = ((t as { items?: { exercise: string; sets: number; reps: number; kg: number; pair: boolean; group?: number | null; kind?: string }[] } | null)?.items ?? []).filter((it) => it.kind !== "karate").slice(0, 30);
         const geladen: Uebung[] = [];
         for (const it of items) geladen.push({ ...(await uebungLaden(it.exercise, istKettlebell(it.exercise), !!it.pair, it.sets, it.reps, it.kg)), gruppe: it.group ?? null });
         if (geladen.length) setUebungen(geladen);

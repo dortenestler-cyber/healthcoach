@@ -3941,3 +3941,68 @@ button.plan-zelle { cursor: pointer; }
 body:has(input:focus, textarea:focus) .tabbar, body:has(input:focus, textarea:focus) .coach-fab { display: none; }
 body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .kraft-nach { grid-template-columns: 36px 1fr 1fr 72px; }
+
+/* Plan-Baukasten (Training › Plan bauen): Bibliothek und Plan, Ziehen mit Maus und Touch */
+.bk-kopf { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; }
+.bk-name { font-weight: 700; font-size: var(--fs-head); }
+.bk-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bk-raster { display: flex; flex-direction: column; gap: 14px; }
+.bk-aside { display: none; }
+.bk-plan { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bk-bib { display: flex; flex-direction: column; gap: 10px; }
+.bk-liste { display: flex; flex-direction: column; gap: 6px; }
+.bk-karte { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--radius-tile, 18px); background: var(--card-2); color: var(--text); font: inherit; text-align: left; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.bk-karte.ist-gezogen { opacity: 0.35; }
+.bk-karte-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.bk-karte-text b, .bk-zeile-text b { font-weight: 600; font-size: var(--fs-call); }
+.bk-karte-text small, .bk-zeile-text small { color: var(--muted); font-size: var(--fs-small); }
+.bk-punkt { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--sport-kettlebell); color: var(--bg); font-weight: 700; font-size: var(--fs-small); }
+.bk-punkt.karate { background: var(--sport-karate); }
+.bk-block { background: var(--card-2); border-radius: var(--radius-card, 24px); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.bk-block.ist-gezogen { opacity: 0.4; }
+.bk-block-kopf { display: flex; align-items: center; gap: 6px; font-size: var(--fs-call); }
+.bk-block-kopf span { margin-left: auto; color: var(--muted); font-size: var(--fs-small); padding-right: 8px; }
+.bk-griff { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 20px; letter-spacing: -2px; cursor: grab; touch-action: none; border-radius: 12px; }
+.bk-zeile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "griff text aktion" "griff werte aktion"; align-items: center; column-gap: 4px; background: var(--card); border-radius: var(--radius-tile, 18px); padding: 4px 6px 4px 0; border: 1.5px solid transparent; }
+.bk-zeile .bk-griff { grid-area: griff; }
+.bk-zeile-text { grid-area: text; border: 0; background: none; color: var(--text); font: inherit; text-align: left; min-height: 44px; display: flex; flex-direction: column; justify-content: center; padding: 2px 4px; cursor: pointer; }
+.bk-werte { grid-area: werte; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 6px; }
+.bk-werte i { font-style: normal; background: var(--fill); color: var(--text-2); border-radius: 10px; padding: 3px 9px; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.bk-aktionen { grid-area: aktion; display: flex; align-items: center; }
+.bk-zeile.in-gruppe { border-left: 3px solid var(--training); border-radius: 6px 18px 18px 6px; }
+.bk-zeile.ist-ziel { border-color: var(--training); background: var(--training-bg); }
+.bk-zeile.ist-gezogen { opacity: 0.35; }
+.bk-ablage { border: 1.5px dashed var(--training); border-radius: 14px; padding: 12px; text-align: center; color: var(--training-fg); background: var(--training-bg); font-size: var(--fs-small); }
+.bk-leer { display: flex; flex-direction: column; gap: 10px; }
+.bk-overlay { background: var(--fill); color: var(--text); border: 1.5px solid var(--training); border-radius: 16px; padding: 12px 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); min-width: 200px; transform: rotate(-1.5deg); }
+.bk-leiste { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bk-kpi small { display: block; font-size: var(--fs-group); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.bk-kpi b { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bk-kpi em { font-style: normal; font-size: var(--fs-small); color: var(--muted); font-weight: 400; }
+.bk-kpi-breit { grid-column: 1 / -1; }
+.bk-muskeln { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bk-muskel { background: var(--card-2); border-radius: 8px; padding: 4px 9px; font-size: var(--fs-small); color: var(--text-2); }
+.bk-muskel[data-stufe="hoch"] { background: var(--training-bg); color: var(--training-fg); font-weight: 600; }
+.bk-warn { margin: 8px 0 0; background: var(--warn-bg); color: var(--warn-fg); border-radius: 12px; padding: 8px 12px; font-size: var(--fs-small); }
+.bk-edit { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 768px) {
+  .bk-kopf { flex-direction: row; align-items: center; justify-content: space-between; }
+  .bk-name { max-width: 320px; }
+  .bk-leiste { grid-template-columns: auto auto 1fr; }
+  .bk-kpi-breit { grid-column: auto; }
+}
+@media (min-width: 1024px) {
+  .bk-raster { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .bk-aside { display: block; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .bk-bib-knopf { display: none; }
+  .bk-zeile { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "griff text werte aktion"; }
+  .bk-werte { padding: 0; }
+}
+@media (hover: hover) { .bk-karte:hover, .bk-zeile:hover { filter: brightness(1.12); } }
+.bk-mehr > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; margin-bottom: 8px; }
+.bk-mehr > summary::-webkit-details-marker { display: none; }
+/* Karate-Block: eigener Abschnitt mit heller Slate-Blau-Kennung (Sportfarbe Karate), damit er neben Kraft sofort auffällt */
+.bk-block[data-block="karate"] { background: var(--training-bg); border: 1.5px solid var(--sport-karate); }
+.bk-block[data-block="karate"] .bk-block-kopf b { color: var(--sport-karate); }
+.bk-block[data-block="karate"] .bk-block-kopf b::before { content: "空"; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 8px; background: var(--sport-karate); color: var(--bg); font-size: var(--fs-small); }
+.bk-block[data-block="karate"] .bk-zeile { border-left: 3px solid var(--sport-karate); border-radius: 6px 18px 18px 6px; }

@@ -1,6 +1,13 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Plan-Baukasten (4.12., Entwurfs-PR #280, Konzept im Projektordner plan-baukasten/konzept.md)
+- Seite `/training/baukasten` (Link auf Training › Kraft „Plan bauen“), `components/training/baukasten/` (BaukastenView, Bibliothek), Rechnung in `lib/baukasten.ts`, Stile `.bk-*` in globals.css. Neue Abhängigkeit @dnd-kit (core, sortable, utilities).
+- Bibliothek (Übungen aus `useBibliothek`, Karate: Grundschule-Techniken, Kata und Kumite aus dem Prüfungsprogramm) per Tippen oder Ziehen in Blöcke (Aufwärmen · Kraft · Karate · Dehnen, nur bei Bedarf). Blöcke und Einträge ziehbar (Griff ⋮⋮), Eintrag mittig auf Kraft-Eintrag legen = Supersatz, Rückgängig (50 Schritte), Duplizieren, Bearbeiten im Blatt. Karate-Block hat eigene Farbe (Sportfarbe Karate) und Kennzeichen.
+- Live-Leiste: Dauer (grobe Schätzung), Muskelbelastung (Logik `lib/muskeln.ts`), Hinweis wenn Muskeln seit dem letzten Training nicht erholt sind (bezieht sich auf jetzt, nicht auf einen Planungstag).
+- Speichern in `workout_templates.items` (jsonb), keine Migration. Neue optionale Felder: kind, block, blockName, geraet, muskeln, art, modus, ref. `LiveEinheit` überspringt Karate-Einträge beim Start aus Vorlage.
+- iPhone und iPad hochkant: Bibliothek als Blatt („Übung hinzufügen“), Ziehen nur an den Griffen mit kurzem Halten. Ab 1024 px Bibliothek links. Nur mit Maus im Browser getestet, Touch auf iPad und iPhone offen.
+- Offen: Wochenansicht, „wie letzte Woche“, Vorlagen auf Tage ziehen (braucht Verknüpfung mit `planned_sessions`), Karate-Einträge in der laufenden Einheit abhaken, Maschinen/Kabel (PR 279 noch nicht auf main).
 ## Maschinen und Kabelzug in der Bibliothek (4.12., Entwurfs-PR)
 - `lib/uebungenKatalog.ts`: Geräte „Maschine“ (33) und „Kabel“ (22) mit Haupt-/Nebenmuskeln; gleiche Namen mit anderem Gerät zeigen das Gerät in Klammern. Startgewicht Maschine 20, Kabel 10 kg (`LiveEinheit.tsx`), Schritt 2,5 kg.
 - Migration `20261213090000_exercises_kabel` (DA/Freigabe nötig) erlaubt „kabel“ in `exercises.equipment`.
