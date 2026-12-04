@@ -9,17 +9,18 @@ import { cycleToday } from "@/lib/cycle";
 import { stats } from "@/lib/garmin";
 import { daysAgo } from "@/lib/dates";
 import {
-  ANSTRENGUNG, fmtKg, gewichtText, istKettlebell, vorschlag, volumen,
+  ANSTRENGUNG, fmtKg, gewichtText, gruppeVon, gruppenLabels, istKettlebell, vorschlag, volumen,
   type Vorschlag, type Workout,
 } from "@/lib/kraft";
 import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
+import Anordnen from "@/components/training/kraft/Anordnen";
 import Tastenblock, { type Feld } from "@/components/training/kraft/Tastenblock";
 import { useBibliothek, sucheTreffer, geraetText, type Uebung as BibUebung } from "@/lib/uebungen";
 import { UebungsBlatt, UebungsMini, useUebungsBlatt } from "@/components/training/kraft/UebungsBild";
 
 type Satz = { id?: string; kg: number; reps: number; rpe: number | null; done: boolean };
-type Uebung = { name: string; kb: boolean; pair: boolean; zielReps: number; sets: Satz[]; letzte: string | null; vorschlag: Vorschlag | null };
+type Uebung = { name: string; gruppe: number | null; kb: boolean; pair: boolean; zielReps: number; sets: Satz[]; letzte: string | null; vorschlag: Vorschlag | null };
 
 const lsGet = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ohne Speicher weiter */ } };
@@ -68,6 +69,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   const [ton, setTon] = useState(lsGet("kraft-ton", "leise"));
   const [proSatz, setProSatz] = useState(lsGet("kraft-rpe-satz", "aus") === "an");
   const [optionen, setOptionen] = useState(false);
+  const [anordnen, setAnordnen] = useState(false);
   const bild = useUebungsBlatt();
   const gemeldet = useRef(false);
   const { freischalten, piep } = useTon();
@@ -146,7 +148,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     const start = vorSets ?? Array.from({ length: sets }, () => ({ kg, reps, rpe: null, done: false }));
     // Bei Vorschlag mit höherem Gewicht die offenen Sätze damit vorbelegen
     const belegt = v && vorSets ? start.map((s) => ({ ...s, kg: v!.kg })) : start;
-    return { name, kb, pair, zielReps: belegt[0]?.reps ?? reps, sets: belegt, letzte, vorschlag: v };
+    return { name, gruppe: null, kb, pair, zielReps: belegt[0]?.reps ?? reps, sets: belegt, letzte, vorschlag: v };
   }, [sb, workout.id, erholung, phase]);
 
   // Gespeicherte Einheit wieder aufnehmen oder mit Startübungen beginnen
@@ -154,12 +156,12 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     if (!sb) return;
     (async () => {
       const { data } = await sb.from("workout_sets").select("*").eq("workout_id", workout.id).order("pos").order("set_no");
-      const rows = (data ?? []) as { id: string; exercise: string; pos: number; set_no: number; weight_kg: number; reps: number; pair: boolean; rpe: number | null; done_at: string | null }[];
+      const rows = (data ?? []) as { id: string; exercise: string; pos: number; set_no: number; weight_kg: number; reps: number; pair: boolean; rpe: number | null; done_at: string | null; grp?: number | null }[];
       if (rows.length) {
         const map = new Map<string, Uebung>();
         for (const r of rows) {
           const kb = istKettlebell(r.exercise);
-          const u = map.get(r.exercise) ?? { name: r.exercise, kb, pair: r.pair, zielReps: r.reps, sets: [], letzte: null, vorschlag: null };
+          const u = map.get(r.exercise) ?? { name: r.exercise, gruppe: r.grp ?? null, kb, pair: r.pair, zielReps: r.reps, sets: [], letzte: null, vorschlag: null };
           u.sets.push({ id: r.id, kg: Number(r.weight_kg), reps: r.reps, rpe: r.rpe, done: !!r.done_at });
           map.set(r.exercise, u);
         }
@@ -167,9 +169,9 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       } else if (workout.template_id) {
         // Neue Einheit aus einer Vorlage: Übungen mit Zielwerten, letzte Werte und Vorschlag kommen aus dem Verlauf
         const { data: t } = await sb.from("workout_templates").select("items").eq("id", workout.template_id).maybeSingle();
-        const items = ((t as { items?: { exercise: string; sets: number; reps: number; kg: number; pair: boolean }[] } | null)?.items ?? []).slice(0, 30);
+        const items = ((t as { items?: { exercise: string; sets: number; reps: number; kg: number; pair: boolean; group?: number | null }[] } | null)?.items ?? []).slice(0, 30);
         const geladen: Uebung[] = [];
-        for (const it of items) geladen.push(await uebungLaden(it.exercise, istKettlebell(it.exercise), !!it.pair, it.sets, it.reps, it.kg));
+        for (const it of items) geladen.push({ ...(await uebungLaden(it.exercise, istKettlebell(it.exercise), !!it.pair, it.sets, it.reps, it.kg)), gruppe: it.group ?? null });
         if (geladen.length) setUebungen(geladen);
       }
     })();
@@ -188,7 +190,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
 
   const speichereSatz = async (ex: Uebung, exIdx: number, sIdx: number, s: Satz) => {
     if (!sb) return s;
-    const row = { workout_id: workout.id, exercise: ex.name, pos: exIdx, set_no: sIdx + 1, weight_kg: s.kg, reps: s.reps, pair: ex.pair, rpe: s.rpe, done_at: new Date().toISOString() };
+    const row = { workout_id: workout.id, exercise: ex.name, pos: exIdx, set_no: sIdx + 1, weight_kg: s.kg, reps: s.reps, pair: ex.pair, rpe: s.rpe, done_at: new Date().toISOString(), ...(ex.gruppe !== null ? { grp: ex.gruppe } : {}) };
     if (s.id) {
       const { error } = await sb.from("workout_sets").update(row).eq("id", s.id);
       if (error) setFehler("Satz konnte nicht gespeichert werden: " + error.message);
@@ -229,11 +231,22 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     }
     const gespeichert = await speichereSatz(aktiv, idx, sIdx, s);
     setzeSatz(sIdx, { done: true, id: gespeichert.id });
+    setEdit(null);
+    // Supersatz: erst die nächste Übung der Runde, die Pause beginnt nach der letzten
+    const mitglieder = gruppeVon(uebungen, idx);
+    const pos = mitglieder.indexOf(idx);
+    const offen = (j: number) => uebungen[j].sets.some((x) => !x.done);
+    if (mitglieder.length > 1 && pos < mitglieder.length - 1 && offen(mitglieder[pos + 1])) {
+      stornierePausenPush();
+      setPauseBis(null);
+      setIdx(mitglieder[pos + 1]);
+      return;
+    }
     gemeldet.current = false;
     const ende = Date.now() + pauseS * 1000;
     setPauseBis(ende);
     planePausenPush(ende);
-    setEdit(null);
+    if (mitglieder.length > 1 && pos === mitglieder.length - 1 && offen(mitglieder[0])) setIdx(mitglieder[0]);
   };
 
   const satzDazu = () => {
@@ -244,6 +257,21 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
 
   const paarUmschalten = () => {
     setUebungen((all) => all.map((u, i) => (i !== idx ? u : { ...u, pair: !u.pair })));
+  };
+
+  // Reihenfolge und Supersätze ändern, gespeicherte Sätze mitziehen
+  const ordnungAnwenden = async (neu: Uebung[]) => {
+    const aktivName = aktiv?.name;
+    setUebungen(neu);
+    const i = neu.findIndex((u) => u.name === aktivName);
+    if (i >= 0) setIdx(i);
+    if (!sb) return;
+    for (let k = 0; k < neu.length; k++) {
+      const u = neu[k];
+      if (!u.sets.some((x) => x.id)) continue;
+      const { error } = await sb.from("workout_sets").update({ pos: k, grp: u.gruppe }).eq("workout_id", workout.id).eq("exercise", u.name);
+      if (error) await sb.from("workout_sets").update({ pos: k }).eq("workout_id", workout.id).eq("exercise", u.name);
+    }
   };
 
   const beenden = async () => {
@@ -265,6 +293,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   const dauerMin = Math.max(0, Math.round((jetzt - new Date(workout.started_at).getTime()) / 60000));
   const rest = pauseBis ? Math.max(0, Math.ceil((pauseBis - jetzt) / 1000)) : null;
   const restText = rest === null ? "" : `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`;
+  const labels = gruppenLabels(uebungen);
   const bearbeitet = edit && aktiv ? aktiv.sets[edit.s] : null;
   const KB_SCHRITT = aktiv?.kb ? 2 : 2.5;
 
@@ -325,7 +354,10 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       )}
 
       {uebungen.length > 1 && (
-        <ChipWahl label="Übung" optionen={uebungen.map((u, i) => ({ key: String(i), label: u.name }))} gewaehlt={[String(idx)]} onChange={(g) => { if (g[0]) { setIdx(Number(g[0])); setEdit(null); } }} />
+        <div className="card-row">
+          <ChipWahl label="Übung" optionen={uebungen.map((u, i) => ({ key: String(i), label: labels[i] ? `${labels[i]} ${u.name}` : u.name }))} gewaehlt={[String(idx)]} onChange={(g) => { if (g[0]) { setIdx(Number(g[0])); setEdit(null); } }} />
+          <button type="button" className="btn btn-link" onClick={() => setAnordnen(true)}>Anordnen</button>
+        </div>
       )}
 
       {!aktiv && (
@@ -341,6 +373,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
             <div className="card-row">
               <UebungsMini b={{ name: aktiv.name, geraet: aktiv.kb ? "kettlebell" : undefined }} onClick={() => bild.oeffnen({ name: aktiv.name, geraet: aktiv.kb ? "kettlebell" : undefined })} />
               <h2>{aktiv.name}</h2>
+              {labels[idx] && <span className="kraft-gruppe-tag"><Icon name="kette" size={14} />Supersatz {labels[idx]}</span>}
             </div>
             {aktiv.kb && (
               <button type="button" className="pill pill-sm" aria-pressed={aktiv.pair} onClick={paarUmschalten}>Paar</button>
@@ -410,6 +443,8 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
         <button type="button" className="btn btn-dark" onClick={() => { setEdit(null); setAbschluss(true); }} disabled={!erledigt.length}>Beenden</button>
         <button type="button" className="btn btn-link" onClick={verwerfen}>Verwerfen</button>
       </div>
+
+      <Anordnen open={anordnen} titel="Übungen anordnen" liste={uebungen} onChange={ordnungAnwenden} onClose={() => setAnordnen(false)} />
 
       <UebungsBlatt b={bild.b} offen={!!bild.b} onClose={bild.schliessen} />
 

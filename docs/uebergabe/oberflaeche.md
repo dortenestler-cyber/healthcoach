@@ -1,6 +1,13 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Supersätze und Übungen anordnen (4.12., Entwurfs-PR, Wunsch der Nutzerin)
+- `components/training/kraft/Anordnen.tsx`: Blatt mit Karten untereinander, Auf/Ab, „Als Supersatz verbinden/lösen“; Supersatz-Übungen blau umrandet, verbunden durch eine Linie, Kürzel A1/A2. Rechnung in `lib/kraft.ts` (`verbinde`, `loese`, `verschiebe`, `gruppeBereinigen`, `gruppenLabels`, `gruppeVon`).
+- Laufende Einheit: „Anordnen“ neben den Übungs-Chips; Satz abhaken springt zur nächsten Übung der Runde, Pause (und Pause-Push) erst nach der letzten. Gespeichert in `workout_sets.pos` und neuer Spalte `grp`.
+- Vorlagen: „Anordnen“ neben jeder Vorlage in Aus Vorlage, speichert `items[].group` (jsonb, keine Migration nötig) und die Reihenfolge; Start aus Vorlage übernimmt beides.
+- Migration `20261211090000_kraft_supersatz` (nur `grp` hinzufügen). Ohne sie arbeiten Einzelübungen wie bisher, Supersatz-Sätze speichern dann nicht. Garmin-Abgleich und Verlauf unverändert.
+- Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`.
+
 ## Karate-Grundschule (4.12., Entwurfs-PR, Konzept `docs/konzept-karate-grundschule.md`)
 - Techniken in `lib/karate/grundschule.ts` (27, Gruppen Stände · Stöße · Abwehr · Tritte · Bewegung; Posen als Gelenkpunkte, Phase 2 = Mittelwert, Kennung `gs.<name>`), Figur `components/training/karate/TechnikFigur.tsx` im Stil der Übungsfiguren (zweiter Arm neu). Posen sind eine erste Version, Dodo prüft sie am Gerät; Korrektur = Zahlen in `TECHNIKEN`.
 - Seiten `/training/karate/grundschule` (Liste, Blatt mit Phasen, Stufe, Notiz, „Heute geübt“) und `/training/karate/ueben` (4 Techniken, Rechts/Links zählen, Pause 45 s, „Was saß heute?“). Karte `GrundschuleKarte` auf Training › Karate. Stufe in `karate_progress` (Kennung `gs.…`), Wiederholungen in neuer Tabelle `karate_uebung`, Notizen in `settings.karate.notizen`. Ohne Migration gehen Ansehen und Stufen, Zählen speichert dann nicht.
