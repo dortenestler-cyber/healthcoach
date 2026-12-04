@@ -7,7 +7,7 @@ Der Garmin-Schlüssel (`GARMIN_API_KEY`) läuft nach der gewählten Laufzeit ab.
 2. **Create Key** wählen, Bedingungen annehmen, Laufzeit **1 Jahr** wählen.
 3. Schlüssel sofort kopieren. Garmin zeigt ihn nur einmal.
 4. In Supabase unter **Edge Functions → Secrets** das Secret `GARMIN_API_KEY` durch den neuen Schlüssel ersetzen.
-5. Dasselbe Secret-Fenster: `GARMIN_API_KEY_EXPIRES` auf das neue Ablaufdatum setzen (Format JJJJ-MM-TT). Damit warnt die App 14 Tage vorher.
+5. Optional, nur für die Warnung vor Ablauf: Gibt es das Secret `GARMIN_API_KEY_EXPIRES` noch nicht, neu anlegen (Name `GARMIN_API_KEY_EXPIRES`, Wert das Ablaufdatum als JJJJ-MM-TT). Die App warnt dann 14 Tage vorher. Ohne das Secret funktioniert alles andere weiter.
 6. In der App auf Heute nach unten ziehen. Unter Einstellungen › Einrichtungs-Check prüfen, dass der Schlüssel „Gültig“ ist.
 
 ## Typische Meldungen

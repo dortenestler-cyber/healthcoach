@@ -5,7 +5,7 @@ const SCHRITTE = [
   { titel: "Schlüssel erzeugen", text: "In Garmin Connect im Browser anmelden und die Seite connect.garmin.com/app/settings/personalApiToken öffnen. Create Key wählen, Bedingungen annehmen, Laufzeit 1 Jahr wählen." },
   { titel: "Schlüssel kopieren", text: "Sofort kopieren. Garmin zeigt ihn nur einmal." },
   { titel: "Secret ersetzen", text: "In Supabase unter Edge Functions › Secrets den Wert von GARMIN_API_KEY durch den neuen Schlüssel ersetzen." },
-  { titel: "Ablaufdatum eintragen", text: "Im selben Fenster GARMIN_API_KEY_EXPIRES auf das neue Datum setzen (JJJJ-MM-TT). Die App warnt dann 14 Tage vorher." },
+  { titel: "Ablaufdatum eintragen (optional)", text: "Nur für die Warnung vor Ablauf. Falls es das Secret GARMIN_API_KEY_EXPIRES noch nicht gibt, im selben Fenster neu anlegen: Name GARMIN_API_KEY_EXPIRES, Wert das Ablaufdatum als JJJJ-MM-TT. Die App warnt dann 14 Tage vorher. Ohne das Secret funktioniert alles andere weiter." },
   { titel: "Prüfen", text: "In der App auf Heute nach unten ziehen. Im Einrichtungs-Check sollte der Schlüssel „Gültig“ zeigen." },
 ];
 
