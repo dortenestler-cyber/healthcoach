@@ -129,11 +129,14 @@ Im Mockup 1 steht in der Pause-Karte „Ton an“.
 
 ## 3d. Übungs-Piktogramme (Frage vom 4. Dez)
 
-**Machbar, ohne Fremdbilder.** Je Übung eine schlichte Strichfigur als SVG im App-Look (Slate-Blau, Kettlebell heller), in zwei Positionen (z. B. Start und Unten). Tippen auf die Übung öffnet ein Blatt mit der Figur, den Muskelgruppen und dem letzten Mal. Mockup C zeigt Goblet Squat, Kettlebell Swing und Liegestütz.
+**Machbar, ohne Fremdbilder.** Je Übung eine schlichte Figur als SVG im App-Look (Slate-Blau, Kettlebell heller), in zwei Positionen (z. B. Start und Unten). Tippen auf die Übung öffnet ein Blatt mit der Figur, den Muskelgruppen und dem letzten Mal. Mockup C zeigt Goblet Squat, Kettlebell Swing und Liegestütz.
 - **Quelle und Lizenz:** Die Figuren zeichne ich selbst als Koordinaten (Gelenkpunkte), also eigenes Werk ohne Lizenzfragen. Bilder und Videos aus Bevel, Strong, Hevy & Co. übernehme ich **nicht** (Urheberrecht). Freie Übungsdatenbanken käme nur nach Prüfung der Lizenz in Frage; das habe ich nicht geprüft.
 - **Umsetzung:** Eine Komponente `UebungsBild` zeichnet aus Gelenkpunkten Linien, Farben aus den Variablen der App. Neue Übungen bekommen eine passende Grundfigur (Kniebeuge, Beugen, Drücken, Ziehen) oder zunächst nur das Gerätesymbol; weitere Figuren kommen nach Bedarf dazu. Kein Bedienhinweistext, nur Name, Positionen, Muskelgruppen.
 - **Aufwand:** klein bis mittel, etwa 5–10 Figuren pro Tag Arbeit abhängig von Feinheit. Die ersten Figuren sind bewusst einfach; Feinschliff nach deinem Eindruck.
 - **Grenzen:** Strichfiguren zeigen Haltung, keine Technikanleitung. Bei Verletzung/Schmerz weiter auf ärztliche Abklärung verweisen, keine Korrekturhinweise.
+
+### Update 4. Dez: Figuren im Stil der Körperkarte
+Auf Wunsch tragen die Figuren denselben Look wie die Silhouette der Körperkarte (Gesundheit): Schiefergrau-Verlauf (`--figur-*`), feiner Rand, Haar, zarter Schimmer. Die Körperkarte selbst ist eine starre Vorder-/Rückansicht und lässt sich nicht in Posen bringen, deshalb sind die Posen neu gebaut, im selben Stil. Die beteiligten Muskelgruppen sind dezent hell markiert (Slate-Blau statt Amber, weil Amber bei dir Beschwerden bedeutet).
 
 ## 4. Empfehlung und Reihenfolge
 1. Logging mit Übungsbibliothek, Vorbelegung, Kettlebell-Paaren, Pausentimer (Endzeit, Ton), Wake Lock, lokaler Entwurf.

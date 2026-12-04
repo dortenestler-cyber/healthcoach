@@ -64,29 +64,77 @@ export const figurFuer = (name: string): Figur | null => {
   return hit ? FIGUREN[hit[1]] : null;
 };
 
-function Pfade({ p }: { p: Pose }) {
-  const l = (a: P, b: P) => `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
-  let d = l(p.s, p.p) + l(p.p, p.k) + l(p.k, p.f);
-  if (p.k2 && p.f2) d += l(p.p, p.k2) + l(p.k2, p.f2);
-  if (p.e && p.a) d += l(p.s, p.e) + l(p.e, p.a);
+// Gleicher Look wie die Silhouette der Körperkarte (Gesundheit): Verlauf in Schiefergrau (--figur-*), feiner Rand, Haar, zarter Schimmer.
+// Die Körperkarte selbst ist eine starre Vorder-/Rückansicht und taugt nicht für Posen, deshalb hier Posen im gleichen Stil.
+// Beteiligte Muskelgruppen: dezente helle Flecken am Körper, in Slate-Blau (Amber bleibt Beschwerden vorbehalten).
+const mitte = (a: P, b: P, t = 0.5): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const FLECK: Record<string, (p: Pose) => [P, number]> = {
+  Beine: (p) => [mitte(p.p, p.k, 0.5), 8],
+  "Rückseite Beine": (p) => [mitte(p.p, p.k, 0.5), 8],
+  Gesäß: (p) => [p.p, 8],
+  Rumpf: (p) => [mitte(p.s, p.p, 0.55), 9],
+  Rücken: (p) => [mitte(p.s, p.p, 0.4), 8],
+  Schultern: (p) => [p.s, 7],
+  Brust: (p) => [mitte(p.s, p.p, 0.2), 7],
+  Arme: (p) => [p.e ?? p.s, 6],
+};
+
+function Glied({ a, b, w }: { a: P; b: P; w: number }) {
+  const d = `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
   return (
     <>
-      <circle cx={p.h[0]} cy={p.h[1]} r={8} />
-      <path d={d} />
+      <path d={d} stroke="var(--figur-rand)" strokeWidth={w + 1.6} />
+      <path d={d} stroke="url(#ub-fill)" strokeWidth={w} />
+    </>
+  );
+}
+
+function Figur({ p, muskeln }: { p: Pose; muskeln: string[] }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id="ub-fill" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
+          <stop offset="0" stopColor="var(--figur-1)" />
+          <stop offset=".55" stopColor="var(--figur-2)" />
+          <stop offset="1" stopColor="var(--figur-3)" />
+        </linearGradient>
+        <radialGradient id="ub-glow" cx=".5" cy=".5" r=".6">
+          <stop offset="0" stopColor="var(--training)" stopOpacity=".16" />
+          <stop offset="1" stopColor="var(--training)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="60" cy="62" rx="56" ry="52" fill="url(#ub-glow)" stroke="none" />
+      {p.k2 && p.f2 && (<><Glied a={p.p} b={p.k2} w={11} /><Glied a={p.k2} b={p.f2} w={8} /></>)}
+      <Glied a={p.s} b={p.p} w={14} />
+      <Glied a={p.p} b={p.k} w={11} />
+      <Glied a={p.k} b={p.f} w={8} />
+      {p.e && p.a && (<><Glied a={p.s} b={p.e} w={7} /><Glied a={p.e} b={p.a} w={6} /></>)}
+      <ellipse cx={p.h[0]} cy={p.h[1]} rx={7.5} ry={9} fill="url(#ub-fill)" stroke="var(--figur-rand)" strokeWidth={1} />
+      <ellipse cx={p.h[0] - 1} cy={p.h[1] - 5} rx={6.5} ry={4.5} fill="var(--figur-haar)" stroke="none" />
+      {muskeln.map((m) => {
+        const f = FLECK[m]?.(p);
+        if (!f) return null;
+        return (
+          <g key={m} stroke="none" fill="var(--training-fg)">
+            <circle cx={f[0][0]} cy={f[0][1]} r={f[1]} opacity={0.32} />
+            <circle cx={f[0][0]} cy={f[0][1]} r={2.4} />
+          </g>
+        );
+      })}
       {p.bell && (
-        <g stroke="none" fill="var(--training-fg)">
-          <circle cx={p.bell[0]} cy={p.bell[1] + 2} r={7} />
-          <path d={`M${p.bell[0] - 4} ${p.bell[1] - 3}a4 4 0 0 1 8 0`} fill="none" stroke="var(--training-fg)" strokeWidth={2.5} />
+        <g stroke="none" fill="var(--figur-rand)">
+          <circle cx={p.bell[0]} cy={p.bell[1] + 2} r={7} fill="var(--training)" />
+          <path d={`M${p.bell[0] - 4} ${p.bell[1] - 3}a4 4 0 0 1 8 0`} fill="none" stroke="var(--training)" strokeWidth={2.5} />
         </g>
       )}
     </>
   );
 }
 
-function Svg({ pose, groesse, strich }: { pose: Pose; groesse: number; strich: number }) {
+function Svg({ pose, groesse, muskeln }: { pose: Pose; groesse: number; muskeln: string[] }) {
   return (
-    <svg viewBox="0 0 120 120" width={groesse} height={groesse} fill="none" stroke="var(--training)" strokeWidth={strich} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <Pfade p={pose} />
+    <svg viewBox="0 0 120 120" width={groesse} height={groesse} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <Figur p={pose} muskeln={muskeln} />
     </svg>
   );
 }
@@ -97,8 +145,23 @@ export function UebungsMini({ name, onClick }: { name: string; onClick: () => vo
   if (!f) return null;
   return (
     <button type="button" className="uebung-mini" onClick={onClick} aria-label={`${name}: Bild öffnen`}>
-      <Svg pose={f.b} groesse={40} strich={8} />
+      <Svg pose={f.b} groesse={44} muskeln={[]} />
     </button>
+  );
+}
+
+// Beide Positionen nebeneinander (Blatt, Vorschau)
+export function UebungsPaar({ name }: { name: string }) {
+  const f = figurFuer(name);
+  if (!f) return null;
+  return (
+    <>
+      <div className="uebung-paar">
+        <figure><Svg pose={f.a} groesse={150} muskeln={f.muskeln} /><figcaption className="meta">{f.la}</figcaption></figure>
+        <figure><Svg pose={f.b} groesse={150} muskeln={f.muskeln} /><figcaption className="meta">{f.lb}</figcaption></figure>
+      </div>
+      <div className="chips">{f.muskeln.map((m) => <span key={m} className="chip chip-muted">{m}</span>)}</div>
+    </>
   );
 }
 
@@ -107,15 +170,7 @@ export function UebungsBlatt({ name, offen, onClose }: { name: string; offen: bo
   const f = figurFuer(name);
   return (
     <EditSheet title={name} open={offen && !!f} onClose={onClose} instant>
-      {f && (
-        <>
-          <div className="uebung-paar">
-            <figure><Svg pose={f.a} groesse={140} strich={5} /><figcaption className="meta">{f.la}</figcaption></figure>
-            <figure><Svg pose={f.b} groesse={140} strich={5} /><figcaption className="meta">{f.lb}</figcaption></figure>
-          </div>
-          <div className="chips">{f.muskeln.map((m) => <span key={m} className="chip chip-muted">{m}</span>)}</div>
-        </>
-      )}
+      {f && <UebungsPaar name={name} />}
     </EditSheet>
   );
 }
