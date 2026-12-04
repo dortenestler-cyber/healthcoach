@@ -1,6 +1,14 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Plan-Baukasten (4.12., Entwurfs-PR #280, Konzept im Projektordner plan-baukasten/konzept.md)
+- Seite `/training/baukasten` (Link auf Training › Kraft „Plan bauen“), `components/training/baukasten/` (BaukastenView, Bibliothek), Rechnung in `lib/baukasten.ts`, Stile `.bk-*` in globals.css. Neue Abhängigkeit @dnd-kit (core, sortable, utilities).
+- Bibliothek (Übungen aus `useBibliothek`, Karate: Grundschule-Techniken, Kata und Kumite aus dem Prüfungsprogramm) per Tippen oder Ziehen in Blöcke (Aufwärmen · Kraft · Karate · Dehnen, nur bei Bedarf). Blöcke und Einträge ziehbar (Griff ⋮⋮), Eintrag mittig auf Kraft-Eintrag legen = Supersatz, Rückgängig (50 Schritte), Duplizieren, Bearbeiten im Blatt. Karate-Block hat eigene Farbe (Sportfarbe Karate) und Kennzeichen.
+- Live-Leiste: Dauer (grobe Schätzung), Muskelbelastung (Logik `lib/muskeln.ts`), Hinweis wenn Muskeln seit dem letzten Training nicht erholt sind (bezieht sich auf jetzt, nicht auf einen Planungstag).
+- Speichern in `workout_templates.items` (jsonb), keine Migration. Neue optionale Felder: kind, block, blockName, geraet, muskeln, art, modus, ref. `LiveEinheit` überspringt Karate-Einträge beim Start aus Vorlage.
+- iPhone und iPad hochkant: Bibliothek als Blatt („Übung hinzufügen“), Ziehen nur an den Griffen mit kurzem Halten. Ab 1024 px Bibliothek links. Nur mit Maus im Browser getestet, Touch auf iPad und iPhone offen.
+- Offen: Wochenansicht, „wie letzte Woche“, Vorlagen auf Tage ziehen (braucht Verknüpfung mit `planned_sessions`), Karate-Einträge in der laufenden Einheit abhaken, Maschinen/Kabel (PR 279 noch nicht auf main).
+
 ## Krafttraining-Einheit aufgeräumt (4.12., Entwurfs-PR)
 - Auswahlliste `kraft/UebungsAuswahl.tsx` (Blatt): Suche, Filter Gerät und Muskelgruppe, zuletzt benutzte oben, Favoriten zuerst, eigene Übung aus dem Suchtext. Vorher zeigte die Suche ohne Text nur Favoriten.
 - Ursache der rutschenden Leiste: iOS verschiebt bei offener Tastatur feste Elemente (Tab-Leiste, Coach-Knopf) mitten in die Ansicht. Jetzt ausgeblendet bei Fokus im Eingabefeld und bei offenem Tastenblock (`body:has(...)` in globals.css).
