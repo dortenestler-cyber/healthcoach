@@ -33,6 +33,7 @@ export default function BodySection() {
   const [rows, setRows] = useState<Row[]>([]);
   const [periodDays, setPeriodDays] = useState<Set<string>>(new Set());
   const [geladen, setGeladen] = useState(false);
+  const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -51,6 +52,7 @@ export default function BodySection() {
     setRows(((b.data ?? []) as Row[]).map((r) => ({ ...r, weight_kg: r.weight_kg === null ? null : Number(r.weight_kg), waist_cm: r.waist_cm === null ? null : Number(r.waist_cm) })));
     setPeriodDays(d);
     setGeladen(true);
+    setVersion((v) => v + 1);
   }, []);
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export default function BodySection() {
       {error && <p className="alert" role="alert">{error}</p>}
       <ChipWahl label="Körperwert" optionen={MODES.map(([k, l]) => ({ key: k, label: l }))} gewaehlt={[mode]} onChange={(g) => g[0] && changeMode(g[0] as Mode)} />
 
-      <FitnessAgeCard settings={settings} onShowWaist={showWaist} />
+      <FitnessAgeCard settings={settings} version={version} onShowWaist={showWaist} />
 
       {mode === "aus" && (
         <section className="card">
