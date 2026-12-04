@@ -317,10 +317,29 @@ Pull-Through|GHR
 Kabel-Crunch|K`,
 };
 
+// Figuren der Maschinen- und Kabelübungen (lib/maschinenFiguren.ts): Name → Figur. Gleiche Namen bei beiden Geräten teilen sich eine Figur, wo die Bewegung gleich ist.
+const MASCHINEN_BILD: Record<string, string> = {
+  "maschine|Brustpresse": "brustpresse", "maschine|Schrägbank-Brustpresse": "schraegpresse", "maschine|Butterfly": "butterfly", "maschine|Reverse Butterfly": "reverse-butterfly",
+  "maschine|Schulterpresse": "schulterpresse", "maschine|Seitheben an der Maschine": "seitheben-maschine", "maschine|Latzug": "latzug", "maschine|Latzug enger Griff": "latzug",
+  "maschine|Rudern sitzend": "rudern-maschine", "maschine|Rudern brustgestützt": "rudern-brust", "maschine|Assistierter Klimmzug": "assist-klimmzug", "maschine|Pullover-Maschine": "pullover",
+  "maschine|Rückenstrecker": "rueckenstrecker", "maschine|Bizeps-Curl": "curl-maschine", "maschine|Trizepspresse": "trizeps-maschine", "maschine|Dip-Maschine": "dip-maschine",
+  "maschine|Beinpresse": "beinpresse", "maschine|Beinstrecker": "beinstrecker", "maschine|Beinbeuger sitzend": "beinbeuger-sitzend", "maschine|Beinbeuger liegend": "beinbeuger-liegend",
+  "maschine|Adduktoren": "adduktoren", "maschine|Abduktoren": "abduktoren", "maschine|Wadenheben sitzend": "waden-sitzend", "maschine|Wadenpresse an der Beinpresse": "wadenpresse",
+  "maschine|Hip Thrust": "hip-thrust-maschine", "maschine|Glute Kickback": "gesaess-kickback", "maschine|Hackenschmidt-Kniebeuge": "hackenschmidt",
+  "maschine|Kniebeuge an der Smith-Maschine": "smith-kniebeuge", "maschine|Bankdrücken an der Smith-Maschine": "smith-bankdruecken", "maschine|Schulterdrücken an der Smith-Maschine": "smith-schulterdruecken",
+  "maschine|Rudern an der Smith-Maschine": "smith-rudern", "maschine|Bauchpresse": "bauchpresse", "maschine|Rumpfrotation": "rumpfrotation",
+  "kabel|Cable Crossover": "crossover", "kabel|Kabel-Fly von unten": "kabel-fly-unten", "kabel|Kabel-Brustpressen": "kabel-brustpressen", "kabel|Latzug": "latzug",
+  "kabel|Rudern sitzend": "kabel-rudern", "kabel|Rudern einarmig": "kabel-rudern", "kabel|Straight-Arm Pulldown": "gerader-arm-zug", "kabel|Face Pull": "face-pull",
+  "kabel|Reverse Fly am Kabel": "reverse-fly-kabel", "kabel|Seitheben am Kabel": "seitheben-kabel", "kabel|Frontheben am Kabel": "frontheben-kabel", "kabel|Aufrechtes Rudern": "aufrechtes-rudern",
+  "kabel|Bizeps-Curl": "curl-kabel", "kabel|Hammer-Curl am Seil": "curl-kabel", "kabel|Trizepsdrücken am Seil": "trizeps-druecken", "kabel|Trizepsdrücken an der Stange": "trizeps-druecken",
+  "kabel|Trizepsstrecken über Kopf": "trizeps-ueberkopf", "kabel|Trizeps Kickback": "trizeps-kickback", "kabel|Glute Kickback": "gesaess-kickback-kabel", "kabel|Hüftabduktion am Kabel": "huefte-abduktion-kabel",
+  "kabel|Pull-Through": "pull-through", "kabel|Kabel-Crunch": "kabel-crunch",
+};
+
 const START: KatalogUebung[] = (Object.keys(LISTEN) as Geraet[]).flatMap((g) =>
   LISTEN[g].split("\n").map((zeile) => {
     const [name, m, b] = zeile.split("|");
-    return { key: `${g}-${slug(name)}`, name, geraet: g, muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : null, karate: null };
+    return { key: `${g}-${slug(name)}`, name, geraet: g, muskeln: m.split("").map((c) => KUERZEL[c]), bild: b ? BILD_KUERZEL[b] : MASCHINEN_BILD[`${g}|${name}`] ?? null, karate: null };
   }),
 );
 
