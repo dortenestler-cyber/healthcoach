@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { hinweisFromUrl, markDone, markRead, useOpenHinweise, type CoachHinweis } from "@/lib/hinweise";
 
-export const ART_LABEL: Record<string, string> = { training: "Training", sauna: "Sauna", abend: "Tagesabschluss", koffein: "Koffein", infekt: "Gesundheit" };
+export const ART_LABEL: Record<string, string> = { training: "Training", sauna: "Sauna", abend: "Tagesabschluss", koffein: "Koffein", infekt: "Gesundheit", warnung: "Warnung", periode: "Zyklus" };
 
 function Eintrag({ h, fokus, mehr }: { h: CoachHinweis; fokus: boolean; mehr: boolean }) {
   const [busy, setBusy] = useState(false);
