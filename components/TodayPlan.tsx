@@ -9,6 +9,7 @@ import { activityLabel, durationText, loadActivityOverrides, withOverrides, type
 import type { Illness, Injury } from "@/lib/health";
 import { healthEffect, sportOf, SPORTS, type Session } from "@/lib/training";
 import Icon from "@/components/ui/Icon";
+import { erholungsHinweis } from "@/lib/erholungPlan";
 
 // Training heute: Einheiten des Tages mit Hinweis aus Gesundheit und Garmin. Teil der Karte „Heute steht an“.
 // children: z. B. die Zeile zur Belastung.
@@ -18,6 +19,7 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
   const [illness, setIllness] = useState<Illness | null>(null);
   const [injuries, setInjuries] = useState<Injury[]>([]);
   const [expanded, setExpanded] = useState(false);
+  const [erholt, setErholt] = useState<string | null>(null);
 
   useEffect(() => {
     const sb = supabase();
@@ -35,6 +37,7 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
       setActs(withOverrides((a.data ?? []) as Activity[], so));
       setIllness(((il.data ?? []) as Illness[])[0] ?? null);
       setInjuries((inj.data ?? []) as Injury[]);
+      setErholt(await erholungsHinweis(sb, day));
     })();
   }, []);
 
@@ -83,6 +86,7 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
               </span>
             </div>
             {eff && <span className="meta meta-warn">{eff.text}</span>}
+            {!done && !eff && s.sport === "kettlebell" && erholt && <span className="meta">{erholt}</span>}
             {!done && s.sport === "kettlebell" && !eff && (
               <Link href="/training/kettlebell" className="link-small">Einheit starten <Icon name="weiter" size={14} /></Link>
             )}

@@ -24,6 +24,14 @@ export function muskelnVon(exercise: string, liste: MuskelRef[]): string[] {
   return u?.muskeln ?? [];
 }
 
+// Gerät einer Übung (Schlüssel wie im Katalog) oder null, wenn unbekannt
+export function geraetVon(exercise: string, liste: MuskelRef[]): string | null {
+  const { name, geraet } = nameOhneGeraet(exercise);
+  const treffer = liste.filter((u) => u.name.toLowerCase() === name.toLowerCase());
+  const u = treffer.find((t) => geraet && (GERAET_LABEL[t.geraet] ?? t.geraet) === geraet) ?? treffer[0];
+  return u?.geraet ?? null;
+}
+
 // Wirksame Sätze je Muskel: Hauptmuskel (erster Eintrag) zählt voll, weitere halb. Anstrengung 5 bis 10 gewichtet 0,6 bis 1,1.
 export function wirksameSaetze(saetze: SatzM[], liste: MuskelRef[]): Record<string, number> {
   const out: Record<string, number> = {};

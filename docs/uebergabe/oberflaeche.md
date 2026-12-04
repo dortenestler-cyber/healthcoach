@@ -1,6 +1,15 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Restpunkte Krafttraining und Plan-Baukasten (4.12., Entwurfs-PR, keine Migration)
+- Satz: Rekord-Abzeichen (schwerstes Gewicht, beste Wdh., geschätztes 1RM; Vergleich mit früheren Einheiten und den Sätzen davor, `rekordArt` in `lib/kraft.ts`), Lang drücken auf die Zeile öffnet Typ, Duplizieren, Löschen (Rückgängig, Nummern werden nachgezogen), Karte „Danach“ mit nächster Übung.
+- Gewichtsstufen je Gerät (`GERAET_SCHRITTE`): Kettlebell springt auf echte Größen, übrige 2/2,5 (Kurzhantel), 2,5/5 (Lang, Maschine, Kabel); Wechsel im Tastenblock, gemerkt je Gerät in localStorage.
+- Karate-Einträge aus der Vorlage stehen in der Einheit als eigener Block zum Abhaken; Techniken mit Wiederholungen zählen in `karate_uebung` mit (nur Üben, nicht Belastung).
+- Erholungshinweis (`lib/erholungPlan.ts`): nur wenn heute eine Kraft-Einheit aus einer Vorlage geplant ist und Muskeln noch nicht erholt sind; eine Zeile unter der Einheit in Heute (nur Zeit) und eine Zeile im Coach-Kontext.
+- Baukasten › Woche (`WochenAnsicht.tsx`): Vorlagen auf Tage ziehen, Einheiten verschieben (Alt/Strg = kopieren), „Wie letzte Woche“, „+“ als Weg ohne Ziehen. Speichert in `planned_sessions`; Verknüpfung Einheit ↔ Vorlage in `settings.data.planVorlagen`. „Starten“ am heutigen Tag öffnet `/training/kraft?vorlage=<id>`.
+- Nicht auf iPhone/iPad geprüft, nur `tsc` und `npm run build`. Offen: Touch-Test Woche, Zifferblatt unberührt (Fitness-Alter bleibt).
+
+
 ## Plan-Baukasten (4.12., Entwurfs-PR #280, Konzept im Projektordner plan-baukasten/konzept.md)
 - Seite `/training/baukasten` (Link auf Training › Kraft „Plan bauen“), `components/training/baukasten/` (BaukastenView, Bibliothek), Rechnung in `lib/baukasten.ts`, Stile `.bk-*` in globals.css. Neue Abhängigkeit @dnd-kit (core, sortable, utilities).
 - Bibliothek (Übungen aus `useBibliothek`, Karate: Grundschule-Techniken, Kata und Kumite aus dem Prüfungsprogramm) per Tippen oder Ziehen in Blöcke (Aufwärmen · Kraft · Karate · Dehnen, nur bei Bedarf). Blöcke und Einträge ziehbar (Griff ⋮⋮), Eintrag mittig auf Kraft-Eintrag legen = Supersatz, Rückgängig (50 Schritte), Duplizieren, Bearbeiten im Blatt. Karate-Block hat eigene Farbe (Sportfarbe Karate) und Kennzeichen.

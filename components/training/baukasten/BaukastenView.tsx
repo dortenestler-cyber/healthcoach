@@ -9,6 +9,7 @@ import { CSS } from "@dnd-kit/utilities";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageHead from "@/components/PageHead";
+import WochenAnsicht from "@/components/training/baukasten/WochenAnsicht";
 import Bibliothek, { type BibEintrag } from "@/components/training/baukasten/Bibliothek";
 import ChipWahl from "@/components/ui/ChipWahl";
 import EditSheet from "@/components/ui/EditSheet";
@@ -21,6 +22,7 @@ import {
 import { gruppenLabels } from "@/lib/kraft";
 import { PROGRAMM } from "@/lib/karate/programm";
 import { erholung, muskelName, stufe, wirksameSaetze, type EinheitM } from "@/lib/muskeln";
+import { ladeEinheiten } from "@/lib/erholungPlan";
 import { supabase } from "@/lib/supabase";
 import { anzeigeName, geraetText, useBibliothek } from "@/lib/uebungen";
 import { daysAgo, isoDay } from "@/lib/dates";
@@ -82,14 +84,7 @@ function Leiste({ e, liste }: { e: Entwurf; liste: { name: string; geraet: strin
   useEffect(() => {
     const sb = supabase();
     if (!sb) return;
-    (async () => {
-      const { data: w } = await sb.from("workouts").select("id, ended_at").not("ended_at", "is", null).gte("day", isoDay(daysAgo(7)));
-      const ws = (w ?? []) as { id: string; ended_at: string }[];
-      if (!ws.length) return;
-      const { data: s } = await sb.from("workout_sets").select("*").in("workout_id", ws.map((x) => x.id)).not("done_at", "is", null);
-      const rows = ((s ?? []) as { workout_id: string; exercise: string; reps: number; rpe: number | null; set_type?: string | null }[]).filter((r) => r.set_type !== "warm");
-      setEinheiten(ws.map((x) => ({ ende: x.ended_at, saetze: rows.filter((r) => r.workout_id === x.id) })));
-    })();
+    void ladeEinheiten(sb).then(setEinheiten);
   }, []);
   const min = minuten(e.items);
   const plan = useMemo(() => {
@@ -119,6 +114,7 @@ function Leiste({ e, liste }: { e: Entwurf; liste: { name: string; geraet: strin
 
 export default function BaukastenView() {
   const { liste } = useBibliothek();
+  const [ansicht, setAnsicht] = useState<"einheit" | "woche">("einheit");
   const [e, setE] = useState<Entwurf>(leer());
   const [verlauf, setVerlauf] = useState<Entwurf[]>([]);
   const [vorlageId, setVorlageId] = useState<string | null>(null);
@@ -274,10 +270,28 @@ export default function BaukastenView() {
   const bearb = e.items.find((x) => x.id === editId) ?? null;
   const patch = (p: Partial<Eintrag>) => bearb && setE((x) => aendere(x, bearb.id, p));
 
+  const tabs = (
+    <div className="segmented segmented-tabs bk-tabs" role="group" aria-label="Ansicht" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+      <button type="button" aria-pressed={ansicht === "einheit"} onClick={() => setAnsicht("einheit")}>Einheit</button>
+      <button type="button" aria-pressed={ansicht === "woche"} onClick={() => setAnsicht("woche")}>Woche</button>
+    </div>
+  );
+  if (ansicht === "woche") {
+    return (
+      <>
+        <Link href="/training/kraft" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Krafttraining</Link>
+        <PageHead title="Plan bauen" tone="training" kalender="training" />
+        {tabs}
+        <WochenAnsicht />
+      </>
+    );
+  }
+
   return (
     <DndContext sensors={sensors} collisionDetection={kollision} onDragStart={onStart} onDragMove={onMove} onDragEnd={onEnd} onDragCancel={() => { setAktiv(null); setZiel(null); }}>
       <Link href="/training/kraft" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Krafttraining</Link>
       <PageHead title="Plan bauen" tone="training" kalender="training" />
+      {tabs}
       <div className="bk-kopf">
         <input className="input bk-name" aria-label="Name der Einheit" value={e.name} onChange={(ev) => setE({ ...e, name: ev.target.value })} />
         <div className="bk-knoepfe">

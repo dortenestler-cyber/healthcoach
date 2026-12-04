@@ -3919,6 +3919,16 @@ button.plan-zelle { cursor: pointer; }
 .muskel-zeile .meta { text-align: right; }
 .kraft-undo { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; }
 .kraft-vor { margin: -2px 0 2px 32px; font-size: 12px; }
+.kraft-satz { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.kraft-rekord { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; margin: -2px 0 2px 32px; padding: 2px 9px; border-radius: 999px; background: var(--training-bg); color: var(--training-fg); font-size: var(--fs-small); font-weight: 600; }
+.kraft-danach { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; width: 100%; min-height: 56px; text-align: left; font: inherit; color: var(--text); cursor: pointer; border: 0; }
+.kraft-danach b { display: block; font-weight: 600; }
+.kraft-karate { border: 1.5px solid var(--sport-karate); background: var(--training-bg); }
+.kraft-karate h2 { color: var(--sport-karate); }
+.kraft-karate-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.kraft-karate-zeile b { display: block; font-weight: 600; }
+.kraft-karate-zeile small { color: var(--muted); font-size: var(--fs-small); }
+.kraft-karate-zeile[aria-pressed="true"] b { color: var(--muted); text-decoration: line-through; }
 .kraft-typ { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; }
 .kraft-typ:not([data-typ="normal"]) { background: var(--training-bg); color: var(--training-fg); font-weight: 700; }
 .kraft-notiz { display: block; width: 100%; text-align: left; border: 0; background: var(--card-2); color: var(--text-2); border-radius: var(--radius-control); padding: 10px 12px; font: inherit; font-size: 14px; min-height: 44px; }
@@ -4006,3 +4016,29 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .bk-block[data-block="karate"] .bk-block-kopf b { color: var(--sport-karate); }
 .bk-block[data-block="karate"] .bk-block-kopf b::before { content: "空"; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 8px; background: var(--sport-karate); color: var(--bg); font-size: var(--fs-small); }
 .bk-block[data-block="karate"] .bk-zeile { border-left: 3px solid var(--sport-karate); border-radius: 6px 18px 18px 6px; }
+
+/* Plan-Baukasten: Woche */
+.bk-tabs { margin: 4px 0 8px; }
+.bk-woche-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.bk-woche-nav b { flex: 1; min-width: 160px; text-align: center; font-variant-numeric: tabular-nums; }
+.bk-woche-vorlagen .bk-liste { flex-direction: row; flex-wrap: wrap; }
+.bk-vorlage { width: auto; min-width: 160px; flex: 0 1 220px; }
+.bk-woche { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.bk-woche-tag { display: flex; flex-direction: column; gap: 6px; min-height: 96px; padding: 10px; border-radius: var(--radius-tile, 18px); background: var(--card); border: 1.5px solid transparent; }
+.bk-woche-tag.heute { border-color: var(--training); }
+.bk-woche-tag.ist-ziel { border-color: var(--training); background: var(--training-bg); }
+.bk-woche-kopf { display: flex; justify-content: space-between; color: var(--muted); font-size: var(--fs-small); }
+.bk-woche-kopf b { color: var(--text); }
+.bk-woche-einheit { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 4px 4px 4px 10px; border-radius: 14px; background: var(--card-2); border-left: 3px solid var(--sport-kettlebell); }
+.bk-woche-einheit[data-sport="karate"] { border-left-color: var(--sport-karate); }
+.bk-woche-einheit.ist-gezogen { opacity: 0.35; }
+.bk-woche-einheit.erledigt { opacity: 0.7; }
+.bk-woche-text { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.bk-woche-text b { font-weight: 600; font-size: var(--fs-call); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-woche-text small { color: var(--muted); font-size: var(--fs-small); }
+.bk-woche-plus { align-self: flex-start; width: 44px; height: 44px; border: 1.5px dashed var(--fill); border-radius: 12px; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+@media (min-width: 1024px) {
+  .bk-woche { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .bk-woche-tag { min-height: 180px; }
+  .bk-woche-text b { white-space: normal; }
+}
