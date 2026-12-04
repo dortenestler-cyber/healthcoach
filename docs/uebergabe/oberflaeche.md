@@ -8,6 +8,10 @@ Belegt: frei
 - Speichern in `workout_templates.items` (jsonb), keine Migration. Neue optionale Felder: kind, block, blockName, geraet, muskeln, art, modus, ref. `LiveEinheit` überspringt Karate-Einträge beim Start aus Vorlage.
 - iPhone und iPad hochkant: Bibliothek als Blatt („Übung hinzufügen“), Ziehen nur an den Griffen mit kurzem Halten. Ab 1024 px Bibliothek links. Nur mit Maus im Browser getestet, Touch auf iPad und iPhone offen.
 - Offen: Wochenansicht, „wie letzte Woche“, Vorlagen auf Tage ziehen (braucht Verknüpfung mit `planned_sessions`), Karate-Einträge in der laufenden Einheit abhaken, Maschinen/Kabel (PR 279 noch nicht auf main).
+## Maschinen und Kabelzug in der Bibliothek (4.12., Entwurfs-PR)
+- `lib/uebungenKatalog.ts`: Geräte „Maschine“ (33) und „Kabel“ (22) mit Haupt-/Nebenmuskeln; gleiche Namen mit anderem Gerät zeigen das Gerät in Klammern. Startgewicht Maschine 20, Kabel 10 kg (`LiveEinheit.tsx`), Schritt 2,5 kg.
+- Migration `20261213090000_exercises_kabel` (DA/Freigabe nötig) erlaubt „kabel“ in `exercises.equipment`.
+- Offen: eigene Figuren je Maschine (bisher Silhouette mit markierten Muskeln), Schritt 5 kg je Gerät.
 
 ## Krafttraining-Einheit aufgeräumt (4.12., Entwurfs-PR)
 - Auswahlliste `kraft/UebungsAuswahl.tsx` (Blatt): Suche, Filter Gerät und Muskelgruppe, zuletzt benutzte oben, Favoriten zuerst, eigene Übung aus dem Suchtext. Vorher zeigte die Suche ohne Text nur Favoriten.
