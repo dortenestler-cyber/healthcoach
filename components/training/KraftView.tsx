@@ -6,6 +6,7 @@ import PageHead from "@/components/PageHead";
 import EditSheet from "@/components/ui/EditSheet";
 import Icon from "@/components/ui/Icon";
 import LiveEinheit from "@/components/training/kraft/LiveEinheit";
+import Nachbearbeiten from "@/components/training/kraft/Nachbearbeiten";
 import Anordnen from "@/components/training/kraft/Anordnen";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay, longDate, shiftDay } from "@/lib/dates";
@@ -43,6 +44,7 @@ export default function KraftView() {
   const [acts, setActs] = useState<Map<number, GarminAct>>(new Map());
   const [fehler, setFehler] = useState("");
   const [bereit, setBereit] = useState(false);
+  const [nach, setNach] = useState<Workout | null>(null);
   const [blatt, setBlatt] = useState<Workout | null>(null);
   const [auswahl, setAuswahl] = useState<GarminAct[]>([]);
   const [vorlagen, setVorlagen] = useState<{ id: string; name: string }[]>([]);
@@ -199,7 +201,10 @@ export default function KraftView() {
                     ) : (
                       <span className="chip chip-warn">{w.link_state === "getrennt" ? "ohne Garmin" : "Puls folgt, wenn Garmin synchronisiert hat"}</span>
                     )}
-                    <button type="button" className="btn btn-link" onClick={() => oeffneBlatt(w)}>Garmin</button>
+                    <span>
+                      <button type="button" className="btn btn-link" onClick={() => setNach(w)}>Bearbeiten</button>
+                      <button type="button" className="btn btn-link" onClick={() => oeffneBlatt(w)}>Garmin</button>
+                    </span>
                   </div>
                 </section>
               );
@@ -217,6 +222,8 @@ export default function KraftView() {
           onClose={() => setBearb(null)}
         />
       )}
+
+      <Nachbearbeiten workout={nach} saetze={saetze} onClose={() => setNach(null)} onGeaendert={laden} />
 
       <EditSheet title="Garmin-Aktivität" open={!!blatt} onClose={() => setBlatt(null)} instant>
         {blatt && (

@@ -3823,8 +3823,8 @@ button.plan-zelle { cursor: pointer; }
 .kraft-timer { display: block; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .kraft-zahlen { display: flex; gap: 24px; margin: 8px 0; }
 .kraft-zahlen > div { display: flex; flex-direction: column; }
-.kraft-satz { display: grid; grid-template-columns: 28px 1fr 1fr 48px; gap: 8px; align-items: center; padding: 4px 0; }
-.kraft-satz.kraft-mit-rpe { grid-template-columns: 28px 1fr 1fr 1fr 48px; }
+.kraft-satz { display: grid; grid-template-columns: 36px 1fr 1fr 48px; gap: 8px; align-items: center; padding: 4px 0; }
+.kraft-satz.kraft-mit-rpe { grid-template-columns: 36px 1fr 1fr 1fr 48px; }
 .kraft-satz-kopf { font-size: var(--fs-small); color: var(--muted); padding-bottom: 0; }
 .kraft-feld {
   min-height: 48px; border-radius: var(--radius-control); border: 0; background: var(--card-2); color: var(--text);
@@ -3919,3 +3919,8 @@ button.plan-zelle { cursor: pointer; }
 .muskel-zeile .meta { text-align: right; }
 .kraft-undo { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; }
 .kraft-vor { margin: -4px 0 4px 36px; font-size: 12px; }
+.kraft-typ { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; }
+.kraft-typ:not([data-typ="normal"]) { background: var(--training-bg); color: var(--training-fg); font-weight: 700; }
+.kraft-notiz { display: block; width: 100%; text-align: left; border: 0; background: var(--card-2); color: var(--text-2); border-radius: var(--radius-control); padding: 10px 12px; font: inherit; font-size: 14px; min-height: 44px; }
+.kraft-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
+.kraft-nach { grid-template-columns: 36px 1fr 1fr 72px; }
