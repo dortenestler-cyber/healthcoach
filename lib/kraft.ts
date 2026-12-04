@@ -47,7 +47,11 @@ export type GarminAct = {
 import { KATALOG } from "@/lib/uebungenKatalog";
 
 // Kettlebell-Übung? Name in der Startauswahl nur bei anderem Gerät → nein; unbekannte (eigene, importierte) Namen → ja
-export const istKettlebell = (name: string) => {
+export const istKettlebell = (voll: string) => {
+  // „Aufrechtes Rudern (Langhantel)“: Gerät in Klammern steht für gleichnamige Übungen
+  const mg = voll.match(/^(.*) \((Körpergewicht|Kurzhantel|Langhantel|Kettlebell|Maschine|Sonstiges)\)$/);
+  const name = mg ? mg[1] : voll;
+  if (mg) return mg[2] === "Kettlebell";
   const m = KATALOG.filter((k) => k.name.toLowerCase() === name.toLowerCase());
   return m.length === 0 || m.some((k) => k.geraet === "kettlebell");
 };
