@@ -146,6 +146,10 @@ export default function KraftView() {
                 </div>
               </section>
             )}
+            <Link href="/training/uebungen" className="card card-link-row" aria-label="Übungsbibliothek öffnen">
+              <b>Übungen</b>
+              <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
+            </Link>
             <Link href="/training/kraft/import" className="card card-link-row" aria-label="Plan aus Screenshots übernehmen">
               <b>Plan aus Screenshots übernehmen</b>
               <span aria-hidden="true"><Icon name="weiter" size={18} /></span>

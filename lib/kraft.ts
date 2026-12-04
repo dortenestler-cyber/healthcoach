@@ -44,7 +44,15 @@ export type GarminAct = {
   sport_override?: string | null;
 };
 
-// Übungen zum Starten (Name, Gerät, Paar als Voreinstellung). Eigene Übungen lassen sich in der Einheit ergänzen.
+import { KATALOG } from "@/lib/uebungenKatalog";
+
+// Kettlebell-Übung? Name in der Startauswahl nur bei anderem Gerät → nein; unbekannte (eigene, importierte) Namen → ja
+export const istKettlebell = (name: string) => {
+  const m = KATALOG.filter((k) => k.name.toLowerCase() === name.toLowerCase());
+  return m.length === 0 || m.some((k) => k.geraet === "kettlebell");
+};
+
+// Übungen zum Starten (nicht mehr genutzt, Startauswahl steht in uebungenKatalog.ts) (Name, Gerät, Paar als Voreinstellung). Eigene Übungen lassen sich in der Einheit ergänzen.
 export const START_UEBUNGEN: { name: string; kb: boolean; pair: boolean; sets: number; reps: number; kg: number }[] = [
   { name: "Goblet Squat", kb: true, pair: false, sets: 3, reps: 10, kg: 16 },
   { name: "Kettlebell Swing", kb: true, pair: false, sets: 3, reps: 15, kg: 16 },

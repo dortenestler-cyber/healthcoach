@@ -7,6 +7,7 @@ import Icon from "@/components/ui/Icon";
 import { supabase } from "@/lib/supabase";
 import { alsVorlage, planAusBildern, type ImportPlan } from "@/lib/kraftImport";
 import { fmtKg } from "@/lib/kraft";
+import { KATALOG } from "@/lib/uebungenKatalog";
 
 // Plan aus Screenshots: Bilder wählen, Coach liest, du prüfst und korrigierst, erst dann wird gespeichert.
 export default function KraftImport() {
@@ -49,7 +50,8 @@ export default function KraftImport() {
     const namen = Array.from(new Set(plan.tage.flatMap((t) => t.uebungen.map((u) => u.name))));
     const { data: da } = await sb.from("exercises").select("name");
     const da2 = new Set(((da ?? []) as { name: string }[]).map((x) => x.name.toLowerCase()));
-    const neu = namen.filter((n) => !da2.has(n.toLowerCase()));
+    const imKatalog = new Set(KATALOG.map((k) => k.name.toLowerCase()));
+    const neu = namen.filter((n) => !da2.has(n.toLowerCase()) && !imKatalog.has(n.toLowerCase()));
     if (neu.length) await sb.from("exercises").insert(neu.map((name) => ({ name, equipment: "kettlebell" })));
     setFertig(rows.length);
     setBusy(false);

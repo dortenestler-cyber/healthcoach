@@ -3851,3 +3851,13 @@ button.plan-zelle { cursor: pointer; }
 .uebung-paar figure { margin: 0; text-align: center; }
 .kraft-import-zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .kraft-import-zeile label { display: flex; flex-direction: column; gap: 2px; width: 72px; }
+
+/* Übungsbibliothek */
+.uebung-suche { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.uebung-suche .input { flex: 1; }
+.uebung-zeile { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.uebung-zeile:first-of-type { border-top: 0; }
+.uebung-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 4px 0; min-height: 44px; justify-content: center; }
+.uebung-stern { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; flex: none; }
+.uebung-stern.an { color: var(--training-fg); }
+.uebung-stern.an svg { fill: currentColor; }

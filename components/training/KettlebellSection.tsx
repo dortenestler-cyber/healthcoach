@@ -180,7 +180,7 @@ export default function KettlebellSection() {
             <div key={it.id} className="stack list-line">
               <div className="card-row">
                 <span className="row-strong">
-                  <UebungsMini name={it.exercise} onClick={() => bild.oeffnen(it.exercise)} /> {it.exercise}
+                  <UebungsMini b={{ name: it.exercise }} onClick={() => bild.oeffnen({ name: it.exercise })} /> {it.exercise}
                 </span>
                 <span className="meta">
                   {it.sets} × {it.reps}{it.per_side ? " je Seite" : ""} · {kgText(targetKg(it, plan, lighter))}
@@ -275,7 +275,7 @@ export default function KettlebellSection() {
         </div>
       </section>
 
-      <UebungsBlatt name={bild.name ?? ""} offen={!!bild.name} onClose={bild.schliessen} />
+      <UebungsBlatt b={bild.b} offen={!!bild.b} onClose={bild.schliessen} />
 
       <button type="button" className="btn btn-link center-link" onClick={() => sb.from("kb_plans").update({ active: false }).eq("id", plan.id).then(() => load())}>
         Plan beenden

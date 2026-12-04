@@ -8,12 +8,13 @@ import { cycleToday } from "@/lib/cycle";
 import { stats } from "@/lib/garmin";
 import { daysAgo } from "@/lib/dates";
 import {
-  ANSTRENGUNG, fmtKg, gewichtText, START_UEBUNGEN, vorschlag, volumen,
+  ANSTRENGUNG, fmtKg, gewichtText, istKettlebell, vorschlag, volumen,
   type Vorschlag, type Workout,
 } from "@/lib/kraft";
 import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 import Tastenblock, { type Feld } from "@/components/training/kraft/Tastenblock";
+import { useBibliothek, sucheTreffer, geraetText, type Uebung as BibUebung } from "@/lib/uebungen";
 import { UebungsBlatt, UebungsMini, useUebungsBlatt } from "@/components/training/kraft/UebungsBild";
 
 type Satz = { id?: string; kg: number; reps: number; rpe: number | null; done: boolean };
@@ -156,7 +157,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       if (rows.length) {
         const map = new Map<string, Uebung>();
         for (const r of rows) {
-          const kb = START_UEBUNGEN.find((u) => u.name === r.exercise)?.kb ?? true;
+          const kb = istKettlebell(r.exercise);
           const u = map.get(r.exercise) ?? { name: r.exercise, kb, pair: r.pair, zielReps: r.reps, sets: [], letzte: null, vorschlag: null };
           u.sets.push({ id: r.id, kg: Number(r.weight_kg), reps: r.reps, rpe: r.rpe, done: !!r.done_at });
           map.set(r.exercise, u);
@@ -167,7 +168,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
         const { data: t } = await sb.from("workout_templates").select("items").eq("id", workout.template_id).maybeSingle();
         const items = ((t as { items?: { exercise: string; sets: number; reps: number; kg: number; pair: boolean }[] } | null)?.items ?? []).slice(0, 30);
         const geladen: Uebung[] = [];
-        for (const it of items) geladen.push(await uebungLaden(it.exercise, true, !!it.pair, it.sets, it.reps, it.kg));
+        for (const it of items) geladen.push(await uebungLaden(it.exercise, istKettlebell(it.exercise), !!it.pair, it.sets, it.reps, it.kg));
         if (geladen.length) setUebungen(geladen);
       }
     })();
@@ -176,8 +177,8 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
 
   const aktiv = uebungen[idx];
 
-  const hinzufuegen = async (u: (typeof START_UEBUNGEN)[number] | { name: string }) => {
-    const def = "sets" in u ? u : { name: u.name, kb: true, pair: false, sets: 3, reps: 10, kg: 8 };
+  const hinzufuegen = async (u: { name: string; kb?: boolean; pair?: boolean; sets?: number; reps?: number; kg?: number }) => {
+    const def = { kb: true, pair: false, sets: 3, reps: 10, kg: 8, ...u };
     const e = await uebungLaden(def.name, def.kb, def.pair, def.sets, def.reps, def.kg);
     setUebungen((x) => [...x, e]);
     setIdx(uebungen.length);
@@ -324,11 +325,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       {!aktiv && (
         <section className="card">
           <h2>Erste Übung wählen</h2>
-          <div className="chips">
-            {START_UEBUNGEN.map((u) => (
-              <button key={u.name} type="button" className="pill" onClick={() => hinzufuegen(u)}>{u.name}</button>
-            ))}
-          </div>
+          <UebungsWahl vorhanden={[]} onWahl={hinzufuegen} />
         </section>
       )}
 
@@ -336,7 +333,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
         <section className="card">
           <div className="card-row">
             <div className="card-row">
-              <UebungsMini name={aktiv.name} onClick={() => bild.oeffnen(aktiv.name)} />
+              <UebungsMini b={{ name: aktiv.name, geraet: aktiv.kb ? "kettlebell" : undefined }} onClick={() => bild.oeffnen({ name: aktiv.name, geraet: aktiv.kb ? "kettlebell" : undefined })} />
               <h2>{aktiv.name}</h2>
             </div>
             {aktiv.kb && (
@@ -394,11 +391,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       {neu ? (
         <section className="card">
           <h2>Übung hinzufügen</h2>
-          <div className="chips">
-            {START_UEBUNGEN.filter((u) => !uebungen.some((x) => x.name === u.name)).map((u) => (
-              <button key={u.name} type="button" className="pill" onClick={() => hinzufuegen(u)}>{u.name}</button>
-            ))}
-          </div>
+          <UebungsWahl vorhanden={uebungen.map((x) => x.name)} onWahl={hinzufuegen} />
           <EigeneUebung onAdd={(n) => hinzufuegen({ name: n })} />
         </section>
       ) : (
@@ -412,7 +405,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
         <button type="button" className="btn btn-link" onClick={verwerfen}>Verwerfen</button>
       </div>
 
-      <UebungsBlatt name={bild.name ?? ""} offen={!!bild.name} onClose={bild.schliessen} />
+      <UebungsBlatt b={bild.b} offen={!!bild.b} onClose={bild.schliessen} />
 
       {edit && bearbeitet && aktiv && (
         <Tastenblock
@@ -439,3 +432,28 @@ function EigeneUebung({ onAdd }: { onAdd: (n: string) => void }) {
   );
 }
 
+
+const STANDARD_KG: Record<string, number> = { kettlebell: 12, kurzhantel: 10, langhantel: 20, koerper: 0 };
+
+// Übung aus der Bibliothek wählen: Favoriten zuerst, Suche über alle
+function UebungsWahl({ vorhanden, onWahl }: { vorhanden: string[]; onWahl: (u: { name: string; kb: boolean; pair: boolean; sets: number; reps: number; kg: number }) => void }) {
+  const { liste } = useBibliothek();
+  const [q, setQ] = useState("");
+  const treffer = liste
+    .filter((u) => !u.ausgeblendet && !vorhanden.includes(u.name))
+    .filter((u) => (q.trim() ? sucheTreffer(u, q) : u.favorit))
+    .sort((a, b) => Number(b.favorit) - Number(a.favorit) || a.name.localeCompare(b.name, "de"))
+    .slice(0, 12);
+  const wahl = (u: BibUebung) => onWahl({ name: u.name, kb: u.geraet === "kettlebell", pair: false, sets: 3, reps: /swing/i.test(u.name) ? 15 : 10, kg: STANDARD_KG[u.geraet] ?? 0 });
+  return (
+    <>
+      <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Übung suchen" aria-label="Übung suchen" />
+      <div className="chips">
+        {treffer.map((u) => (
+          <button key={u.key} type="button" className="pill" onClick={() => wahl(u)}>{u.name} · {geraetText(u)}</button>
+        ))}
+      </div>
+      {!q.trim() && treffer.length === 0 && <span className="meta">Noch keine Favoriten. Suche eine Übung oder markiere Favoriten unter Übungen.</span>}
+    </>
+  );
+}
