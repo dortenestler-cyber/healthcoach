@@ -8,6 +8,9 @@ import { useWetter } from "@/lib/wetter";
 // Nur auf Heute läuft die Animation, überall sonst steht dieselbe Szene still.
 export default function Himmel() {
   const wetter = useWetter(true);
-  const animiert = usePathname() === "/";
+  const pfad = usePathname();
+  const animiert = pfad === "/";
+  // Beim Loggen im Studio: ruhiger dunkler Hintergrund ohne Wetterszene, gut lesbar
+  if (pfad.startsWith("/training/kraft")) return null;
   return <WetterHintergrund key={animiert ? "an" : "still"} wetter={wetter} animiert={animiert} />;
 }

@@ -3911,3 +3911,11 @@ button.plan-zelle { cursor: pointer; }
 .kraft-reihe-kette.an .pill { position: relative; background: var(--training-bg); color: var(--text); }
 .kraft-gruppe-tag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-small); font-weight: 600; color: var(--training); white-space: nowrap; }
 .kraft-vorlage { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Muskelbelastung (Krafttraining): Zeile je Muskelgruppe, Name · Balken · Text */
+.muskel-zeile { display: grid; grid-template-columns: 112px 1fr 92px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.muskel-zeile:first-of-type { border-top: 0; }
+.muskel-zeile .kraft-balken { margin-top: 0; height: 8px; }
+.muskel-zeile .meta { text-align: right; }
+.kraft-undo { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; }
+.kraft-vor { margin: -4px 0 4px 36px; font-size: 12px; }

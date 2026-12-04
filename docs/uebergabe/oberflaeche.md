@@ -510,3 +510,10 @@ Sammelliste Runde 2 (Punkte 14–21) umgesetzt in PR #83, inklusive Teil A der D
 - PR #60 gemergt: Korridore Schritt 1
 - PR #50: Design-Konzept „dunkel 2“
 - PR #51: Sperrbildschirm, Sport-Icons, Coach-Symbol, Gesundheit mit Überblick, App-Symbol Zen-Ring
+
+## Krafttraining: dunkler Hintergrund, Muskelbelastung, Rückgängig (4.12., Entwurfs-PR, Konzept `/mnt/project-files/krafttraining-logging-neu/konzept.md`)
+- `/training/kraft*`: kein Wetterhimmel mehr (`Himmel.tsx`), dunkler Hintergrund mit vollen Karten, besser lesbar im Studio.
+- Muskeln: `lib/muskeln.ts` (wirksame Sätze je Muskel, Erholung 24–72 h als Schätzung, nur aus dem Log, keine Migration), `kraft/MuskelKarte.tsx` (Körperkarte Vorne/Hinten im Stil der weiblichen Silhouette, Slate-Blau, heller = mehr). Abschluss der Einheit zeigt Karte mit Sätzen und Erholungszeit; Training › Insights zeigt 7 Tage Belastung und „bereit in X h“ (`MuskelInsights.tsx`). Ohne Prozent, ohne Hinweis in Heute (Entscheidung der Nutzerin).
+- Laufende Einheit: „letztes Mal“ je Satz, „− Satz“ mit Rückgängig (6 s).
+- Offen (Migration nötig, wartet auf Freigabe): Satztypen/Aufwärmsätze, Notiz je Übung, Nebenmuskeln je Übung (heute: erster Eintrag Haupt, weitere halb), Bearbeiten beendeter Einheiten.
+- Nicht auf dem iPhone geprüft, nur `tsc`, `npm run build`.
