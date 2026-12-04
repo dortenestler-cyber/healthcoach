@@ -8,11 +8,14 @@ const NAME: Record<Feld, string> = { kg: "Gewicht in kg", reps: "Wiederholungen"
 // Tastenblock in der Daumenzone (statt iOS-Tastatur): Ziffern, Komma, Rück, Sprung zum nächsten Feld.
 // Die erste Ziffer ersetzt den Wert, danach wird angehängt. Jede Eingabe gilt sofort.
 export default function Tastenblock({
-  feld, wert, schritt, vorher, onChange, onFeld, onFertig,
+  feld, wert, schritt, stufen, alternativen, vorher, onChange, onFeld, onSchritt, onFertig,
 }: {
   feld: Feld;
   wert: number;
   schritt: number; // ±-Schritt für Gewicht
+  stufen?: number[] | null; // echte Größen (Kettlebells): − und + springen auf die nächste vorhandene Stufe
+  alternativen?: number[]; // wählbare Schritte des Geräts (erste = Vorgabe)
+  onSchritt?: (s: number) => void;
   vorher: number | null; // Wert des Satzes davor
   onChange: (v: number) => void;
   onFeld: (f: Feld) => void;
@@ -35,6 +38,9 @@ export default function Tastenblock({
   };
   const zurueck = () => setze((puffer ?? String(wert)).slice(0, -1));
   const anzeige = puffer ?? String(wert).replace(".", ",");
+  const fmt = (n: number) => String(n).replace(".", ",");
+  const runter = () => setze(fmt(stufen ? [...stufen].reverse().find((x) => x < wert) ?? Math.max(0, wert - schritt) : Math.max(0, wert - schritt)));
+  const hoch = () => setze(fmt(stufen ? stufen.find((x) => x > wert) ?? wert + schritt : wert + schritt));
   const reihe: Feld[] = ["kg", "reps", "rpe"];
 
   return (
@@ -47,8 +53,11 @@ export default function Tastenblock({
         <div className="chips">
           {feld === "kg" && (
             <>
-              <button type="button" className="pill pill-sm" onClick={() => setze(String(Math.max(0, wert - schritt)).replace(".", ","))}>− {String(schritt).replace(".", ",")}</button>
-              <button type="button" className="pill pill-sm" onClick={() => setze(String(wert + schritt).replace(".", ","))}>+ {String(schritt).replace(".", ",")}</button>
+              <button type="button" className="pill pill-sm" onClick={runter} aria-label="Eine Stufe weniger">−{stufen ? "" : ` ${fmt(schritt)}`}</button>
+              <button type="button" className="pill pill-sm" onClick={hoch} aria-label="Eine Stufe mehr">+{stufen ? "" : ` ${fmt(schritt)}`}</button>
+              {!stufen && alternativen && alternativen.length > 1 && onSchritt && (
+                <button type="button" className="pill pill-sm" aria-label="Schrittweite wechseln" onClick={() => onSchritt(alternativen[(alternativen.indexOf(schritt) + 1) % alternativen.length])}>Stufe {fmt(schritt)} kg</button>
+              )}
             </>
           )}
           {vorher !== null && (

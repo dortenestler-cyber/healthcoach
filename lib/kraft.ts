@@ -81,6 +81,35 @@ export const START_UEBUNGEN: { name: string; kb: boolean; pair: boolean; sets: n
 export const KB_STUFEN = [4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32];
 export const naechsteStufe = (kg: number) => KB_STUFEN.find((s) => s > kg) ?? kg;
 
+// Gewichtsstufen je Gerät: erste Zahl ist die Vorgabe, die zweite die Alternative (umschaltbar im Tastenblock).
+// Kettlebells springen auf die nächste echte Größe (KB_STUFEN), alle anderen in festen Schritten.
+export const GERAET_SCHRITTE: Record<string, number[]> = {
+  kettlebell: [2],
+  kurzhantel: [2, 2.5],
+  langhantel: [2.5, 5],
+  maschine: [2.5, 5],
+  kabel: [2.5, 5],
+  koerper: [1, 2.5],
+  sonstiges: [2.5, 5],
+};
+export const schritteFuer = (geraet: string | null) => GERAET_SCHRITTE[geraet ?? "sonstiges"] ?? GERAET_SCHRITTE.sonstiges;
+
+// ---- Rekorde ----
+// Vergleich mit allen früheren Sätzen derselben Übung (Gesamtgewicht, bei Paar beide Bells). Aufwärmsätze zählen nicht.
+export type RekordArt = "gewicht" | "wdh" | "1rm";
+export const REKORD_TEXT: Record<RekordArt, string> = { gewicht: "Schwerstes Gewicht", wdh: "Beste Wiederholungen", "1rm": "Neues geschätztes 1RM" };
+export type RekordSatz = { kg: number; reps: number };
+const e1rm = (x: RekordSatz) => x.kg * (1 + x.reps / 30);
+export function rekordArt(s: RekordSatz, vorher: RekordSatz[]): RekordArt | null {
+  if (!vorher.length || s.reps < 1) return null;
+  if (s.kg <= 0) return s.reps > Math.max(...vorher.map((h) => h.reps)) ? "wdh" : null;
+  if (s.kg > Math.max(...vorher.map((h) => h.kg))) return "gewicht";
+  const gleich = vorher.filter((h) => h.kg === s.kg);
+  if (gleich.length && s.reps > Math.max(...gleich.map((h) => h.reps))) return "wdh";
+  if (s.reps <= 12 && e1rm(s) > Math.max(...vorher.map(e1rm)) + 0.01) return "1rm";
+  return null;
+}
+
 // Gewicht-Anzeige: bei Paar 2 × kg
 export const gewichtText = (kg: number, pair: boolean) => (kg <= 0 ? "Körpergewicht" : pair ? `2 × ${fmtKg(kg)} kg` : `${fmtKg(kg)} kg`);
 export const fmtKg = (kg: number) => String(Math.round(kg * 10) / 10).replace(".", ",");

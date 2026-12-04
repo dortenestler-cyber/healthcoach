@@ -3919,6 +3919,16 @@ button.plan-zelle { cursor: pointer; }
 .muskel-zeile .meta { text-align: right; }
 .kraft-undo { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; }
 .kraft-vor { margin: -2px 0 2px 32px; font-size: 12px; }
+.kraft-satz { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.kraft-rekord { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; margin: -2px 0 2px 32px; padding: 2px 9px; border-radius: 999px; background: var(--training-bg); color: var(--training-fg); font-size: var(--fs-small); font-weight: 600; }
+.kraft-danach { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; width: 100%; min-height: 56px; text-align: left; font: inherit; color: var(--text); cursor: pointer; border: 0; }
+.kraft-danach b { display: block; font-weight: 600; }
+.kraft-karate { border: 1.5px solid var(--sport-karate); background: var(--training-bg); }
+.kraft-karate h2 { color: var(--sport-karate); }
+.kraft-karate-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.kraft-karate-zeile b { display: block; font-weight: 600; }
+.kraft-karate-zeile small { color: var(--muted); font-size: var(--fs-small); }
+.kraft-karate-zeile[aria-pressed="true"] b { color: var(--muted); text-decoration: line-through; }
 .kraft-typ { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; }
 .kraft-typ:not([data-typ="normal"]) { background: var(--training-bg); color: var(--training-fg); font-weight: 700; }
 .kraft-notiz { display: block; width: 100%; text-align: left; border: 0; background: var(--card-2); color: var(--text-2); border-radius: var(--radius-control); padding: 10px 12px; font: inherit; font-size: 14px; min-height: 44px; }
