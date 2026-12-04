@@ -4,12 +4,14 @@ import { useState } from "react";
 import EditSheet from "@/components/ui/EditSheet";
 import { MUSKELN } from "@/lib/uebungenKatalog";
 import { MASCHINEN_FIGUREN, type Pose as MPose } from "@/lib/maschinenFiguren";
+import { FREI_FIGUREN, freiBild } from "@/lib/freiFiguren";
 
 // Schlichte Strichfiguren je Übung, selbst gezeichnet aus Gelenkpunkten (keine Fremdbilder, keine Lizenzfragen).
 // Seitenansicht nach rechts, viewBox 120 × 120. Farben aus den App-Variablen.
 type P = [number, number];
 type Pose = MPose;
-type Figur = { name: string; a: Pose; b: Pose; la: string; lb: string; muskeln: string[] };
+type Figur = { name: string; a: Pose; b: Pose; la: string; lb: string; muskeln: string[]; halten?: boolean };
+type Art = "kb" | "kh" | "lh" | null;
 export const FIGUR_KEYS = () => Object.keys(FIGUREN);
 
 const STAND: Pose = { h: [56, 22], s: [56, 36], p: [56, 70], k: [56, 92], f: [56, 112] };
@@ -51,6 +53,7 @@ const FIGUREN: Record<string, Figur> = {
     b: { h: [50, 24], s: [50, 36], p: [50, 72], k: [50, 92], f: [50, 112], e: [52, 22], a: [52, 8], bell: [52, 6] },
   },
   ...MASCHINEN_FIGUREN,
+  ...FREI_FIGUREN,
 };
 
 // Namen aus dem Plan und der Bibliothek den Figuren zuordnen
@@ -98,7 +101,7 @@ function Glied({ a, b, w }: { a: P; b: P; w: number }) {
   );
 }
 
-function Figur({ p, muskeln, gewicht }: { p: Pose; muskeln: string[]; gewicht: boolean }) {
+function Figur({ p, muskeln, art }: { p: Pose; muskeln: string[]; art: Art }) {
   return (
     <>
       <defs>
@@ -127,6 +130,7 @@ function Figur({ p, muskeln, gewicht }: { p: Pose; muskeln: string[]; gewicht: b
         </g>
       )}
       {p.k2 && p.f2 && (<><Glied a={p.p} b={p.k2} w={11} /><Glied a={p.k2} b={p.f2} w={8} /></>)}
+      {p.e2 && p.a2 && (<><Glied a={p.s} b={p.e2} w={7} /><Glied a={p.e2} b={p.a2} w={6} /></>)}
       <Glied a={p.s} b={p.p} w={14} />
       <Glied a={p.p} b={p.k} w={11} />
       <Glied a={p.k} b={p.f} w={8} />
@@ -143,20 +147,28 @@ function Figur({ p, muskeln, gewicht }: { p: Pose; muskeln: string[]; gewicht: b
           </g>
         ));
       })}
-      {p.bell && gewicht && (
-        <g stroke="none" fill="var(--figur-rand)">
-          <circle cx={p.bell[0]} cy={p.bell[1] + 2} r={7} fill="var(--training)" />
-          <path d={`M${p.bell[0] - 4} ${p.bell[1] - 3}a4 4 0 0 1 8 0`} fill="none" stroke="var(--training)" strokeWidth={2.5} />
+      {art && [p.bell, p.bell2].map((b, i) => b && (
+        <g key={i} stroke="none">
+          {art === "kb" && (<>
+            <circle cx={b[0]} cy={b[1] + 2} r={7} fill="var(--training)" />
+            <path d={`M${b[0] - 4} ${b[1] - 3}a4 4 0 0 1 8 0`} fill="none" stroke="var(--training)" strokeWidth={2.5} />
+          </>)}
+          {art === "kh" && <circle cx={b[0]} cy={b[1]} r={5} fill="var(--training)" />}
+          {art === "lh" && (<>
+            <circle cx={b[0]} cy={b[1]} r={8} fill="var(--training)" opacity={0.55} />
+            <circle cx={b[0]} cy={b[1]} r={8} fill="none" stroke="var(--training)" strokeWidth={1.6} />
+            <circle cx={b[0]} cy={b[1]} r={2.2} fill="var(--training)" />
+          </>)}
         </g>
-      )}
+      ))}
     </>
   );
 }
 
-function Svg({ pose, groesse, muskeln, gewicht = true }: { pose: Pose; groesse: number; muskeln: string[]; gewicht?: boolean }) {
+function Svg({ pose, groesse, muskeln, art = "kb" }: { pose: Pose; groesse: number; muskeln: string[]; art?: Art }) {
   return (
     <svg viewBox="0 0 120 120" width={groesse} height={groesse} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <Figur p={pose} muskeln={muskeln} gewicht={gewicht} />
+      <Figur p={pose} muskeln={muskeln} art={art} />
     </svg>
   );
 }
@@ -164,9 +176,10 @@ function Svg({ pose, groesse, muskeln, gewicht = true }: { pose: Pose; groesse: 
 // Beschreibung einer Übung für die Darstellung. bild: Schlüssel der Figur; null = allgemeine Silhouette; fehlt = nach Name suchen.
 export type Beschr = { name: string; bild?: string | null; muskeln?: string[]; geraet?: string };
 const ALLGEMEIN: Figur = { name: "", a: { ...STAND, e: [58, 56], a: [58, 76] }, b: { ...STAND, e: [58, 56], a: [58, 76] }, la: "", lb: "", muskeln: [] };
-const aufloesen = (b: Beschr): { f: Figur; muskeln: string[]; gewicht: boolean; einzeln: boolean } => {
-  const f = b.bild ? FIGUREN[b.bild] ?? ALLGEMEIN : b.bild === null ? ALLGEMEIN : figurFuer(b.name) ?? ALLGEMEIN;
-  return { f, muskeln: b.muskeln ?? f.muskeln, gewicht: !b.geraet || b.geraet === "kettlebell", einzeln: f === ALLGEMEIN };
+const artVon = (g?: string): Art => (!g || g === "kettlebell" ? "kb" : g === "kurzhantel" || g === "sonstiges" ? "kh" : g === "langhantel" ? "lh" : null);
+const aufloesen = (b: Beschr): { f: Figur; muskeln: string[]; art: Art; einzeln: boolean } => {
+  const f = b.bild ? FIGUREN[b.bild] ?? ALLGEMEIN : b.bild === null ? ALLGEMEIN : figurFuer(b.name) ?? FIGUREN[freiBild(b.geraet ?? "", b.name) ?? ""] ?? ALLGEMEIN;
+  return { f, muskeln: b.muskeln ?? f.muskeln, art: artVon(b.geraet), einzeln: f === ALLGEMEIN || !!f.halten };
 };
 
 // Klein, als Tipp-Fläche neben dem Übungsnamen (öffnet das Blatt)
@@ -174,7 +187,7 @@ export function UebungsMini({ b, onClick }: { b: Beschr; onClick: () => void }) 
   const r = aufloesen(b);
   return (
     <button type="button" className="uebung-mini" onClick={onClick} aria-label={`${b.name}: Bild öffnen`}>
-      <Svg pose={r.f.b} groesse={44} muskeln={[]} gewicht={r.gewicht} />
+      <Svg pose={r.f.b} groesse={44} muskeln={[]} art={r.art} />
     </button>
   );
 }
@@ -185,8 +198,8 @@ export function UebungsPaar({ b }: { b: Beschr }) {
   return (
     <>
       <div className="uebung-paar">
-        <figure><Svg pose={r.f.a} groesse={150} muskeln={r.muskeln} gewicht={r.gewicht} />{r.f.la && <figcaption className="meta">{r.f.la}</figcaption>}</figure>
-        {!r.einzeln && <figure><Svg pose={r.f.b} groesse={150} muskeln={r.muskeln} gewicht={r.gewicht} /><figcaption className="meta">{r.f.lb}</figcaption></figure>}
+        <figure><Svg pose={r.f.a} groesse={150} muskeln={r.muskeln} art={r.art} />{r.f.la && <figcaption className="meta">{r.f.la}</figcaption>}</figure>
+        {!r.einzeln && <figure><Svg pose={r.f.b} groesse={150} muskeln={r.muskeln} art={r.art} /><figcaption className="meta">{r.f.lb}</figcaption></figure>}
       </div>
       <div className="chips">{r.muskeln.map((m) => <span key={m} className="chip chip-muted">{MUSKELN[m] ?? m}</span>)}</div>
     </>

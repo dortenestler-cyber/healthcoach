@@ -5,8 +5,8 @@
 
 export type P = [number, number];
 export type Teil = [number, number, number, number, number?];
-export type Pose = { h: P; s: P; p: P; k: P; f: P; e?: P; a?: P; k2?: P; f2?: P; bell?: P; m?: Teil[]; seil?: P; seilFuss?: boolean };
-export type FigurDaten = { name: string; a: Pose; b: Pose; la: string; lb: string; muskeln: string[] };
+export type Pose = { h: P; s: P; p: P; k: P; f: P; e?: P; a?: P; e2?: P; a2?: P; k2?: P; f2?: P; bell?: P; bell2?: P; m?: Teil[]; seil?: P; seilFuss?: boolean };
+export type FigurDaten = { name: string; a: Pose; b: Pose; la: string; lb: string; muskeln: string[]; halten?: boolean };
 
 const rad = (d: number) => (d * Math.PI) / 180;
 const v = (o: P, d: number, l: number): P => [Math.round((o[0] + l * Math.cos(rad(d))) * 10) / 10, Math.round((o[1] + l * Math.sin(rad(d))) * 10) / 10];
