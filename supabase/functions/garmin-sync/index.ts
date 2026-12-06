@@ -44,21 +44,13 @@ const cleanKey = (k: string) => k.trim().replace(/^["']+|["']+$/g, "").trim();
 async function garminToken(rawKey: string): Promise<string> {
   const apiKey = cleanKey(rawKey);
   const url = `${GARMIN}/personalapitoken-service/personal-api/personal-api-key/token`;
-  // Bei 5xx bis zu 3 Versuche mit Pause (2 s, 4 s); 4xx sofort melden
-  let res!: Response;
-  let ms = 0;
-  let tries = 0;
-  while (tries < 3) {
-    tries++;
-    const t0 = Date.now();
-    res = await fetch(url, {
-      method: "POST",
-      headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*", "User-Agent": "HealthCoach/1.0" },
-    });
-    ms = Date.now() - t0;
-    if (res.status < 500 || tries === 3) break;
-    await sleep(2000 * tries);
-  }
+  // Nur ein Versuch, damit Garmin nicht wegen zu vieler Anfragen sperrt
+  const t0 = Date.now();
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*", "User-Agent": "HealthCoach/1.0" },
+  });
+  const ms = Date.now() - t0;
   if (!res.ok) {
     const detail = (await res.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 300);
     // Diagnose ohne den Schlüssel: Länge, Anfang, Anzahl „GCDC_“, Zeichenarten, Kopfzeilen, Dauer
@@ -66,7 +58,7 @@ async function garminToken(rawKey: string): Promise<string> {
     const gcdc = apiKey.split("GCDC_").length - 1;
     const start = apiKey.startsWith("GCDC_") ? "beginnt mit GCDC_" : "beginnt nicht mit GCDC_";
     const heads = ["content-type", "server", "www-authenticate", "x-request-id", "cf-ray", "via"].map((h) => (res.headers.get(h) ? `${h}=${res.headers.get(h)}` : "")).filter(Boolean).join("; ");
-    const diag = ` [Diagnose: Schlüssel ${rawKey.length} Zeichen roh, ${apiKey.length} bereinigt, ${start}, GCDC_ ${gcdc}×, enthält ${kinds || "nichts"}; ${tries} Versuch(e), ${ms} ms; Kopfzeilen: ${heads || "keine"}]`;
+    const diag = ` [Diagnose: Schlüssel ${rawKey.length} Zeichen roh, ${apiKey.length} bereinigt, ${start}, GCDC_ ${gcdc}×, enthält ${kinds || "nichts"}; 1 Versuch, ${ms} ms; Kopfzeilen: ${heads || "keine"}]`;
     throw new Error(`Garmin-Schlüssel abgelehnt (${res.status}). Ist er abgelaufen?${detail ? " Antwort von Garmin: " + detail : ""}${diag}`);
   }
   const text = (await res.text()).trim();
