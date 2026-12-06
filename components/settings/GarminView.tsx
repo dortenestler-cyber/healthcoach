@@ -5,6 +5,7 @@ import PageHead from "@/components/PageHead";
 import CheckView from "@/components/settings/CheckView";
 import AnleitungenView from "@/components/settings/AnleitungenView";
 import UhrView from "@/components/UhrView";
+import AppleHealthView from "@/components/settings/AppleHealthView";
 
 // Garmin: Status, Uhr-Schlüssel und Hilfe bei Fehlern auf einer Seite
 export default function GarminView() {
@@ -15,6 +16,8 @@ export default function GarminView() {
       <CheckView />
       <h2 className="settings-title">Uhr</h2>
       <UhrView embedded />
+      <h2 className="settings-title">Apple Health</h2>
+      <AppleHealthView />
       <AnleitungenView />
     </>
   );

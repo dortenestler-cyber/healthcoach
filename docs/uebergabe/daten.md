@@ -2,6 +2,9 @@
 Belegt: frei
 Zuletzt aktualisiert: 2026-12-02 · Sitzung: https://claude.ai/code/session_017zWr1UokKQcrMm9FtYMWK1
 
+## Apple Health per Kurzbefehl (6.12., Entwurfs-PR)
+Funktion `supabase/functions/health-import` (Schlüssel `hck_…` in `watch_tokens`, Bezeichnung „Kurzbefehl …“), Migration `20261214090000_apple_health` (`apple_at`). Schreibt in `garmin_daily` und `garmin_activities`: Garmin-Zeilen werden nur in leeren Feldern ergänzt, Apple-Zeilen (`apple_at` gesetzt, `synced_at` auf Tagesbeginn, damit der Garmin-Abruf weiter auslöst) werden aktualisiert. Einheiten haben negative `activity_id`; `garmin-sync` löscht sie, wenn Garmin dieselbe Einheit (±20 Min.) liefert. Nicht verfügbar über Apple Health: HRV, Stress, Body Battery, Schlafwert, Belastung (`training_load`). Wartet auf: Freigabe und Merge, Test der Kurzbefehl-Anleitung auf dem iPhone.
+
 ## Push-Ausbau: Pausenende, Warnungen, Periode verschoben (4.12., Entwurfs-PR, Wunsch der Nutzerin)
 - Migration `20261210090000_push_pause_warnungen`: Schalter `pause_push`, `warn_push`, `periode_push` (alle an), Tabelle `push_geplant` (RLS), pg_cron-Job `health-coach-push-geplant` alle 10 Sekunden, ruft `push` mit `{"action":"geplant"}` nur auf, wenn etwas fällig ist.
 - `push`: Aktion `geplant` (beansprucht jeden Eintrag atomar über `sent_at`, älter als 5 Minuten wird nur abgehakt); `due` ergänzt um Warnungen (Garmin-Schlüssel bei 7/3/1 Tag und abgelaufen, Abruf fehlgeschlagen; je Hinweis einmal, über `coach_hinweise.schluessel`) und Periode verschoben (erwarteter Beginn ≥ 3 Tage überschritten, einmal je Zyklus; Rechnung wie `periodStarts` in `lib/insights.ts`).
