@@ -8,6 +8,16 @@ const SCHRITTE = [
   { titel: "Prüfen", text: "In der App auf Heute nach unten ziehen. Im Status auf der Garmin-Seite sollte der Schlüssel „Gültig“ zeigen." },
 ];
 
+// Ersatz, solange der Garmin-Abruf nicht läuft: Garmin Connect → Apple Health → Kurzbefehl → Health Coach
+const KURZBEFEHL = [
+  { titel: "Garmin Connect mit Apple Health verbinden", text: "iPhone: Einstellungen › Health › Datenzugriff und Geräte › Garmin Connect, alle Kategorien einschalten (Schlaf, Schritte, Herzfrequenz, Trainings). Garmin Connect nach dem Abgleich der Uhr einmal öffnen. Stress, Body Battery und HRV gibt Garmin nicht an Apple Health weiter." },
+  { titel: "Schlüssel erzeugen", text: "Oben unter Apple Health „Neuen Kurzbefehl-Schlüssel erzeugen“, Schlüssel und Adresse kopieren." },
+  { titel: "Kurzbefehl anlegen", text: "App Kurzbefehle › + . Aktion „Gesundheitsproben suchen“ (Typ Schritte, Start heute, Gruppierung Tag) und „Statistik berechnen“ (Summe) für die Schritte. Ebenso Ruheherzfrequenz (letzter Wert) und Schlaf der letzten 36 Stunden." },
+  { titel: "Schlaf und Trainings sammeln", text: "Je Schlafprobe „Wörterbuch“ mit start (Startdatum), end (Enddatum), stage (Wert) in eine Liste „Schlaf“ legen („Wiederholen für jede“). Ebenso Trainings der letzten 2 Tage mit type (Trainingstyp), start, end, distance_km, kcal in eine Liste „Trainings“. Datumsformat ISO 8601." },
+  { titel: "Senden", text: "Aktion „Inhalt von URL abrufen“: Adresse einfügen, Methode POST, Kopfzeile Authorization = Bearer und der Schlüssel, Anfragetext JSON mit steps, resting_hr, sleep und workouts." },
+  { titel: "Täglich ausführen", text: "Kurzbefehle › Automation › + › Tageszeit, z. B. 8:00 und 21:30, „Sofort ausführen“, Kurzbefehl wählen. Danach in der App auf Heute nach unten ziehen." },
+];
+
 const MELDUNGEN = [
   { label: "Schlüssel abgelehnt (500, 401, 403)", note: "Der Schlüssel ist abgelaufen oder falsch kopiert. Neuen Schlüssel erzeugen und ersetzen." },
   { label: "GARMIN_API_KEY fehlt in den Supabase-Secrets", note: "Das Secret gibt es nicht oder es heißt anders. Mit genau diesem Namen anlegen." },
@@ -27,6 +37,16 @@ export default function AnleitungenView() {
       </summary>
       <Group title="Garmin-Schlüssel erneuern">
         {SCHRITTE.map((s, i) => (
+          <div key={s.titel} className="settings-row">
+            <span className="stack">
+              <span className="row-label">{i + 1}. {s.titel}</span>
+              <span className="meta">{s.text}</span>
+            </span>
+          </div>
+        ))}
+      </Group>
+      <Group title="Apple Health per Kurzbefehl">
+        {KURZBEFEHL.map((s, i) => (
           <div key={s.titel} className="settings-row">
             <span className="stack">
               <span className="row-label">{i + 1}. {s.titel}</span>

@@ -180,6 +180,24 @@ async function saveSnapshot(sb: Any, userId: string, sums: Any[]): Promise<strin
   return error ? error.message : "";
 }
 
+// Einheiten aus Apple Health (negative activity_id, Funktion health-import) entfallen, sobald Garmin dieselbe Einheit liefert.
+async function dropAppleDuplicates(sb: Any, userId: string, acts: Any[]): Promise<void> {
+  const starts = acts.map((a) => Date.parse(String(a.start_local ?? "") + "Z")).filter((v) => Number.isFinite(v));
+  if (!starts.length) return;
+  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 19);
+  const { data } = await sb
+    .from("garmin_activities")
+    .select("activity_id, start_local")
+    .eq("user_id", userId)
+    .lt("activity_id", 0)
+    .gte("start_local", iso(Math.min(...starts) - 20 * 60_000))
+    .lte("start_local", iso(Math.max(...starts) + 20 * 60_000));
+  const drop = ((data ?? []) as Any[])
+    .filter((r) => starts.some((s) => Math.abs(Date.parse(String(r.start_local) + "Z") - s) <= 20 * 60_000))
+    .map((r) => r.activity_id);
+  if (drop.length) await sb.from("garmin_activities").delete().eq("user_id", userId).in("activity_id", drop);
+}
+
 async function saveActivities(sb: Any, rows: Record<string, unknown>[]): Promise<boolean> {
   let { error } = await sb.from("garmin_activities").upsert(rows, { onConflict: "user_id,activity_id" });
   if (error && /te_aerobic|te_anaerobic/.test(error.message)) {
@@ -564,6 +582,7 @@ Deno.serve(async (req) => {
     }
     if (activities.length) {
       if (await saveActivities(sb, activities)) alltagMissing = true;
+      await dropAppleDuplicates(sb, userId, activities).catch(() => {});
       // Abruf aus der App: die Nutzerin sieht die Einheiten gerade, also keine Mitteilung mehr dazu
       if (!cronKey) {
         await sb.from("garmin_activities").update({ notified_at: new Date().toISOString() })

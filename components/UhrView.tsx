@@ -30,7 +30,7 @@ export default function UhrView({ embedded = false }: { embedded?: boolean } = {
   const load = useCallback(async () => {
     const sb = supabase();
     if (!sb) return;
-    const { data, error: e } = await sb.from("watch_tokens").select("id, label, created_at, last_used_at").order("created_at", { ascending: false });
+    const { data, error: e } = await sb.from("watch_tokens").select("id, label, created_at, last_used_at").not("label", "like", "Kurzbefehl%").order("created_at", { ascending: false });
     if (e) setError("Uhr-Schlüssel konnten nicht geladen werden: " + e.message);
     setTokens((data ?? []) as Token[]);
   }, []);
