@@ -15,6 +15,7 @@ import type { Illness, Injury } from "@/lib/health";
 import { announceNewData } from "@/lib/refresh";
 import { fromIso, healthEffect, sportOf, SPORTS, type Session, type Sport } from "@/lib/training";
 import Icon from "@/components/ui/Icon";
+import PlanBlatt from "@/components/tag/PlanBlatt";
 
 const ADDABLE: Sport[] = ["karate", "kettlebell", "klettern", "ausdauer"];
 const DURATIONS = [30, 45, 60, 90];
@@ -23,6 +24,7 @@ type Log = { id: string | null; day: string; sport: Sport; duration: string; rpe
 export default function TagTraining({ day, sessions, acts, illness, injuries, onChanged }: { day: string; sessions: Session[]; acts: Activity[]; illness: Illness | null; injuries: Injury[]; onChanged: () => void }) {
   const [log, setLog] = useState<Log | null>(null);
   const [saving, setSaving] = useState(false);
+  const [plan, setPlan] = useState<{ session: Session | null } | null>(null);
   const [error, setError] = useState("");
   const sb = supabase();
   if (!sb) return null;
@@ -81,6 +83,7 @@ export default function TagTraining({ day, sessions, acts, illness, injuries, on
               <span className="row-strong tag-act">
                 <span className="today-act-icon is-training" aria-hidden="true"><SportIcon sport={s.sport} size={18} /></span>
                 {s.sport_label || SPORTS[s.sport].label}
+                {s.status === "geplant" && s.time ? " · " + s.time : ""}
                 {s.duration_min ? " · " + s.duration_min + " min" : ""}
                 {s.rpe ? " · Anstrengung " + s.rpe : ""}
               </span>
@@ -89,10 +92,12 @@ export default function TagTraining({ day, sessions, acts, illness, injuries, on
               </span>
             </div>
             {eff && <span className="meta meta-warn">{eff.text}</span>}
+            {s.note && s.status !== "erledigt" && <span className="meta">{s.note}</span>}
             {!garmin && (
               <div className="footer-links left">
                 {!future && s.status !== "erledigt" && <button type="button" className="btn btn-link" onClick={() => openLog(s)}>Erledigt</button>}
                 {s.status === "erledigt" && <button type="button" className="btn btn-link" onClick={() => openLog(s)}>Bearbeiten</button>}
+                {s.status === "geplant" && <button type="button" className="btn btn-link" onClick={() => setPlan({ session: s })}>Bearbeiten</button>}
                 {s.status === "geplant" && <button type="button" className="btn btn-link" onClick={() => run(sb.from("planned_sessions").update({ status: "ausgelassen" }).eq("id", s.id))}>Auslassen</button>}
                 {s.status === "ausgelassen" && <button type="button" className="btn btn-link" onClick={() => run(sb.from("planned_sessions").update({ status: "geplant" }).eq("id", s.id))}>Zurücksetzen</button>}
                 {s.status === "geplant" && s.day >= today && <button type="button" className="btn btn-link" onClick={() => moveTomorrow(s)}>Auf morgen</button>}
@@ -114,20 +119,15 @@ export default function TagTraining({ day, sessions, acts, illness, injuries, on
           </span>
         </Link>
       ))}
-      <span className="meta">{future ? "Planen:" : "Erfassen:"}</span>
       <div className="pills wrap">
-        {ADDABLE.map((sp) => (
-          <button
-            key={sp}
-            type="button"
-            className="pill pill-sm"
-            disabled={sessions.some((s) => s.sport === sp && s.source === "eigen")}
-            onClick={() => (future ? run(sb.from("planned_sessions").insert({ day, sport: sp, time: null, source: "eigen" })) : setLog({ id: null, day, sport: sp, duration: "", rpe: null }))}
-          >
-            + {SPORTS[sp].label}
+        {day >= today && <button type="button" className="pill pill-sm" onClick={() => setPlan({ session: null })}>+ Training planen</button>}
+        {!future && ADDABLE.map((sp) => (
+          <button key={sp} type="button" className="pill pill-sm" disabled={sessions.some((s) => s.sport === sp && s.source === "eigen")} onClick={() => setLog({ id: null, day, sport: sp, duration: "", rpe: null })}>
+            Erfassen: {SPORTS[sp].label}
           </button>
         ))}
       </div>
+      <PlanBlatt open={!!plan} day={day} session={plan?.session ?? null} onClose={() => setPlan(null)} onSaved={onChanged} />
 
       <EditSheet
         title={log ? `${SPORTS[log.sport].label} · ${longDate(fromIso(log.day))}` : "Einheit erfassen"}
