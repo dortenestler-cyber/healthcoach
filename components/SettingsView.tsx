@@ -89,6 +89,7 @@ export default function SettingsView() {
 
       <Group title="Garmin & Daten">
         <Row label="Garmin" value={checks === null ? "…" : warn.length ? "Prüfen" : "Ok"} href="/einstellungen/garmin" />
+        <Row label="Kalender" href="/einstellungen/kalender" />
         <Row label="Export & Backup" href="/einstellungen/daten" />
         <Row label="Begriffe" href="/begriffe" />
       </Group>
