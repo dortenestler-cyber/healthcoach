@@ -24,7 +24,7 @@ import { SPOTS } from "@/lib/health";
 import { SPORTS, type Sport } from "@/lib/training";
 import type { Data } from "@/lib/insights";
 import { useFeatures } from "@/lib/prefs";
-import { useGarminSync } from "@/lib/useGarminSync";
+import { luckeTage, useGarminSync } from "@/lib/useGarminSync";
 import { clock } from "@/lib/dates";
 
 // Heute als ruhige Einstiegsseite (docs/konzept-heute-einstieg.md, nach Sonar):
@@ -66,9 +66,9 @@ export default function HeuteView() {
   const gsync = useGarminSync(data, feat.garmin);
   useRefresh(loadData);
   const refresh = useCallback(() => {
-    if (feat.garmin) gsync.sync(3);
+    if (feat.garmin) gsync.sync(Math.max(3, luckeTage(data?.daily ?? [])));
     else loadData();
-  }, [feat.garmin, gsync, loadData]);
+  }, [feat.garmin, gsync, loadData, data]);
 
   const twoCols = useTwoCols();
   const isToday = day === today;
