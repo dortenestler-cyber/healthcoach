@@ -5,6 +5,8 @@
 // Benötigte Secrets in Supabase (Edge Functions → Secrets):
 //   GARMIN_API_KEY   persönlicher API-Schlüssel aus Garmin Connect
 //   GARMIN_API_KEY_EXPIRES  optional, Ablaufdatum des Schlüssels als JJJJ-MM-TT (für die Warnung in der App)
+//   GARMIN_REGION    optional, Supabase-Region (z. B. us-east-1), in der die Funktion läuft. Garmin lehnt den Token-Abruf
+//                    aus einzelnen Regionen mit HTTP 500 ab. Ist sie gesetzt, leitet die Funktion sich selbst dorthin um.
 // Automatisch vorhanden: SUPABASE_URL, SUPABASE_ANON_KEY, Server-Schlüssel (für den Morgen-Abruf)
 //
 // Zwei Wege:
@@ -24,7 +26,7 @@ const MAX_DAYS = 365;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-key",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-key, x-region-hop",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -245,6 +247,18 @@ function serviceKey(): string {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
+  // Garmin sperrt einzelne Regionen: Ist GARMIN_REGION gesetzt, ruft sich die Funktion einmal selbst in dieser Region auf
+  const wanted = Deno.env.get("GARMIN_REGION")?.trim();
+  if (wanted && Deno.env.get("SB_REGION") !== wanted && !req.headers.get("x-region-hop")) {
+    const h: Record<string, string> = { "x-region": wanted, "x-region-hop": "1" };
+    for (const k of ["authorization", "apikey", "content-type", "x-cron-key"]) {
+      const v = req.headers.get(k);
+      if (v) h[k] = v;
+    }
+    const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/garmin-sync`, { method: "POST", headers: h, body: await req.text() });
+    return new Response(await res.text(), { status: res.status, headers: { ...cors, "Content-Type": res.headers.get("Content-Type") ?? "application/json" } });
+  }
+
   // Ergebnis des Morgen-Abrufs festhalten, damit die App einen Fehler anzeigen kann
   let logRun = async (_ok: boolean, _message: string | null) => {};
 
@@ -282,6 +296,27 @@ Deno.serve(async (req) => {
     if (!apiKey) throw new Error("GARMIN_API_KEY fehlt in den Supabase-Secrets.");
 
     const body = await req.json().catch(() => ({}));
+
+    // Regionstest: den Schlüsseltest aus mehreren Regionen laufen lassen und nur Region und Ergebnis melden
+    if (body?.regionTest) {
+      const results: { region: string; ranIn: string | null; ok: boolean; status: string }[] = [];
+      for (const region of ["us-east-1", "eu-central-1", "eu-west-2", "us-west-2", "eu-west-1"]) {
+        const h: Record<string, string> = { "Content-Type": "application/json", "x-region": region, "x-region-hop": "1" };
+        for (const k of ["authorization", "apikey", "x-cron-key"]) {
+          const v = req.headers.get(k);
+          if (v) h[k] = v;
+        }
+        try {
+          const r = await fetch(`${url}/functions/v1/garmin-sync`, { method: "POST", headers: h, body: JSON.stringify({ check: true }) });
+          const j = await r.json().catch(() => ({}));
+          const code = typeof j?.error === "string" ? (j.error.match(/\((\d{3})\)/)?.[1] ?? "Fehler") : "";
+          results.push({ region, ranIn: r.headers.get("x-sb-edge-region"), ok: j?.ok === true, status: j?.ok === true ? "200" : code || String(r.status) });
+        } catch (e) {
+          results.push({ region, ranIn: null, ok: false, status: e instanceof Error ? e.message.slice(0, 60) : "Fehler" });
+        }
+      }
+      return json(200, { regions: results, current: Deno.env.get("SB_REGION") ?? null });
+    }
 
     // Einrichtungs-Check: nur prüfen, ob der Schlüssel angenommen wird, nichts abrufen
     if (body?.check) {

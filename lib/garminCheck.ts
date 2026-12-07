@@ -44,6 +44,19 @@ export async function runChecks(): Promise<Item[]> {
         ? { label: "GARMIN_API_KEY", state: "ok", status: "Gültig", note: "Garmin nimmt den Schlüssel an." }
         : { label: "GARMIN_API_KEY", state: "warn", status: "Ungültig", note: String(g.data?.error ?? "Garmin lehnt den Schlüssel ab.") + " Neuen Schlüssel in Garmin Connect erzeugen und in den Supabase-Secrets ersetzen." }
     );
+    if (!g.data?.ok && String(g.data?.error ?? "").includes("(500)")) {
+      const t = await invoke("garmin-sync", { regionTest: true });
+      const list = (t.data?.regions ?? []) as { region: string; ok: boolean; status: string }[];
+      if (list.length) {
+        const good = list.filter((r) => r.ok).map((r) => r.region);
+        out.push({
+          label: "Regionstest",
+          state: good.length ? "ok" : "warn",
+          status: good.length ? "Region gefunden" : "Keine Region",
+          note: list.map((r) => `${r.region}: ${r.status}`).join(" · ") + (good.length ? `. Secret GARMIN_REGION auf ${good[0]} setzen.` : ""),
+        });
+      }
+    }
     const exp = typeof g.data?.expires === "string" ? new Date(g.data.expires + "T00:00:00") : null;
     if (exp && !isNaN(exp.getTime())) {
       const days = Math.ceil((exp.getTime() - Date.now()) / 864e5);
