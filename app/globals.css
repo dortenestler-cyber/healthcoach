@@ -339,6 +339,24 @@ button {
   stroke-linejoin: round;
 }
 
+/* Zähler offener Coach-Hinweise */
+.coach-fab-zahl {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-group);
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .coach-fab:focus-visible,
 .tab:focus-visible {
   outline: 2px solid var(--focus-ring);
