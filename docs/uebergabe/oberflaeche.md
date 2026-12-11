@@ -4,6 +4,17 @@ Belegt: frei
 ## Training planen im Tagesblatt (7.12., PR, keine Migration)
 - Neues Blatt `components/tag/PlanBlatt.tsx`: Sportart (Favoriten plus Katalog), Datum, Uhrzeit, Dauer, Kraft-Vorlage, Notiz; Anlegen und Bearbeiten, Löschen. Aufruf in `TagTraining.tsx` („+ Training planen“ ab heute, „Bearbeiten“ an geplanten Einheiten). Heute zeigt Uhrzeit und Dauer.
 - Grenze: je Tag und Sportart nur eine geplante Einheit (Unique in `planned_sessions`), mehr nur mit Migration. Nicht auf dem iPhone geprüft.
+## Getränke nützlicher (11.12., Entwurfs-PR, beide Rollen in einer Sitzung)
+- `GetraenkeView`: Schnelltasten nach Gewohnheit (`quickKeys` in `lib/drinks.ts`: „Nochmal …“, dann häufigste der letzten 30 Tage), Zeile „Trainingstag +… · Hitze +…“ unter dem Stand, Koffein-Karte (nur ab 2 Koffein-Getränken oder nach 14 Uhr; mg je Tasse in `settings.data.koffein`, Balken bis 400 mg), Tageskreise antippen öffnet Blatt mit Menge je Getränk, Schnitt 7 Tage, Eintrag antippen öffnet Blatt (Getränk, Menge, Uhrzeit, Löschen). Hitze-Zuschlag in `useDrinks` (nur heute, `useWetter`, `settings.data.hitze`). Einstellungen › Wasser & Getränke: Hitze und Koffein.
+- Nicht auf dem iPhone geprüft, nur `tsc` und Build. Rückgängig-Meldung über den Tasten bewusst nicht angefasst (Sammlung „Kleine Änderungen“).
+
+## Baukasten am Computer: eine Seite (11.12., PR 296, keine Migration)
+- `/training/baukasten` ohne Reiter. Oben `WochenLeiste.tsx` (Tage als Ablage, Einheiten ziehbar, Tag oder Einheit wählen), darunter Bibliothek (Vorlagen oben, ziehbar auf einen Tag), Einheit, rechts `Folgen.tsx`. Ein DndContext in `BaukastenView.tsx`. Daten und Aktionen der Woche in `useWoche.ts` (aus der früheren `WochenAnsicht.tsx`, die entfällt).
+- Layout nach Breite des Inhalts (Container-Abfrage `bk` in `globals.css`): ab 760 px Bibliothek links, ab 1100 px dritte Spalte „Folgen“; darunter Wochenleiste als Reihe zum Wischen.
+- Einheit wählen lädt die verknüpfte Vorlage; „Speichern“ speichert die Vorlage und legt sie am gewählten Tag an, wenn dort noch keine Einheit mit ihr steht. Ungespeicherte Änderungen fragen vor dem Wechsel.
+- Folgen: Dauer, Woche geplant, Körperfigur (`MuskelKarte`, nur wenn die Einheit Kraft hat), Erholungsraster (`lib/wochenRaster.ts`: Last und müde je Muskel und Tag aus Vorlagen und den Krafteinheiten der letzten 14 Tage, ohne Zyklusdaten). Warnung, wenn eine Einheit auf einen noch müden Muskel fällt; der Entwurf im Editor zählt live.
+- Tastatur: Strg+S speichern, Strg+Z zurück, Strg+D duplizieren, Entf löschen, Alt+↑/↓ verschieben, `/` Suche, Esc. Mehrfachauswahl mit Strg/Umschalt+Klick (dann Supersatz, Duplizieren, Entfernen), Rechtsklick-Menü.
+- Wartet auf: Migration „mehrere Einheiten je Tag und Sportart“ (Thread Trainingsseite, PR 294); bis dahin scheitert ein zweites Anlegen derselben Sportart am selben Tag mit Fehlermeldung. Nur Maus im Browser geprüft (Beispieldaten), nicht auf iPad/iPhone; Wochenleiste unter 700 px ist eine Wischreihe.
 
 ## Figuren für alle übrigen Übungen (4.12., PR, keine Migration)
 - Neue Datei `lib/freiFiguren.ts`: 105 Figuren (Start und Ende, Haltungen nur einmal) für Körpergewicht, Kurzhantel, Langhantel, Kettlebell und die Karate-Kraftübungen. Zuordnung Name → Figur in `FREI_BILD` (mit `gerät|Name` für Abweichungen, z. B. Langhantel-Kniebeuge mit Stange im Nacken), eingebunden in `lib/uebungenKatalog.ts`. Gleiche Bewegungen teilen sich eine Figur.
@@ -224,6 +235,7 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 ## Coach-Hinweise auf Heute und in Gesundheit (1.12., PR #208, Wunsch der Nutzerin)
 - `lib/hinweise.ts` (laden, gelesen, „Verstanden“), `components/heute/HinweisKarte.tsx` (Karte unter dem Gruß, wichtigster offen, „+ n weitere“, getippter Hinweis zuerst), `components/gesundheit/HinweisUrsache.tsx` (oben in Überblick: Wert, üblich, Kurve, Empfehlung, Warnhinweis), Punkt am Gesundheit-Symbol (`lib/navBadges.ts`), Coach › Hinweise mit Reiter „Mitteilungen“. Keine Karte für Tagesstart und Getränke.
+- 9.12.: Zähler offener Coach-Hinweise am schwebenden Coach-Knopf (`coach-fab-zahl` in `CoachButton`, Wunsch der Nutzerin nach Mockup `coach-hinweise-praesenter`: Karte A + Zähler aus B). Rest war schon da.
 - Ohne die Tabelle (Migration) bleibt alles leer, nichts bricht. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
 
 ## Einrichtung beim ersten Start (30.11., Wunsch der Nutzerin „Ja so umsetzen“)

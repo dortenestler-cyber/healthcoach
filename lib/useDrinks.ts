@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { atFor } from "@/lib/intakes";
 import { loadSettings } from "@/lib/training";
-import { DEFAULT_FACTORS, DEFAULT_WATER_GOAL, DEFAULT_WATER_GOAL_TRAINING, factorsFrom, fluidOf, totals, type DrinkKind, type DrinkRow } from "@/lib/drinks";
+import { useWetter } from "@/lib/wetter";
+import { DEFAULT_FACTORS, DEFAULT_HITZE, hitzeFrom, DEFAULT_WATER_GOAL, DEFAULT_WATER_GOAL_TRAINING, factorsFrom, fluidOf, totals, type DrinkKind, type DrinkRow } from "@/lib/drinks";
 
 // Getränke eines Tages: laden, eintragen, löschen. Ziel an Trainingstagen höher.
 // Nach jeder Änderung meldet DRINK_EVENT, dass sich der Tagesstand am Reiter ändern kann.
@@ -12,8 +13,10 @@ export const DRINK_EVENT = "hc-getraenke";
 
 export function useDrinks(day: string) {
   const [rows, setRows] = useState<DrinkRow[]>([]);
-  const [goal, setGoal] = useState(DEFAULT_WATER_GOAL);
-  const [factors, setFactors] = useState(DEFAULT_FACTORS);
+    const [factors, setFactors] = useState(DEFAULT_FACTORS);
+  const [plus, setPlus] = useState({ training: 0, base: DEFAULT_WATER_GOAL });
+  const [hitze, setHitze] = useState(DEFAULT_HITZE);
+  const wetter = useWetter();
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -36,7 +39,9 @@ export function useDrinks(day: string) {
       const num = (v: unknown, d: number) => (typeof v === "number" && v > 0 && v <= 10 ? v : d);
       const training = (plan.count ?? 0) > 0 || (acts.count ?? 0) > 0;
       setFactors(factorsFrom(s));
-      setGoal(training ? num(s.waterGoalTraining, DEFAULT_WATER_GOAL_TRAINING) : num(s.waterGoal, DEFAULT_WATER_GOAL));
+      const base = num(s.waterGoal, DEFAULT_WATER_GOAL);
+      setHitze(hitzeFrom(s));
+      setPlus({ base, training: training ? Math.max(0, Math.round((num(s.waterGoalTraining, DEFAULT_WATER_GOAL_TRAINING) - base) * 100) / 100) : 0 });
     });
   }, [day, load]);
 
@@ -70,9 +75,21 @@ export function useDrinks(day: string) {
     await changed();
   };
 
+  const update = async (id: string, kind: DrinkKind, amount: number, time: string) => {
+    const sb = supabase();
+    if (!sb) return;
+    const { error: e } = await sb.from("drink_log").update({ kind, amount, at: new Date(`${day}T${time}:00`).toISOString() }).eq("id", id);
+    setError(e ? "Das hat nicht geklappt: " + e.message : "");
+    await changed();
+  };
+
+  // Ziel: Grundziel, Zuschlag an Trainingstagen, Zuschlag bei Hitze (nur heute, nur mit Wetter)
+  const isToday = day === new Date().toLocaleDateString("sv-SE");
+  const heat = hitze.an && isToday && wetter && wetter.temp >= hitze.ab ? hitze.plus : 0;
+  const goal = Math.round((plus.base + plus.training + heat) * 100) / 100;
   const t = totals(rows);
   const fluid = fluidOf(t, factors);
-  return { rows, goal, factors, error, add, remove, restore, totals: t, fluid, pct: Math.min(100, Math.round((fluid / goal) * 100)) };
+  return { rows, goal, goalParts: { training: plus.training, heat }, update, factors, error, add, remove, restore, totals: t, fluid, pct: Math.min(100, Math.round((fluid / goal) * 100)) };
 }
 
 // Tagesstand für die Zahl am Reiter: nur heute, ohne Ziel
