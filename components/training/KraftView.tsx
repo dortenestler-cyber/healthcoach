@@ -7,34 +7,18 @@ import EditSheet from "@/components/ui/EditSheet";
 import Icon from "@/components/ui/Icon";
 import LiveEinheit from "@/components/training/kraft/LiveEinheit";
 import Nachbearbeiten from "@/components/training/kraft/Nachbearbeiten";
+import Nachtragen from "@/components/training/kraft/Nachtragen";
 import Anordnen from "@/components/training/kraft/Anordnen";
 import { supabase } from "@/lib/supabase";
-import { daysAgo, isoDay, longDate, shiftDay } from "@/lib/dates";
+import { daysAgo, isoDay, longDate } from "@/lib/dates";
 import { useRefresh } from "@/lib/refresh";
-import { abgleich, garminKandidaten, gruppeBereinigen, volumen, type GarminAct, type Workout, type WSet } from "@/lib/kraft";
+import { gruppeBereinigen, volumen, type GarminAct, type Workout, type WSet } from "@/lib/kraft";
+import { garminAbgleichen } from "@/lib/kraftGarmin";
 import { durationText } from "@/lib/garmin";
 
 const AKTIV = "kraft-aktiv";
 const lsGet = () => { try { return localStorage.getItem(AKTIV); } catch { return null; } };
 const lsSet = (v: string | null) => { try { v ? localStorage.setItem(AKTIV, v) : localStorage.removeItem(AKTIV); } catch { /* ok */ } };
-
-// Garmin-Aktivitäten der Tage um ein Log laden und verknüpfen. Eine Einheit im Verlauf, nichts wird doppelt gezählt.
-export async function garminAbgleichen(w: Workout): Promise<"auto" | "vorschlag" | "keine"> {
-  const sb = supabase();
-  if (!sb) return "keine";
-  const von = shiftDay(w.day, -1);
-  const bis = shiftDay(w.day, 1);
-  const [a, v] = await Promise.all([
-    sb.from("garmin_activities").select("activity_id, type_key, name, start_local, duration_s, avg_hr, max_hr, sport_override").gte("start_local", von).lte("start_local", bis + "T23:59:59"),
-    sb.from("workouts").select("id, garmin_activity_id").not("garmin_activity_id", "is", null),
-  ]);
-  if (a.error) return "keine";
-  const vergeben = new Map(((v.data ?? []) as { id: string; garmin_activity_id: number }[]).map((r) => [r.garmin_activity_id, r.id]));
-  const treffer = abgleich(garminKandidaten(w, ((a.data ?? []) as GarminAct[]), vergeben));
-  if (!treffer) return "keine";
-  await sb.from("workouts").update({ garmin_activity_id: treffer.activity_id, link_state: treffer.state }).eq("id", w.id);
-  return treffer.state;
-}
 
 export default function KraftView() {
   const sb = supabase();
@@ -45,6 +29,7 @@ export default function KraftView() {
   const [fehler, setFehler] = useState("");
   const [bereit, setBereit] = useState(false);
   const [nach, setNach] = useState<Workout | null>(null);
+  const [nachtragen, setNachtragen] = useState(false);
   const [blatt, setBlatt] = useState<Workout | null>(null);
   const [auswahl, setAuswahl] = useState<GarminAct[]>([]);
   const [vorlagen, setVorlagen] = useState<{ id: string; name: string }[]>([]);
@@ -182,6 +167,7 @@ export default function KraftView() {
                 </div>
               </section>
             )}
+            <button type="button" className="btn btn-soft" onClick={() => setNachtragen(true)}>Einheit nachtragen</button>
             <Link href="/training/baukasten" className="card card-link-row" aria-label="Plan bauen">
               <b>Plan bauen</b>
               <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
@@ -242,7 +228,8 @@ export default function KraftView() {
         />
       )}
 
-      <Nachbearbeiten workout={nach} saetze={saetze} onClose={() => setNach(null)} onGeaendert={laden} />
+      <Nachbearbeiten workout={nach} onClose={() => setNach(null)} onGeaendert={laden} />
+      <Nachtragen open={nachtragen} onClose={() => setNachtragen(false)} onAngelegt={(x) => { void laden(); setNach(x); }} />
 
       <EditSheet title="Garmin-Aktivität" open={!!blatt} onClose={() => setBlatt(null)} instant>
         {blatt && (
