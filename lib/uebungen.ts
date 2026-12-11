@@ -13,22 +13,23 @@ export type Uebung = {
   muskeln: string[];
   bild: string | null;
   karate: string | null; // Gruppe der Karate-Kraftübungen
+  technik: string | null; // Kombi: Technik der Grundschule (gs.…), sonst null
   favorit: boolean;
   ausgeblendet: boolean;
   notiz: string;
   eigen: boolean;
 };
 
-type Zeile = { id: string; key: string | null; name: string; equipment: string; muscles: string[] | null; favorite: boolean; hidden: boolean; note: string | null };
+type Zeile = { id: string; key: string | null; name: string; equipment: string; muscles: string[] | null; favorite: boolean; hidden: boolean; note: string | null; technik?: string | null };
 
 export const zusammenfuehren = (zeilen: Zeile[]): Uebung[] => {
   const nachKey = new Map(zeilen.filter((z) => z.key).map((z) => [z.key as string, z]));
   const start: Uebung[] = KATALOG.map((k) => {
     const z = nachKey.get(k.key);
-    return { key: k.key, id: z?.id ?? null, name: k.name, geraet: k.geraet, muskeln: k.muskeln, bild: k.bild, karate: k.karate, favorit: z?.favorite ?? false, ausgeblendet: z?.hidden ?? false, notiz: z?.note ?? "", eigen: false };
+    return { key: k.key, id: z?.id ?? null, name: k.name, geraet: k.geraet, muskeln: k.muskeln, bild: k.bild, karate: k.karate, technik: null, favorit: z?.favorite ?? false, ausgeblendet: z?.hidden ?? false, notiz: z?.note ?? "", eigen: false };
   });
   const eigene: Uebung[] = zeilen.filter((z) => !z.key).map((z) => ({
-    key: `eigen-${z.id}`, id: z.id, name: z.name, geraet: z.equipment, muskeln: z.muscles ?? [], bild: null, karate: null, favorit: z.favorite, ausgeblendet: z.hidden, notiz: z.note ?? "", eigen: true,
+    key: `eigen-${z.id}`, id: z.id, name: z.name, geraet: z.equipment, muskeln: z.muscles ?? [], bild: null, karate: null, technik: z.technik ?? null, favorit: z.favorite, ausgeblendet: z.hidden, notiz: z.note ?? "", eigen: true,
   }));
   return [...start, ...eigene];
 };
@@ -45,7 +46,9 @@ export function useBibliothek() {
   const laden = useCallback(async () => {
     const sb = supabase();
     if (!sb) return;
-    const { data, error } = await sb.from("exercises").select("id, key, name, equipment, muscles, favorite, hidden, note");
+    let { data, error } = await sb.from("exercises").select("id, key, name, equipment, muscles, favorite, hidden, note, technik");
+    // Ohne Migration 20261216090000 gibt es die Spalte technik nicht: ohne Kombi-Übungen laden
+    if (error && error.message.includes("technik")) ({ data, error } = await sb.from("exercises").select("id, key, name, equipment, muscles, favorite, hidden, note"));
     if (error) {
       // Tabelle (noch) nicht da: Startauswahl ohne eigene Änderungen
       setFehler(error.message.includes("exercises") || error.message.includes("column") ? "Eigene Übungen, Favoriten und Ausblenden gehen erst nach der Migration 20261208090000." : error.message);
@@ -57,11 +60,11 @@ export function useBibliothek() {
   useEffect(() => { laden(); }, [laden]);
 
   // Änderung an einer Startübung oder eigenen Übung speichern (Startübung: Zeile bei der ersten Änderung anlegen)
-  const aendern = async (u: Uebung, patch: Partial<Pick<Uebung, "favorit" | "ausgeblendet" | "notiz" | "name" | "geraet" | "muskeln">>) => {
+  const aendern = async (u: Uebung, patch: Partial<Pick<Uebung, "favorit" | "ausgeblendet" | "notiz" | "name" | "geraet" | "muskeln" | "technik">>) => {
     const sb = supabase();
     if (!sb) return;
     const neu = { ...u, ...patch };
-    const row = { name: neu.name, equipment: neu.geraet, muscles: neu.muskeln, favorite: neu.favorit, hidden: neu.ausgeblendet, note: neu.notiz.trim() || null };
+    const row = { name: neu.name, equipment: neu.geraet, muscles: neu.muskeln, favorite: neu.favorit, hidden: neu.ausgeblendet, note: neu.notiz.trim() || null, ...(u.eigen ? { technik: neu.technik } : {}) };
     setListe((l) => l.map((x) => (x.key === u.key ? neu : x)));
     const { error } = u.id
       ? await sb.from("exercises").update(row).eq("id", u.id)
@@ -70,11 +73,11 @@ export function useBibliothek() {
     await laden();
   };
 
-  const anlegen = async (e: { name: string; geraet: string; muskeln: string[]; notiz: string }) => {
+  const anlegen = async (e: { name: string; geraet: string; muskeln: string[]; notiz: string; technik?: string | null }) => {
     const sb = supabase();
     if (!sb) return;
-    const { error } = await sb.from("exercises").insert({ name: e.name.trim(), equipment: e.geraet, muscles: e.muskeln, note: e.notiz.trim() || null });
-    if (error) setFehler(error.message.includes("duplicate") ? "Diese Übung gibt es mit diesem Gerät schon." : "Speichern fehlgeschlagen: " + error.message);
+    const { error } = await sb.from("exercises").insert({ name: e.name.trim(), equipment: e.geraet, muscles: e.muskeln, note: e.notiz.trim() || null, ...(e.technik ? { technik: e.technik } : {}) });
+    if (error) setFehler(error.message.includes("technik") ? "Kombi-Übungen gehen erst nach der Migration 20261216090000." : error.message.includes("duplicate") ? "Diese Übung gibt es mit diesem Gerät schon." : "Speichern fehlgeschlagen: " + error.message);
     await laden();
   };
 

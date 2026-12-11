@@ -582,3 +582,6 @@ Sammelliste Runde 2 (Punkte 14–21) umgesetzt in PR #83, inklusive Teil A der D
 - Mehrere Einheiten je Tag und Sportart: Migration `20261215090000_planned_sessions_mehrfach` entfernt `unique (user_id, day, sport, source)`. `zeilenSpeichern` (`lib/trainingsplan.ts`) legt fehlende Zeilen selbst an statt `upsert onConflict`, Sicherung (`lib/backup.ts`) nutzt `id`. Eine Garmin-Aktivität erfüllt höchstens eine geplante Einheit derselben Sportart.
 - Karate: „Erledigt“ abhaken, keine Grundschule öffnen (Entscheidung Nutzerin).
 - Offen: Coach-Satz auf der leeren Heute-Karte, Einheiten per Ziehen auf andere Tage, `TodayPlan` (Heute) kennt Mehrfach-Garmin-Zuordnung noch nicht. Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`.
+
+## Kombi-Übungen (11.12., Entwurfs-PR, Migration wartet auf Freigabe)
+- Eigene Übung › „Kombi“: Technik der Grundschule + Gerät, Name und Muskeln vorbelegt (`UebungenView`, Fokus → Muskeln). Spalte `exercises.technik` (Migration 20261216090000, ohne sie geht alles andere weiter). `LiveEinheit.kombiZaehlen`: abgehakte Sätze zählen Wiederholungen in `karate_uebung`. Konzept: `kombi-uebungen/` im Projektordner. Nicht auf dem iPhone geprüft.

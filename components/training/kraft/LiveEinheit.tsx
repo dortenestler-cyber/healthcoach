@@ -18,7 +18,7 @@ import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 import Anordnen from "@/components/training/kraft/Anordnen";
 import Tastenblock, { type Feld } from "@/components/training/kraft/Tastenblock";
-import { useBibliothek, type Uebung as BibUebung } from "@/lib/uebungen";
+import { anzeigeName, useBibliothek, type Uebung as BibUebung } from "@/lib/uebungen";
 import UebungsAuswahl from "@/components/training/kraft/UebungsAuswahl";
 import MuskelKarte from "@/components/training/kraft/MuskelKarte";
 import { geraetVon, muskelName, stufe, stundenText, wirksameSaetze, zeilenAus, erholung as muskelErholung } from "@/lib/muskeln";
@@ -240,6 +240,16 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     await sb.from("karate_uebung").upsert({ item_key: k.ref, day: tag, reps }, { onConflict: "user_id,item_key,day" });
   };
 
+  // Kombi-Übung (Technik + Gerät): die Wiederholungen zählen auch als „Karate geübt“ in der Grundschule
+  const kombiZaehlen = async (name: string, delta: number) => {
+    const b = bib.find((x) => x.technik && (x.name === name || anzeigeName(x, bib) === name));
+    if (!sb || !b?.technik || !delta) return;
+    const tag = isoDay();
+    const { data } = await sb.from("karate_uebung").select("reps").eq("item_key", b.technik).eq("day", tag).maybeSingle();
+    const reps = Math.max(0, ((data as { reps: number } | null)?.reps ?? 0) + delta);
+    await sb.from("karate_uebung").upsert({ item_key: b.technik, day: tag, reps }, { onConflict: "user_id,item_key,day" });
+  };
+
   const hinzufuegen = async (u: { name: string; kb?: boolean; pair?: boolean; sets?: number; reps?: number; kg?: number }) => {
     const def = { kb: true, pair: false, sets: 3, reps: 10, kg: 8, ...u };
     const e = await uebungLaden(def.name, def.kb, def.pair, def.sets, def.reps, def.kg);
@@ -286,9 +296,11 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       stornierePausenPush();
       if (s.id && sb) await sb.from("workout_sets").delete().eq("id", s.id);
       setzeSatz(sIdx, { done: false, id: undefined });
+      void kombiZaehlen(aktiv.name, -s.reps);
       return;
     }
     const gespeichert = await speichereSatz(aktiv, idx, sIdx, s);
+    void kombiZaehlen(aktiv.name, s.reps);
     setzeSatz(sIdx, { done: true, id: gespeichert.id });
     setEdit(null);
     // Supersatz: erst die nächste Übung der Runde, die Pause beginnt nach der letzten
