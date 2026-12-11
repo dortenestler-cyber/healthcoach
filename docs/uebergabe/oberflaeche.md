@@ -1,5 +1,5 @@
 # Übergabe · Oberfläche (OF)
-Belegt: frei
+Belegt: Baukasten Desktop (11.12., Sitzung Projekt-Thread), Entwurfs-PR
 
 ## Figuren für alle übrigen Übungen (4.12., PR, keine Migration)
 - Neue Datei `lib/freiFiguren.ts`: 105 Figuren (Start und Ende, Haltungen nur einmal) für Körpergewicht, Kurzhantel, Langhantel, Kettlebell und die Karate-Kraftübungen. Zuordnung Name → Figur in `FREI_BILD` (mit `gerät|Name` für Abweichungen, z. B. Langhantel-Kniebeuge mit Stange im Nacken), eingebunden in `lib/uebungenKatalog.ts`. Gleiche Bewegungen teilen sich eine Figur.
