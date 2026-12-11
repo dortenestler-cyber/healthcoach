@@ -2,7 +2,7 @@
 Belegt: frei
 
 ## Getränke mittags (11.12., Entwurfs-PR)
-- Migration `20261215090000_getraenke_mittags` (`drink_mid_push`, `drink_mid_sent_on`). `push` › `due`: ab 13 Uhr bis 15 Uhr Ortszeit einmal am Tag prüfen, unter der Hälfte des Ziels eine Mitteilung (`push/trinken.ts`, ohne Hitze-Zuschlag, den kennt nur die App). Schalter in Mitteilungen. Wartet auf: Migration und Funktion ausrollen; `deno check` und echte Mitteilung ungeprüft.
+- Migration `20261215120000_getraenke_mittags` (`drink_mid_push`, `drink_mid_sent_on`). `push` › `due`: ab 13 Uhr bis 15 Uhr Ortszeit einmal am Tag prüfen, unter der Hälfte des Ziels eine Mitteilung (`push/trinken.ts`, ohne Hitze-Zuschlag, den kennt nur die App). Schalter in Mitteilungen. Wartet auf: Migration und Funktion ausrollen; `deno check` und echte Mitteilung ungeprüft.
 Zuletzt aktualisiert: 2026-12-02 · Sitzung: https://claude.ai/code/session_017zWr1UokKQcrMm9FtYMWK1
 
 ## Apple Health per Kurzbefehl (6.12., Entwurfs-PR)
