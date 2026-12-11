@@ -117,3 +117,4 @@ Was schon in `CLAUDE.md` oder einem Konzept steht, gehört nicht hierher.
 
 2026-12-04 · OF/DA · Nutzerin: Karate-Grundschule (Techniken mit Figur, Üben mit Zählen) · DKV Shotokan, Ziel 5. Kyu, Startliste reicht, Üben ohne Wochenziel · Konzept `docs/konzept-karate-grundschule.md`
 2026-12-04 · OF · Nutzerin: Krafttraining-Logging nach Konzept krafttraining-logging-neu umsetzen; Tastenblock bleibt, Aufwärmsätze nur auf Knopfdruck, Muskelbelastung nach dem Training und in Training › Insights mit Erholungszeit (keine Prozent), kein Hinweis in Heute; Krafttraining-Seiten mit dunklem Hintergrund statt Wetterszene · im Chat freigegeben
+2026-12-11 · OF/DA · Nutzerin: Trainingsseite neu: Auswertung bleibt Reiter, mehrere Einheiten je Tag und Sportart (Migration), Karate nur abhaken, echte Körperfigur auf der Heute-Karte · Konzept `trainingsseite-neu/`

@@ -122,7 +122,7 @@ export default function TagTraining({ day, sessions, acts, illness, injuries, on
       <div className="pills wrap">
         {day >= today && <button type="button" className="pill pill-sm" onClick={() => setPlan({ session: null })}>+ Training planen</button>}
         {!future && ADDABLE.map((sp) => (
-          <button key={sp} type="button" className="pill pill-sm" disabled={sessions.some((s) => s.sport === sp && s.source === "eigen")} onClick={() => setLog({ id: null, day, sport: sp, duration: "", rpe: null })}>
+          <button key={sp} type="button" className="pill pill-sm" onClick={() => setLog({ id: null, day, sport: sp, duration: "", rpe: null })}>
             Erfassen: {SPORTS[sp].label}
           </button>
         ))}

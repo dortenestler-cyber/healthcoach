@@ -5,10 +5,10 @@ import { KARTE_HINTEN, KARTE_VORNE, muskelName } from "@/lib/muskeln";
 
 // Körperkarte im Stil der weiblichen Silhouette (Gesundheit): Schiefergrau-Figur, beanspruchte Muskeln in Slate-Blau, heller = mehr.
 type Form = [number, number, number, number]; // cx, cy, rx, ry der rechten Hälfte, die linke wird gespiegelt
-const VORNE: Record<string, Form> = { brust: [113, 66, 12, 8], schultern: [130, 62, 7, 8], bizeps: [138, 84, 4.5, 10], rumpf: [106, 102, 6, 16], quads: [113, 162, 10, 26], waden: [111, 214, 6, 15] };
-const HINTEN: Record<string, Form> = { nacken: [108, 52, 10, 6], ruecken: [113, 80, 12, 16], trizeps: [138, 84, 4.5, 10], gesaess: [113, 132, 12, 11], beinbeuger: [112, 168, 9, 24], waden: [111, 214, 6, 15] };
+export const VORNE: Record<string, Form> = { brust: [113, 66, 12, 8], schultern: [130, 62, 7, 8], bizeps: [138, 84, 4.5, 10], rumpf: [106, 102, 6, 16], quads: [113, 162, 10, 26], waden: [111, 214, 6, 15] };
+export const HINTEN: Record<string, Form> = { nacken: [108, 52, 10, 6], ruecken: [113, 80, 12, 16], trizeps: [138, 84, 4.5, 10], gesaess: [113, 132, 12, 11], beinbeuger: [112, 168, 9, 24], waden: [111, 214, 6, 15] };
 
-function Halb() {
+export function Halb() {
   return (
     <g>
       <path d="M99.6 37H107V46C113 49 122 50 127 54C130 57 130 63 128 70C126 78 119 86 116 96C114 108 126 118 127 130C127.5 146 124 160 121.5 176C120.5 186 120 194 121 203C122 214 118 222 115 232L117 241C117 245 109 247 105 246L103.8 236C103.5 222 104 208 103 196C102 178 101.5 160 100.5 149H99.6Z" />

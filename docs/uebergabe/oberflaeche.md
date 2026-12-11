@@ -564,3 +564,9 @@ Sammelliste Runde 2 (Punkte 14–21) umgesetzt in PR #83, inklusive Teil A der D
 - Beendete Einheit: „Bearbeiten“ in der Liste (`kraft/Nachbearbeiten.tsx`), speichert sofort, Garmin-Verknüpfung bleibt.
 - Nicht auf dem iPhone geprüft, nur `tsc`, `npm run build`.
 
+
+## Trainingsseite neu (11.12., Entwurfs-PR #294, Konzept im Projektordner trainingsseite-neu/)
+- Training › Übersicht: `HeuteKarte` (geplant: Starten/Erledigt, Verschieben im Planen-Blatt, ⋯ Auslassen/Löschen, Körperfigur `MiniKoerper` aus den Muskeln der verknüpften Vorlage; erledigt mit Garmin-Zeile; leer: Einplanen/Eintragen), Wochenstreifen (Tipp öffnet das Tagesblatt als Blatt, `CalendarSection onTag`), Aktionszeilen, „Zuletzt“ (`AlleAktivitaeten kurz`), Sportarten ohne Zielstände. Verhältnis (`RatioCard`) steht jetzt in der Auswertung.
+- Mehrere Einheiten je Tag und Sportart: Migration `20261215090000_planned_sessions_mehrfach` entfernt `unique (user_id, day, sport, source)`. `zeilenSpeichern` (`lib/trainingsplan.ts`) legt fehlende Zeilen selbst an statt `upsert onConflict`, Sicherung (`lib/backup.ts`) nutzt `id`. Eine Garmin-Aktivität erfüllt höchstens eine geplante Einheit derselben Sportart.
+- Karate: „Erledigt“ abhaken, keine Grundschule öffnen (Entscheidung Nutzerin).
+- Offen: Coach-Satz auf der leeren Heute-Karte, Einheiten per Ziehen auf andere Tage, `TodayPlan` (Heute) kennt Mehrfach-Garmin-Zuordnung noch nicht. Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`.

@@ -75,7 +75,7 @@ export default function PlanBlatt({ open, day, session, onClose, onSaved }: { op
     }
     if (e) {
       setSaving(false);
-      return setError(e.code === "23505" ? "Für diesen Tag ist diese Sportart schon geplant." : "Das hat nicht geklappt: " + e.message);
+      return setError(e.code === "23505" ? "Diese Sportart ist an diesem Tag schon geplant (Datenbank noch nicht aktualisiert)." : "Das hat nicht geklappt: " + e.message);
     }
     const id = (data as { id: string }).id;
     const s = await loadSettings(sb);
