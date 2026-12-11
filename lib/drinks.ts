@@ -61,3 +61,57 @@ export function factorsFrom(settings: Record<string, unknown>): DrinkFactors {
 export function fluidOf(t: ReturnType<typeof totals>, f: DrinkFactors): number {
   return Math.round((t.wasser + CUP_L * (t.kaffee * f.kaffee + t.tee * f.tee + t.alkohol * f.alkohol)) * 100) / 100;
 }
+
+// Koffein je Tasse in mg: Schätzungen ohne Quelle, in den Einstellungen änderbar (settings.data.koffein). Tagesgrenze 400 mg (EFSA für Erwachsene).
+export type Koffein = { kaffee: number; tee: number };
+export const DEFAULT_KOFFEIN: Koffein = { kaffee: 80, tee: 30 };
+export const KOFFEIN_GRENZE = 400;
+
+export function koffeinFrom(settings: Record<string, unknown>): Koffein {
+  const k = (settings.koffein ?? {}) as Record<string, unknown>;
+  const pick = (x: keyof Koffein) => (typeof k[x] === "number" && (k[x] as number) >= 0 && (k[x] as number) <= 300 ? (k[x] as number) : DEFAULT_KOFFEIN[x]);
+  return { kaffee: pick("kaffee"), tee: pick("tee") };
+}
+
+export const koffeinMg = (t: ReturnType<typeof totals>, k: Koffein) => Math.round(t.kaffee * k.kaffee + t.tee * k.tee);
+
+// Hitze: Zuschlag auf das Ziel ab einer Temperatur (settings.data.hitze), nur wenn das Wetter da ist
+export type Hitze = { an: boolean; ab: number; plus: number };
+export const DEFAULT_HITZE: Hitze = { an: true, ab: 28, plus: 0.3 };
+
+export function hitzeFrom(settings: Record<string, unknown>): Hitze {
+  const h = (settings.hitze ?? {}) as Record<string, unknown>;
+  return {
+    an: h.an !== false,
+    ab: typeof h.ab === "number" && h.ab >= 15 && h.ab <= 40 ? h.ab : DEFAULT_HITZE.ab,
+    plus: typeof h.plus === "number" && h.plus >= 0 && h.plus <= 2 ? h.plus : DEFAULT_HITZE.plus,
+  };
+}
+
+export type QuickKey = { kind: DrinkKind; amount: number; label: string; sub: string };
+
+const keyOf = (kind: DrinkKind, amount: number): QuickKey => {
+  const p = DRINK_PRESETS.find((x) => x.kind === kind && x.amount === amount);
+  if (p) return p;
+  return kind === "wasser"
+    ? { kind, amount, label: "Wasser", sub: `${Math.round(amount * 1000)} ml` }
+    : { kind, amount, label: DRINK_LABEL[kind], sub: amountText(kind, amount) };
+};
+
+// Schnelltasten nach Gewohnheit: „Nochmal“ (letzter Eintrag), dann die häufigsten Kombinationen der letzten 30 Tage, aufgefüllt mit Glas, Flasche, Kaffee.
+export function quickKeys(rows: { at: string; kind: DrinkKind; amount: number }[]): QuickKey[] {
+  const out: QuickKey[] = [];
+  const has = (k: QuickKey) => out.some((o) => o.kind === k.kind && o.amount === k.amount);
+  const last = [...rows].sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (last) out.push({ ...keyOf(last.kind, Number(last.amount)), label: `Nochmal ${DRINK_LABEL[last.kind]}` });
+  const count = new Map<string, number>();
+  for (const r of rows) count.set(`${r.kind}|${Number(r.amount)}`, (count.get(`${r.kind}|${Number(r.amount)}`) ?? 0) + 1);
+  const top = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k.split("|"));
+  for (const [kind, amount] of top) {
+    if (out.length >= 3) break;
+    const k = keyOf(kind as DrinkKind, Number(amount));
+    if (!has(k)) out.push(k);
+  }
+  for (const p of DRINK_PRESETS) if (out.length < 3 && !has(p)) out.push(p);
+  return out.slice(0, 3);
+}

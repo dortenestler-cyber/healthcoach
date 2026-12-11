@@ -4100,3 +4100,13 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
   .bk-aside { grid-row: auto; }
   .bk-folgen { grid-column: 3; grid-row: 1; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
 }
+
+.drink-week-day { border: 0; background: none; font-family: inherit; cursor: pointer; min-width: 44px; min-height: 44px; border-radius: var(--radius-tile); padding: 4px 0; }
+.drink-week-day[aria-pressed="true"] { background: var(--fill); color: var(--text); }
+.drink-row-btn { flex: 1; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
+.drink-bar { height: 8px; border-radius: 4px; background: var(--fill); margin: 10px 0 8px; overflow: hidden; }
+.drink-bar i { display: block; height: 100%; border-radius: 4px; background: var(--water); }
+.drink-bar i.drink-bar-warn { background: var(--warn); }
+.drink-time { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.drink-time input { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-tile); background: var(--fill); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; }
+.drink-day { display: flex; flex-direction: column; gap: 8px; }

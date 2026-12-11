@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import EditSheet from "@/components/ui/EditSheet";
-import { amountText, DRINK_LABEL, DRINK_PRESETS, fmtAmount, type DrinkKind, type DrinkRow } from "@/lib/drinks";
+import { amountText, DRINK_LABEL, DRINK_PRESETS, fmtAmount, type DrinkKind, type DrinkRow, type QuickKey } from "@/lib/drinks";
 import type { useDrinks } from "@/lib/useDrinks";
 
 type Drinks = ReturnType<typeof useDrinks>;
@@ -10,7 +10,7 @@ const KINDS: DrinkKind[] = ["wasser", "kaffee", "tee", "alkohol"];
 const LONG_MS = 500;
 
 // Schnelltasten: ein Tipp trägt sofort ein (mit Rückgängig), langes Drücken oder „Mehr“ öffnet das Blatt für Getränk und Menge.
-export default function DrinkQuick({ drinks, compact = false }: { drinks: Drinks; compact?: boolean }) {
+export default function DrinkQuick({ drinks, compact = false, keys = DRINK_PRESETS }: { drinks: Drinks; compact?: boolean; keys?: QuickKey[] }) {
   const [undo, setUndo] = useState<{ text: string; run: () => void } | null>(null);
   const [sheet, setSheet] = useState<{ kind: DrinkKind; amount: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -26,14 +26,14 @@ export default function DrinkQuick({ drinks, compact = false }: { drinks: Drinks
     const id = await drinks.add(kind, amount);
     if (id) setUndo({ text: `${DRINK_LABEL[kind]} ${amountText(kind, amount)} eingetragen`, run: () => drinks.remove(id) });
   };
-  const down = (p: (typeof DRINK_PRESETS)[number]) => {
+  const down = (p: QuickKey) => {
     long.current = false;
     timer.current = setTimeout(() => {
       long.current = true;
       setSheet({ kind: p.kind, amount: p.amount });
     }, LONG_MS);
   };
-  const up = (p: (typeof DRINK_PRESETS)[number]) => {
+  const up = (p: QuickKey) => {
     if (timer.current) clearTimeout(timer.current);
     if (!long.current) quick(p.kind, p.amount);
   };
@@ -53,9 +53,9 @@ export default function DrinkQuick({ drinks, compact = false }: { drinks: Drinks
   return (
     <>
       <div className={"drink-keys" + (compact ? " drink-keys-compact" : "")}>
-        {DRINK_PRESETS.map((p) => (
+        {keys.map((p) => (
           <button
-            key={p.label}
+            key={p.label + p.amount}
             type="button"
             className="drink-key"
             onPointerDown={() => down(p)}
