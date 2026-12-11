@@ -4041,22 +4041,58 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .bk-woche-nav b { flex: 1; min-width: 160px; text-align: center; font-variant-numeric: tabular-nums; }
 .bk-woche-vorlagen .bk-liste { flex-direction: row; flex-wrap: wrap; }
 .bk-vorlage { width: auto; min-width: 160px; flex: 0 1 220px; }
-.bk-woche { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.bk-woche { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 2px; }
+.bk-woche > * { flex: 0 0 138px; scroll-snap-align: start; }
 .bk-woche-tag { display: flex; flex-direction: column; gap: 6px; min-height: 96px; padding: 10px; border-radius: var(--radius-tile, 18px); background: var(--card); border: 1.5px solid transparent; }
 .bk-woche-tag.heute { border-color: var(--training); }
+.bk-woche-tag.gewaehlt { border-color: var(--muted); background: var(--card-2); }
 .bk-woche-tag.ist-ziel { border-color: var(--training); background: var(--training-bg); }
-.bk-woche-kopf { display: flex; justify-content: space-between; color: var(--muted); font-size: var(--fs-small); }
+.bk-woche-kopf { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); font-size: var(--fs-small); text-align: left; cursor: pointer; }
 .bk-woche-kopf b { color: var(--text); }
 .bk-woche-einheit { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 4px 4px 4px 10px; border-radius: 14px; background: var(--card-2); border-left: 3px solid var(--sport-kettlebell); }
 .bk-woche-einheit[data-sport="karate"] { border-left-color: var(--sport-karate); }
 .bk-woche-einheit.ist-gezogen { opacity: 0.35; }
+.bk-woche-einheit.gewaehlt { background: var(--fill); }
 .bk-woche-einheit.erledigt { opacity: 0.7; }
-.bk-woche-text { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.bk-woche-text { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-align: left; min-height: 40px; justify-content: center; flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 .bk-woche-text b { font-weight: 600; font-size: var(--fs-call); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bk-woche-text small { color: var(--muted); font-size: var(--fs-small); }
 .bk-woche-plus { align-self: flex-start; width: 44px; height: 44px; border: 1.5px dashed var(--fill); border-radius: 12px; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
 @media (min-width: 1024px) {
-  .bk-woche { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .bk-woche-tag { min-height: 180px; }
+  .bk-woche { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; }
+  .bk-woche > * { flex: none; }
+  .bk-woche-tag { min-height: 128px; }
   .bk-woche-text b { white-space: normal; }
+}
+.bk-woche-last { margin-top: auto; height: 5px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.bk-woche-last i { display: block; height: 100%; background: var(--training); }
+.bk-leiste-woche { margin-bottom: 14px; }
+.bk-kopf-name { display: flex; flex-direction: column; gap: 4px; }
+.bk-gruppe { margin: 6px 0 0; font-size: var(--fs-group); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.bk-punkt.vorlage { background: var(--fill); color: var(--text); }
+.bk-zeile.gewaehlt { border-color: var(--muted); background: var(--fill); }
+.bk-auswahl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; position: sticky; top: 8px; z-index: 5; }
+.bk-auswahl b { margin-right: auto; }
+.bk-menue { position: fixed; z-index: 80; display: flex; flex-direction: column; min-width: 180px; padding: 6px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+.bk-menue button { min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; text-align: left; padding: 0 12px; cursor: pointer; }
+.bk-menue button:hover { background: var(--fill); }
+.bk-folgen { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bk-kpis { display: flex; flex-direction: column; gap: 10px; }
+.bk-er { display: grid; grid-template-columns: 70px repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center; font-size: var(--fs-small); }
+.bk-er-zeile { display: contents; }
+.bk-er-zeile > span { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-er-tag { text-align: center; color: var(--muted); }
+.bk-er-tag.gewaehlt { color: var(--text); font-weight: 700; }
+.bk-er i { font-style: normal; display: grid; place-items: center; min-height: 24px; border-radius: 7px; background: var(--card-2); font-size: 10px; }
+.bk-er i[data-z="last"] { background: var(--training); color: var(--bg); font-weight: 600; }
+.bk-er i[data-z="muede"] { background: var(--training-bg); color: var(--training-fg); }
+.bk-er i[data-z="konflikt"] { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-fg); font-weight: 600; }
+@media (min-width: 1024px) {
+  .bk-aside { grid-row: 1 / span 2; }
+  .bk-folgen { grid-column: 2; }
+}
+@media (min-width: 1280px) {
+  .bk-raster { grid-template-columns: 300px minmax(0, 1fr) 340px; }
+  .bk-aside { grid-row: auto; }
+  .bk-folgen { grid-column: 3; grid-row: 1; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
 }

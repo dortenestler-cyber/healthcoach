@@ -9,7 +9,9 @@ import { CSS } from "@dnd-kit/utilities";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageHead from "@/components/PageHead";
-import WochenAnsicht from "@/components/training/baukasten/WochenAnsicht";
+import WochenLeiste from "@/components/training/baukasten/WochenLeiste";
+import Folgen from "@/components/training/baukasten/Folgen";
+import { useWoche, plus } from "@/components/training/baukasten/useWoche";
 import Bibliothek, { type BibEintrag } from "@/components/training/baukasten/Bibliothek";
 import ChipWahl from "@/components/ui/ChipWahl";
 import EditSheet from "@/components/ui/EditSheet";
@@ -21,21 +23,25 @@ import {
 } from "@/lib/baukasten";
 import { gruppenLabels } from "@/lib/kraft";
 import { PROGRAMM } from "@/lib/karate/programm";
-import { erholung, muskelName, stufe, wirksameSaetze, type EinheitM } from "@/lib/muskeln";
-import { ladeEinheiten } from "@/lib/erholungPlan";
+import { LISTE_REIHE, muskelName, wirksameSaetze, type EinheitM } from "@/lib/muskeln";
+import { KATALOG_REFS, ladeEinheiten, planBelastung, type PlanItem } from "@/lib/erholungPlan";
+import { wochenRaster } from "@/lib/wochenRaster";
+import { SPORTS, WEEKDAY_LABELS, type Session } from "@/lib/training";
 import { supabase } from "@/lib/supabase";
 import { anzeigeName, geraetText, useBibliothek } from "@/lib/uebungen";
-import { daysAgo, isoDay } from "@/lib/dates";
+import { isoDay } from "@/lib/dates";
 
 const kollision: CollisionDetection = (args) => {
   const typ = args.active.data.current?.typ;
+  if (typ === "vorlage" || typ === "einheit") return pointerWithin({ ...args, droppableContainers: args.droppableContainers.filter((c) => String(c.id).startsWith("d:")) });
   const art = (id: unknown) => args.droppableContainers.find((c) => c.id === id)?.data.current?.typ;
-  if (typ === "block") return closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => c.data.current?.typ === "block") });
-  const treffer = pointerWithin(args);
+  const ohneTage = { ...args, droppableContainers: args.droppableContainers.filter((c) => !String(c.id).startsWith("d:")) };
+  if (typ === "block") return closestCenter({ ...ohneTage, droppableContainers: ohneTage.droppableContainers.filter((c) => c.data.current?.typ === "block") });
+  const treffer = pointerWithin(ohneTage);
   const items = treffer.filter((t) => art(t.id) === "item");
   if (items.length) return items;
   if (treffer.length) return treffer;
-  return closestCenter(args);
+  return closestCenter(ohneTage);
 };
 
 const infoVon = (x: Eintrag) => (x.kind === "karate" ? (x.art === "kata" ? "Kata" : x.art === "partner" ? "Partnerübung" : "Technik") : [x.geraet ? geraetText({ geraet: x.geraet }) : "", x.muskeln[0] ? muskelName(x.muskeln[0]) : ""].filter(Boolean).join(" · "));
@@ -45,13 +51,13 @@ function Wert({ x }: { x: Eintrag }) {
   return <span className="bk-werte"><i>{x.sets} × {x.reps}</i>{x.kg > 0 && <i>{String(x.kg).replace(".", ",")} kg</i>}{x.rest_s > 0 && <i>Pause {x.rest_s} s</i>}</span>;
 }
 
-function Zeile({ x, label, ziel, onEdit, onDup, onDel, onLoese }: { x: Eintrag; label: string | null; ziel: boolean; onEdit: () => void; onDup: () => void; onDel: () => void; onLoese: () => void }) {
+function Zeile({ x, label, ziel, gewaehlt, onKlick, onMenue, onDup, onDel, onLoese }: { x: Eintrag; label: string | null; ziel: boolean; gewaehlt: boolean; onKlick: (ev: React.MouseEvent) => void; onMenue: (ev: React.MouseEvent) => void; onDup: () => void; onDel: () => void; onLoese: () => void }) {
   const s = useSortable({ id: `item:${x.id}`, data: { typ: "item" } });
   const stil = { transform: CSS.Transform.toString(s.transform), transition: s.transition };
   return (
-    <div ref={s.setNodeRef} style={stil} className={`bk-zeile${x.gruppe !== null ? " in-gruppe" : ""}${ziel ? " ist-ziel" : ""}${s.isDragging ? " ist-gezogen" : ""}`}>
+    <div ref={s.setNodeRef} style={stil} onContextMenu={onMenue} className={`bk-zeile${x.gruppe !== null ? " in-gruppe" : ""}${ziel ? " ist-ziel" : ""}${gewaehlt ? " gewaehlt" : ""}${s.isDragging ? " ist-gezogen" : ""}`}>
       <button type="button" className="bk-griff" aria-label={`${x.name} verschieben`} {...s.attributes} {...s.listeners}>⋮⋮</button>
-      <button type="button" className="bk-zeile-text" onClick={onEdit} aria-label={`${x.name} bearbeiten`}>
+      <button type="button" className="bk-zeile-text" onClick={onKlick} aria-pressed={gewaehlt} aria-label={`${x.name} bearbeiten`}>
         {label && <span className="kraft-gruppe-tag"><Icon name="kette" size={14} />{label}</span>}
         <b>{x.name}</b><small>{infoVon(x)}</small>
       </button>
@@ -79,50 +85,22 @@ function BlockKarte({ id, bkey, name, minutenText, kinder, leerHinweis }: { id: 
   );
 }
 
-function Leiste({ e, liste }: { e: Entwurf; liste: { name: string; geraet: string; muskeln: string[] }[] }) {
-  const [einheiten, setEinheiten] = useState<EinheitM[]>([]);
-  useEffect(() => {
-    const sb = supabase();
-    if (!sb) return;
-    void ladeEinheiten(sb).then(setEinheiten);
-  }, []);
-  const min = minuten(e.items);
-  const plan = useMemo(() => {
-    const refs = e.items.filter((x) => x.kind === "kraft").map((x) => ({ name: x.id, geraet: "", muskeln: x.muskeln }));
-    const leicht = new Set(e.bloecke.filter((b) => b.key === "aufwaermen" || b.key === "dehnen").map((b) => b.id));
-    const saetze = e.items.filter((x) => x.kind === "kraft" && !leicht.has(x.block)).flatMap((x) => Array.from({ length: x.sets }, () => ({ exercise: x.id, reps: x.reps, rpe: null as number | null })));
-    return wirksameSaetze(saetze, refs);
-  }, [e.items, e.bloecke]);
-  const rest = useMemo(() => erholung(einheiten, liste, Date.now()), [einheiten, liste]);
-  const keys = Object.keys(plan).filter((k) => plan[k] >= 1).sort((a, b) => plan[b] - plan[a]);
-  const warn = keys.filter((k) => (rest[k] ?? 0) > 0.5);
-  return (
-    <div className="bk-leiste card" aria-label="Auswertung der Einheit">
-      <div className="bk-kpi"><small>Dauer</small><b>{min}<em> min</em></b></div>
-      <div className="bk-kpi"><small>Einträge</small><b>{e.items.length}</b></div>
-      <div className="bk-kpi bk-kpi-breit">
-        <small>Muskelbelastung</small>
-        <div className="bk-muskeln">
-          {keys.length === 0 && <span className="muted">noch keine Kraftübung</span>}
-          {keys.slice(0, 6).map((k) => <span key={k} className="bk-muskel" data-stufe={stufe(plan[k]) > 0.66 ? "hoch" : stufe(plan[k]) > 0.33 ? "mittel" : "leicht"}>{muskelName(k)} {stufe(plan[k]) > 0.66 ? "hoch" : stufe(plan[k]) > 0.33 ? "mittel" : "leicht"}</span>)}
-        </div>
-        {warn.length > 0 && <p className="bk-warn" role="status">{warn.slice(0, 3).map(muskelName).join(", ")} {warn.length === 1 ? "ist" : "sind"} nach dem letzten Training noch nicht erholt.</p>}
-      </div>
-    </div>
-  );
-}
-
 export default function BaukastenView() {
   const { liste } = useBibliothek();
-  const [ansicht, setAnsicht] = useState<"einheit" | "woche">("einheit");
+  const woche = useWoche();
+  const [gewTag, setGewTag] = useState<string | null>(null);
+  const [gewSession, setGewSession] = useState<string | null>(null);
+  const [geaendert, setGeaendert] = useState(false);
+  const [auswahl, setAuswahl] = useState<string[]>([]);
+  const [menue, setMenue] = useState<{ x: number; y: number; id: string } | null>(null);
+  const [einheiten, setEinheiten] = useState<EinheitM[]>([]);
   const [e, setE] = useState<Entwurf>(leer());
   const [verlauf, setVerlauf] = useState<Entwurf[]>([]);
   const [vorlageId, setVorlageId] = useState<string | null>(null);
-  const [vorlagen, setVorlagen] = useState<{ id: string; name: string; items: unknown }[]>([]);
   const [bibOffen, setBibOffen] = useState(false);
-  const [vorlOffen, setVorlOffen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [meldung, setMeldung] = useState("");
+  const kopieren = useRef(false);
   const [aktiv, setAktiv] = useState<{ typ: string; titel: string } | null>(null);
   const [ziel, setZiel] = useState<string | null>(null);
   const zeigerY = useRef<number | null>(null);
@@ -142,6 +120,7 @@ export default function BaukastenView() {
   const aendern = useCallback((f: (x: Entwurf) => Entwurf) => {
     setVerlauf((v) => [...v.slice(-49), eRef.current]);
     setE((x) => f(x));
+    setGeaendert(true);
   }, []);
   const zurueck = () => setVerlauf((v) => { if (!v.length) return v; setE(v[v.length - 1]); return v.slice(0, -1); });
 
@@ -174,7 +153,8 @@ export default function BaukastenView() {
   const onStart = (ev: DragStartEvent) => {
     const d = ev.active.data.current as { typ: string; baustein?: Baustein } | undefined;
     const id = String(ev.active.id);
-    const titel = d?.typ === "lib" ? d.baustein?.name ?? "" : d?.typ === "block" ? e.bloecke.find((b) => `block:${b.id}` === id)?.name ?? "" : e.items.find((x) => `item:${x.id}` === id)?.name ?? "";
+    kopieren.current = !!(ev.activatorEvent as MouseEvent | undefined && ((ev.activatorEvent as MouseEvent).altKey || (ev.activatorEvent as MouseEvent).ctrlKey));
+    const titel = d?.typ === "vorlage" || d?.typ === "einheit" ? String((ev.active.data.current as { name?: string }).name ?? "") : d?.typ === "lib" ? d.baustein?.name ?? "" : d?.typ === "block" ? e.bloecke.find((b) => `block:${b.id}` === id)?.name ?? "" : e.items.find((x) => `item:${x.id}` === id)?.name ?? "";
     setAktiv({ typ: d?.typ ?? "", titel });
   };
   // Lage des Zeigers zur Zielkarte: mittlere 60 % = Supersatz, Rand = davor oder dahinter einsortieren
@@ -204,6 +184,8 @@ export default function BaukastenView() {
     const typ = active.data.current?.typ as string;
     const aId = String(active.id);
     const oId = String(over.id);
+    if (typ === "vorlage" || typ === "einheit") return tagAblegen(aId, oId);
+    if (oId.startsWith("d:")) return;
     const m = mitte(ev);
     const unten = m ? m.cy > m.my : false;
     if (typ === "block") {
@@ -244,13 +226,47 @@ export default function BaukastenView() {
   // Tippen: unten im passenden Block einfügen
   const hinzu = (b: Baustein) => { aendern((x) => einfuegen(x, b)); setMeldung(""); };
 
-  const laden = useCallback(async () => {
+  useEffect(() => {
     const sb = supabase();
     if (!sb) return;
-    const { data } = await sb.from("workout_templates").select("id, name, items").order("created_at", { ascending: false }).limit(40);
-    setVorlagen((data ?? []) as { id: string; name: string; items: unknown }[]);
+    void ladeEinheiten(sb, 14).then(setEinheiten);
   }, []);
-  useEffect(() => { void laden(); }, [laden]);
+
+  const vorlageMap = useMemo(() => new Map(woche.vorlagen.map((v) => [v.id, v])), [woche.vorlagen]);
+  const bestaetige = () => !geaendert || window.confirm("Änderungen an der Einheit verwerfen?");
+  const oeffne = (v: { id: string; name: string; items: unknown }) => { setE(ausItems(v.name, v.items)); setVerlauf([]); setVorlageId(v.id); setGeaendert(false); setAuswahl([]); setMeldung(""); };
+  const oeffneVorlage = (id: string) => {
+    const v = vorlageMap.get(id);
+    if (!v || !bestaetige()) return;
+    setGewSession(null);
+    oeffne(v);
+    setBibOffen(false);
+  };
+  const neu = () => {
+    if (!bestaetige()) return;
+    setE(leer()); setVerlauf([]); setVorlageId(null); setGewSession(null); setGeaendert(false); setAuswahl([]); setMeldung("");
+  };
+  const waehle = (sess: Session | null, tag: string) => {
+    if (!sess) { setGewTag(tag); setGewSession(null); setAuswahl([]); return; }
+    if (sess.id === gewSession) { setGewTag(tag); return; }
+    if (!bestaetige()) return;
+    setGewTag(tag);
+    setGewSession(sess.id);
+    const v = vorlageMap.get(woche.links[sess.id] ?? "");
+    if (v) oeffne(v);
+    else { setE(leer()); setVerlauf([]); setVorlageId(null); setGeaendert(false); setAuswahl([]); }
+  };
+  const tagAblegen = (aId: string, oId: string) => {
+    if (!oId.startsWith("d:")) return;
+    const day = oId.slice(2);
+    if (aId.startsWith("v:")) {
+      const v = vorlageMap.get(aId.slice(2));
+      if (v) void woche.legeAn(day, v, "kettlebell").then(() => setGewTag(day));
+    } else {
+      const sess = woche.sessions.find((x) => x.id === aId.slice(2));
+      if (sess) void woche.verschiebe(sess, day, kopieren.current).then(() => { if (!kopieren.current && gewSession === sess.id) setGewTag(day); });
+    }
+  };
 
   const speichern = async () => {
     const sb = supabase();
@@ -260,55 +276,155 @@ export default function BaukastenView() {
     const name = e.name.trim() || "Meine Einheit";
     const res = vorlageId ? await sb.from("workout_templates").update({ name, items }).eq("id", vorlageId).select("id").single() : await sb.from("workout_templates").insert({ name, items }).select("id").single();
     if (res.error) return setMeldung(res.error.message.includes("workout_templates") ? "Die Tabellen für das Krafttraining fehlen noch." : "Speichern fehlgeschlagen: " + res.error.message);
-    setVorlageId((res.data as { id: string }).id);
-    setMeldung("Gespeichert. Im Krafttraining unter „Aus Vorlage“ starten.");
-    void laden();
+    const vid = (res.data as { id: string }).id;
+    setVorlageId(vid);
+    setGeaendert(false);
+    let text = "Gespeichert. Im Krafttraining unter „Aus Vorlage“ starten.";
+    if (gewSession) {
+      if (!woche.links[gewSession]) await woche.verknuepfen({ [gewSession]: vid });
+    } else if (gewTag && !woche.sessions.some((x) => x.day === gewTag && woche.links[x.id] === vid)) {
+      const nid = await woche.legeAn(gewTag, { id: vid, name, items: items as { kind?: string }[] }, "kettlebell");
+      if (nid) { setGewSession(nid); text = `Gespeichert und am ${WEEKDAY_LABELS[Math.max(0, woche.tage.indexOf(gewTag))]} eingeplant.`; }
+    }
+    setMeldung(text);
+    void woche.laden();
   };
-  const oeffne = (v: { id: string; name: string; items: unknown }) => { setE(ausItems(v.name, v.items)); setVerlauf([]); setVorlageId(v.id); setVorlOffen(false); setMeldung(""); };
-  const neu = () => { setE(leer()); setVerlauf([]); setVorlageId(null); setMeldung(""); };
 
   const bearb = e.items.find((x) => x.id === editId) ?? null;
-  const patch = (p: Partial<Eintrag>) => bearb && setE((x) => aendere(x, bearb.id, p));
+  const patch = (p: Partial<Eintrag>) => { if (!bearb) return; setE((x) => aendere(x, bearb.id, p)); setGeaendert(true); };
 
-  const tabs = (
-    <div className="segmented segmented-tabs bk-tabs" role="group" aria-label="Ansicht" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
-      <button type="button" aria-pressed={ansicht === "einheit"} onClick={() => setAnsicht("einheit")}>Einheit</button>
-      <button type="button" aria-pressed={ansicht === "woche"} onClick={() => setAnsicht("woche")}>Woche</button>
-    </div>
-  );
-  if (ansicht === "woche") {
-    return (
-      <>
-        <Link href="/training/kraft" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Krafttraining</Link>
-        <PageHead title="Plan bauen" tone="training" kalender="training" />
-        {tabs}
-        <WochenAnsicht />
-      </>
-    );
-  }
+  // Mehrfachauswahl und Tastatur
+  const klick = (ev: React.MouseEvent, id: string) => {
+    if (ev.shiftKey || ev.metaKey || ev.ctrlKey || auswahl.length) setAuswahl((a) => (a.includes(id) ? a.filter((i) => i !== id) : [...a, id]));
+    else setEditId(id);
+  };
+  const reihenfolge = (ids: string[]) => flach.filter((x) => ids.includes(x.id)).map((x) => x.id);
+  const auswahlDup = () => { const ids = reihenfolge(auswahl); aendern((x) => ids.reduce((a, id) => dupliziere(a, id), x)); };
+  const auswahlWeg = () => { const ids = auswahl; aendern((x) => ids.reduce((a, id) => entferne(a, id), x)); setAuswahl([]); };
+  const auswahlSuper = () => {
+    const ids = reihenfolge(auswahl).filter((id) => flach.find((x) => x.id === id)?.kind === "kraft");
+    if (ids.length < 2) return;
+    aendern((x) => ids.slice(1).reduce((a, id) => supersatz(a, id, ids[0]), x));
+    setAuswahl([]);
+  };
+  const verschieb = (id: string, d: number) => {
+    const x = flach.find((i) => i.id === id);
+    if (!x) return;
+    const liste = inBlock(x.block);
+    const j = liste.findIndex((i) => i.id === id) + d;
+    if (j < 0 || j >= liste.length) return;
+    aendern((st) => verschiebeEintrag(st, id, x.block, j));
+  };
+  useEffect(() => {
+    const h = (ev: KeyboardEvent) => {
+      const t = ev.target as HTMLElement | null;
+      const tippt = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+      const mod = ev.ctrlKey || ev.metaKey;
+      const k = ev.key.toLowerCase();
+      if (mod && k === "s") { ev.preventDefault(); void speichern(); return; }
+      if (editId || bibOffen) return;
+      if (ev.key === "Escape") { setMenue(null); setAuswahl([]); return; }
+      if (tippt) return;
+      if (mod && k === "z") { ev.preventDefault(); zurueck(); return; }
+      if (mod && k === "d" && auswahl.length) { ev.preventDefault(); auswahlDup(); return; }
+      if ((ev.key === "Delete" || ev.key === "Backspace") && auswahl.length) { ev.preventDefault(); auswahlWeg(); return; }
+      if (ev.key === "/") { ev.preventDefault(); document.querySelector<HTMLInputElement>('input[aria-label="Übung suchen"]')?.focus(); return; }
+      if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown") && auswahl.length === 1) { ev.preventDefault(); verschieb(auswahl[0], ev.key === "ArrowUp" ? -1 : 1); }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  });
+  useEffect(() => {
+    if (!menue) return;
+    const zu = () => setMenue(null);
+    window.addEventListener("click", zu);
+    return () => window.removeEventListener("click", zu);
+  }, [menue]);
+
+  // Woche: Belastung und Dauer je Tag aus den verknüpften Vorlagen, der Entwurf im Editor zählt live
+  const eLast = useMemo(() => planBelastung(zuItems(e) as PlanItem[]), [e]);
+  const eMin = minuten(e.items);
+  const tageDaten = useMemo(() => {
+    const last: Record<string, Record<string, number>> = {};
+    const min: Record<string, number> = {};
+    const add = (iso: string, l: Record<string, number>) => { const t = (last[iso] ??= {}); for (const k in l) t[k] = (t[k] ?? 0) + l[k]; };
+    for (const sess of woche.sessions) {
+      const v = vorlageMap.get(woche.links[sess.id] ?? "");
+      const imEditor = sess.id === gewSession;
+      add(sess.day, imEditor ? eLast : v ? planBelastung(v.items as PlanItem[]) : {});
+      min[sess.day] = (min[sess.day] ?? 0) + (imEditor ? eMin : v ? minuten(ausItems(v.name, v.items).items) : sess.duration_min ?? 0);
+    }
+    const belegt = gewTag && vorlageId && woche.sessions.some((x) => x.day === gewTag && woche.links[x.id] === vorlageId);
+    if (gewTag && !gewSession && !belegt && e.items.length) { add(gewTag, eLast); min[gewTag] = (min[gewTag] ?? 0) + eMin; }
+    return { last, min };
+  }, [woche.sessions, woche.links, vorlageMap, gewSession, gewTag, vorlageId, eLast, eMin, e.items.length]);
+  const raster = useMemo(() => {
+    const vorlauf = [-3, -2, -1].map((n) => plus(woche.start, n));
+    const alle = [...vorlauf, ...woche.tage];
+    const log: Record<string, Record<string, number>> = {};
+    for (const en of einheiten) {
+      const w = wirksameSaetze(en.saetze, refs.length ? refs : KATALOG_REFS);
+      const t = (log[isoDay(new Date(en.ende))] ??= {});
+      for (const k in w) t[k] = (t[k] ?? 0) + w[k];
+    }
+    const last: Record<string, Record<string, number>> = {};
+    for (const iso of alle) {
+      const a = tageDaten.last[iso] ?? {};
+      const b = log[iso] ?? {};
+      const m: Record<string, number> = {};
+      for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) m[k] = Math.max(a[k] ?? 0, b[k] ?? 0);
+      last[iso] = m;
+    }
+    return wochenRaster(alle, last, 7, LISTE_REIHE);
+  }, [woche.start, woche.tage, einheiten, refs, tageDaten]);
+  const effTag = gewSession ? woche.sessions.find((x) => x.id === gewSession)?.day ?? gewTag : gewTag;
+  const tagWarnung = useMemo(() => {
+    const k = raster.konflikte.filter((x) => x.tag === effTag);
+    if (!k.length) return null;
+    const namen = Array.from(new Set(k.map((x) => muskelName(x.muskel)))).slice(0, 3);
+    return `${namen.join(", ")} ${k.length === 1 ? "ist" : "sind"} erst am ${k[0].erholtAb} wieder erholt.`;
+  }, [raster, effTag]);
+  const nameVon = (sess: Session) => (sess.id === gewSession && e.name.trim() ? e.name : vorlageMap.get(woche.links[sess.id] ?? "")?.name ?? sess.note ?? sess.sport_label ?? SPORTS[sess.sport].label);
+  const minWoche = woche.tage.reduce((a, iso) => a + (tageDaten.min[iso] ?? 0), 0);
+  const bibVorlagen = woche.vorlagen.map((v) => ({ id: v.id, name: v.name, info: `${v.items.length} Einträge${v.items.some((x) => x.kind === "karate") ? " · mit Karate" : ""}` }));
+  const tagName = effTag ? `${WEEKDAY_LABELS[Math.max(0, woche.tage.indexOf(effTag))]} ${new Date(effTag + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}` : null;
+  const msg = meldung || woche.meldung;
 
   return (
     <DndContext sensors={sensors} collisionDetection={kollision} onDragStart={onStart} onDragMove={onMove} onDragEnd={onEnd} onDragCancel={() => { setAktiv(null); setZiel(null); }}>
       <Link href="/training/kraft" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Krafttraining</Link>
       <PageHead title="Plan bauen" tone="training" kalender="training" />
-      {tabs}
       <div className="bk-kopf">
-        <input className="input bk-name" aria-label="Name der Einheit" value={e.name} onChange={(ev) => setE({ ...e, name: ev.target.value })} />
+        <div className="bk-kopf-name">
+          {tagName && <span className="eyebrow">{tagName}</span>}
+          <input className="input bk-name" aria-label="Name der Einheit" value={e.name} onChange={(ev) => { setE({ ...e, name: ev.target.value }); setGeaendert(true); }} />
+        </div>
         <div className="bk-knoepfe">
           <button type="button" className="pill" onClick={zurueck} disabled={!verlauf.length}>↶ Rückgängig</button>
-          <button type="button" className="pill" onClick={() => setVorlOffen(true)}>Vorlagen</button>
+          <button type="button" className="pill" onClick={() => void woche.wieLetzte()}>Wie letzte Woche</button>
           <button type="button" className="pill" onClick={neu}>Neu</button>
-          <button type="button" className="btn" onClick={speichern}>Speichern</button>
+          <button type="button" className="btn" onClick={() => void speichern()}>Speichern</button>
         </div>
       </div>
-      {meldung && <p className="hint" role="status">{meldung}</p>}
+      {msg && <p className="hint" role="status">{msg}</p>}
+
+      <WochenLeiste woche={woche} gewSession={gewSession} gewTag={gewTag} onWaehle={waehle} nameVon={nameVon} balkenVon={(iso) => ((tageDaten.min[iso] ?? 0) / 90) * 100} />
 
       <div className="bk-raster">
         <aside className="card bk-aside" aria-label="Bibliothek">
-          <Bibliothek eintraege={bausteine} geraete={geraete} onAdd={hinzu} ziehbar />
+          <Bibliothek eintraege={bausteine} geraete={geraete} onAdd={hinzu} ziehbar vorlagen={bibVorlagen} onVorlage={oeffneVorlage} />
         </aside>
         <div className="bk-plan">
           <button type="button" className="btn btn-dark bk-bib-knopf" onClick={() => setBibOffen(true)}><Icon name="plus" size={18} /> Übung hinzufügen</button>
+          {auswahl.length > 0 && (
+            <div className="card bk-auswahl" role="toolbar" aria-label="Auswahl">
+              <b>{auswahl.length} ausgewählt</b>
+              <button type="button" className="pill" onClick={auswahlSuper} disabled={reihenfolge(auswahl).filter((id) => flach.find((x) => x.id === id)?.kind === "kraft").length < 2}>Supersatz</button>
+              <button type="button" className="pill" onClick={auswahlDup}>Duplizieren</button>
+              <button type="button" className="pill" onClick={auswahlWeg}>Entfernen</button>
+              <button type="button" className="pill" onClick={() => setAuswahl([])}>Aufheben</button>
+            </div>
+          )}
           {e.bloecke.length === 0 && <div className="card bk-leer"><p className="hint">Noch leer. Übung oder Karate-Technik antippen oder hierher ziehen.</p><div className="bk-ablage">Hierher ziehen</div></div>}
           <SortableContext items={e.bloecke.map((b) => `block:${b.id}`)} strategy={verticalListSortingStrategy}>
             {e.bloecke.map((b) => (
@@ -316,28 +432,35 @@ export default function BaukastenView() {
                 kinder={
                   <SortableContext items={inBlock(b.id).map((x) => `item:${x.id}`)} strategy={verticalListSortingStrategy}>
                     {inBlock(b.id).map((x) => (
-                      <Zeile key={x.id} x={x} label={labels[flach.indexOf(x)]} ziel={ziel === x.id} onEdit={() => setEditId(x.id)}
+                      <Zeile key={x.id} x={x} label={labels[flach.indexOf(x)]} ziel={ziel === x.id} gewaehlt={auswahl.includes(x.id)} onKlick={(ev) => klick(ev, x.id)}
+                        onMenue={(ev) => { ev.preventDefault(); setMenue({ x: ev.clientX, y: ev.clientY, id: x.id }); }}
                         onDup={() => aendern((s) => dupliziere(s, x.id))} onDel={() => aendern((s) => entferne(s, x.id))} onLoese={() => aendern((s) => loeseEintrag(s, x.id))} />
                     ))}
                   </SortableContext>
                 } />
             ))}
           </SortableContext>
-          <Leiste e={e} liste={refs} />
         </div>
+        <Folgen minEinheit={eMin} minWoche={minWoche} plan={eLast} raster={raster} tage={woche.tage} tagWarnung={tagWarnung} gewTag={effTag} />
       </div>
 
       <DragOverlay dropAnimation={null}>{aktiv && <div className="bk-overlay"><b>{aktiv.titel}</b></div>}</DragOverlay>
 
-      <EditSheet title="Übung hinzufügen" open={bibOffen} onClose={() => setBibOffen(false)} instant>
-        <Bibliothek eintraege={bausteine} geraete={geraete} onAdd={(b) => { hinzu(b); }} ziehbar={false} />
-      </EditSheet>
+      {menue && (() => {
+        const x = flach.find((i) => i.id === menue.id);
+        if (!x) return null;
+        return (
+          <div className="bk-menue card" role="menu" style={{ left: Math.min(menue.x, window.innerWidth - 200), top: Math.min(menue.y, window.innerHeight - 190) }}>
+            <button type="button" role="menuitem" onClick={() => setEditId(x.id)}>Bearbeiten</button>
+            <button type="button" role="menuitem" onClick={() => aendern((s) => dupliziere(s, x.id))}>Duplizieren</button>
+            {x.gruppe !== null && <button type="button" role="menuitem" onClick={() => aendern((s) => loeseEintrag(s, x.id))}>Supersatz lösen</button>}
+            <button type="button" role="menuitem" onClick={() => aendern((s) => entferne(s, x.id))}>Entfernen</button>
+          </div>
+        );
+      })()}
 
-      <EditSheet title="Vorlagen" open={vorlOffen} onClose={() => setVorlOffen(false)} instant>
-        <div className="bk-liste">
-          {vorlagen.length === 0 && <p className="hint">Noch keine Vorlage.</p>}
-          {vorlagen.map((v) => <button key={v.id} type="button" className="bk-karte" onClick={() => oeffne(v)}><span className="bk-karte-text"><b>{v.name}</b><small>{Array.isArray(v.items) ? v.items.length : 0} Einträge</small></span></button>)}
-        </div>
+      <EditSheet title="Übung hinzufügen" open={bibOffen} onClose={() => setBibOffen(false)} instant>
+        <Bibliothek eintraege={bausteine} geraete={geraete} onAdd={(b) => { hinzu(b); }} ziehbar={false} vorlagen={bibVorlagen} onVorlage={oeffneVorlage} />
       </EditSheet>
 
       <EditSheet title={bearb?.name ?? "Eintrag"} open={!!bearb} onClose={() => setEditId(null)} instant>

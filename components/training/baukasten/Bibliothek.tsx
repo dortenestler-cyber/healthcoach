@@ -21,8 +21,21 @@ function Karte({ e, onAdd, ziehbar }: { e: BibEintrag; onAdd: (b: Baustein) => v
   );
 }
 
+export type BibVorlage = { id: string; name: string; info: string };
+
+// Vorlage: Tippen öffnet sie in der Einheit, Ziehen legt sie auf einen Tag der Wochenleiste
+function VorlagenKarte({ v, onOeffne, ziehbar }: { v: BibVorlage; onOeffne: () => void; ziehbar: boolean }) {
+  const d = useDraggable({ id: `v:${v.id}`, data: { typ: "vorlage", name: v.name }, disabled: !ziehbar });
+  return (
+    <button type="button" ref={d.setNodeRef} {...d.listeners} {...d.attributes} onClick={onOeffne} className={`bk-karte bk-vorlage${d.isDragging ? " ist-gezogen" : ""}`} aria-label={`${v.name} öffnen`}>
+      <span className="bk-punkt vorlage" aria-hidden="true">V</span>
+      <span className="bk-karte-text"><b>{v.name}</b><small>{v.info}</small></span>
+    </button>
+  );
+}
+
 // Bibliothek links (Computer, iPad quer) oder im Blatt (iPhone, iPad hochkant). Tippen fügt ein, am Computer und iPad auch Ziehen.
-export default function Bibliothek({ eintraege, geraete, onAdd, ziehbar }: { eintraege: BibEintrag[]; geraete: string[]; onAdd: (b: Baustein) => void; ziehbar: boolean }) {
+export default function Bibliothek({ eintraege, geraete, onAdd, ziehbar, vorlagen = [], onVorlage }: { eintraege: BibEintrag[]; geraete: string[]; onAdd: (b: Baustein) => void; ziehbar: boolean; vorlagen?: BibVorlage[]; onVorlage?: (id: string) => void }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("alle");
   const [muskel, setMuskel] = useState<string | null>(null);
@@ -34,6 +47,10 @@ export default function Bibliothek({ eintraege, geraete, onAdd, ziehbar }: { ein
       .filter((e) => !muskel || e.baustein.muskeln.includes(muskel))
       .filter((e) => !t || e.baustein.name.toLowerCase().includes(t) || e.info.toLowerCase().includes(t));
   }, [eintraege, q, filter, muskel]);
+  const vTreffer = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return filter === "alle" && !muskel ? vorlagen.filter((v) => !t || v.name.toLowerCase().includes(t)) : [];
+  }, [vorlagen, q, filter, muskel]);
   return (
     <div className="bk-bib">
       <div className="uebung-suche">
@@ -42,7 +59,14 @@ export default function Bibliothek({ eintraege, geraete, onAdd, ziehbar }: { ein
       </div>
       <ChipWahl label="Art" optionen={optionen} gewaehlt={[filter]} onChange={(k) => setFilter(k[0] ?? "alle")} />
       {filter !== "karate" && <details className="bk-mehr"><summary className="pill">{muskel ? MUSKELN[muskel] : "Muskelgruppe"}</summary><ChipWahl label="Muskelgruppe" optionen={Object.entries(MUSKELN).filter(([k]) => k !== "ganz").map(([k, l]) => ({ key: k, label: l }))} gewaehlt={muskel ? [muskel] : []} onChange={(k) => setMuskel(k[0] ?? null)} /></details>}
+      {vTreffer.length > 0 && onVorlage && (
+        <div className="bk-liste" aria-label="Vorlagen">
+          <h3 className="bk-gruppe">Vorlagen</h3>
+          {vTreffer.map((v) => <VorlagenKarte key={v.id} v={v} onOeffne={() => onVorlage(v.id)} ziehbar={ziehbar} />)}
+        </div>
+      )}
       <div className="bk-liste">
+        {vTreffer.length > 0 && <h3 className="bk-gruppe">Übungen</h3>}
         {treffer.slice(0, 80).map((e) => <Karte key={e.key} e={e} onAdd={onAdd} ziehbar={ziehbar} />)}
         {treffer.length === 0 && <p className="hint">Nichts gefunden.</p>}
         {treffer.length > 80 && <p className="hint">{treffer.length - 80} weitere, Suche eingrenzen.</p>}
