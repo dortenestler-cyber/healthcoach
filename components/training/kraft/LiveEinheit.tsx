@@ -410,7 +410,11 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   const beenden = async () => {
     if (!sb) return;
     stornierePausenPush();
-    const { error } = await sb.from("workouts").update({ ended_at: new Date().toISOString(), effort: anstrengung, note: notiz.trim() || null }).eq("id", workout.id);
+    // Abgehakte Karate-Einträge der Vorlage mitspeichern, damit sie nachträglich korrigierbar sind
+    const erledigtK = karate.map((k, i) => ({ k, i })).filter(({ k, i }) => karateOk.includes(i) && k.ref && k.art === "technik" && k.modus === "wdh").map(({ k }) => ({ ref: k.ref as string, name: k.name, reps: k.reps * Math.max(1, k.sets) }));
+    const basis = { ended_at: new Date().toISOString(), effort: anstrengung, note: notiz.trim() || null };
+    let { error } = await sb.from("workouts").update(erledigtK.length ? { ...basis, karate: erledigtK } : basis).eq("id", workout.id);
+    if (error && erledigtK.length && error.message.includes("karate")) ({ error } = await sb.from("workouts").update(basis).eq("id", workout.id));
     if (error) return setFehler("Einheit konnte nicht gespeichert werden: " + error.message);
     onEnde();
   };
