@@ -271,25 +271,6 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
       </ErfassenGruppe>
       {feat.zyklus && <Link href="/zyklus#perioden" className="settings-link">Frühere Perioden nachtragen <Icon name="weiter" size={14} /></Link>}
 
-      <ErfassenGruppe titel="Tag">
-        <DrinkSection key={"d" + day} day={day} />
-        <TrainingRow key={"t" + day} day={day} />
-        <ErfassenZeile
-          icon="ziel"
-          titel="Gewohnheiten"
-          text={influences.length ? influences.map((k) => habits.find((h) => h.key === k)?.label ?? k).join(", ") : "Nichts eingetragen"}
-          rechts={influences.length ? "weiter" : "leer"}
-          onClick={() => setBlatt2("gewohnheiten")}
-        />
-      </ErfassenGruppe>
-      <Link href="/einstellungen/gewohnheiten" className="settings-link">Gewohnheiten verwalten <Icon name="weiter" size={14} /></Link>
-
-      <ErfassenGruppe titel="Gesundheit">
-        <DayIntakes key={"i" + day} day={day} />
-        {feat.muskeln && <MuscleSection key={"m" + day} day={day} />}
-        <KrankRow />
-      </ErfassenGruppe>
-
       <BlutungBlatt
         open={blatt2 === "blutung"}
         onClose={() => setBlatt2(null)}
@@ -325,6 +306,25 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
         }
         right={
           <>
+      <ErfassenGruppe titel="Tag">
+        <DrinkSection key={"d" + day} day={day} />
+        <TrainingRow key={"t" + day} day={day} />
+        <ErfassenZeile
+          icon="ziel"
+          titel="Gewohnheiten"
+          text={influences.length ? influences.map((k) => habits.find((h) => h.key === k)?.label ?? k).join(", ") : "Nichts eingetragen"}
+          rechts={influences.length ? "weiter" : "leer"}
+          onClick={() => setBlatt2("gewohnheiten")}
+        />
+      </ErfassenGruppe>
+      <Link href="/einstellungen/gewohnheiten" className="settings-link">Gewohnheiten verwalten <Icon name="weiter" size={14} /></Link>
+
+      <ErfassenGruppe titel="Gesundheit">
+        <DayIntakes key={"i" + day} day={day} />
+        {feat.muskeln && <MuscleSection key={"m" + day} day={day} />}
+        <KrankRow />
+      </ErfassenGruppe>
+
       <Link href="/kalender?von=tagebuch" className="card card-link-row">
         <span className="stack">
           <span className="row-strong">Verlauf im Kalender</span>
