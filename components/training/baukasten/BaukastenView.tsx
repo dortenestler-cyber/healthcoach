@@ -394,6 +394,7 @@ export default function BaukastenView() {
     <DndContext sensors={sensors} collisionDetection={kollision} onDragStart={onStart} onDragMove={onMove} onDragEnd={onEnd} onDragCancel={() => { setAktiv(null); setZiel(null); }}>
       <Link href="/training/kraft" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Krafttraining</Link>
       <PageHead title="Plan bauen" tone="training" kalender="training" />
+      <div className="bk-seite">
       <div className="bk-kopf">
         <div className="bk-kopf-name">
           {tagName && <span className="eyebrow">{tagName}</span>}
@@ -442,6 +443,7 @@ export default function BaukastenView() {
           </SortableContext>
         </div>
         <Folgen minEinheit={eMin} minWoche={minWoche} plan={eLast} raster={raster} tage={woche.tage} tagWarnung={tagWarnung} gewTag={effTag} />
+      </div>
       </div>
 
       <DragOverlay dropAnimation={null}>{aktiv && <div className="bk-overlay"><b>{aktiv.titel}</b></div>}</DragOverlay>

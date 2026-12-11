@@ -27,7 +27,7 @@ function Tag({ iso, label, heute, gewaehlt, onWaehle, onPlus, balken, children }
   const d = useDroppable({ id: `d:${iso}` });
   return (
     <section ref={d.setNodeRef} className={`bk-woche-tag${d.isOver ? " ist-ziel" : ""}${heute ? " heute" : ""}${gewaehlt ? " gewaehlt" : ""}`} aria-label={`${label} ${kurz(iso)}`}>
-      <button type="button" className="bk-woche-kopf" onClick={onWaehle} aria-pressed={gewaehlt}><b>{label}</b><span>{kurz(iso)}{heute ? " · heute" : ""}</span></button>
+      <button type="button" className="bk-woche-kopf" onClick={onWaehle} aria-pressed={gewaehlt}><b>{label}</b><span>{heute ? "heute" : kurz(iso)}</span></button>
       {children}
       <button type="button" className="bk-woche-plus" aria-label={`Einheit am ${label} hinzufügen`} onClick={onPlus}><Icon name="plus" size={18} /></button>
       {balken > 0 && <div className="bk-woche-last" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.round(balken))}%` }} /></div>}

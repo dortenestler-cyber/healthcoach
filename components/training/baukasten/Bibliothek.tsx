@@ -57,14 +57,14 @@ export default function Bibliothek({ eintraege, geraete, onAdd, ziehbar, vorlage
         <Icon name="suche" size={18} />
         <input className="input" type="search" placeholder="Übung suchen" aria-label="Übung suchen" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <ChipWahl label="Art" optionen={optionen} gewaehlt={[filter]} onChange={(k) => setFilter(k[0] ?? "alle")} />
-      {filter !== "karate" && <details className="bk-mehr"><summary className="pill">{muskel ? MUSKELN[muskel] : "Muskelgruppe"}</summary><ChipWahl label="Muskelgruppe" optionen={Object.entries(MUSKELN).filter(([k]) => k !== "ganz").map(([k, l]) => ({ key: k, label: l }))} gewaehlt={muskel ? [muskel] : []} onChange={(k) => setMuskel(k[0] ?? null)} /></details>}
       {vTreffer.length > 0 && onVorlage && (
         <div className="bk-liste" aria-label="Vorlagen">
           <h3 className="bk-gruppe">Vorlagen</h3>
           {vTreffer.map((v) => <VorlagenKarte key={v.id} v={v} onOeffne={() => onVorlage(v.id)} ziehbar={ziehbar} />)}
         </div>
       )}
+      <ChipWahl label="Art" optionen={optionen} gewaehlt={[filter]} onChange={(k) => setFilter(k[0] ?? "alle")} />
+      {filter !== "karate" && <details className="bk-mehr"><summary className="pill">{muskel ? MUSKELN[muskel] : "Muskelgruppe"}</summary><ChipWahl label="Muskelgruppe" optionen={Object.entries(MUSKELN).filter(([k]) => k !== "ganz").map(([k, l]) => ({ key: k, label: l }))} gewaehlt={muskel ? [muskel] : []} onChange={(k) => setMuskel(k[0] ?? null)} /></details>}
       <div className="bk-liste">
         {vTreffer.length > 0 && <h3 className="bk-gruppe">Übungen</h3>}
         {treffer.slice(0, 80).map((e) => <Karte key={e.key} e={e} onAdd={onAdd} ziehbar={ziehbar} />)}
