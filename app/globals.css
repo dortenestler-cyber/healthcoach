@@ -4065,6 +4065,22 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
   .bk-woche-tag { min-height: 128px; }
   .bk-woche-text b { white-space: normal; }
 }
+
+/* Training › Übersicht neu: Heute-Karte und Aktionszeilen */
+.heute-karte { display: grid; gap: 12px; }
+.heute-einheit { display: grid; gap: 10px; }
+.heute-einheit + .heute-einheit { border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.heute-kopf { display: flex; gap: 14px; align-items: center; }
+.heute-text { display: grid; gap: 2px; min-width: 0; }
+.heute-name { font-size: var(--fs-head); line-height: 1.2; }
+.mini-koerper { flex: none; width: 52px; height: 108px; background: var(--fill); border-radius: var(--radius-tile); padding: 6px 4px; }
+.heute-icon { width: 52px; height: 52px; }
+.heute-knoepfe { display: flex; gap: 8px; }
+.heute-knoepfe .btn { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.heute-knoepfe .heute-mehr { flex: none; width: 44px; padding: 0; }
+.aktionen { padding-block: 4px; }
+.aktion-zeile { width: 100%; min-height: 56px; background: none; border: 0; border-top: 1px solid var(--line-soft); color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.aktion-zeile:first-child { border-top: 0; }
 .bk-woche-last { margin-top: auto; height: 5px; border-radius: 3px; background: var(--fill); overflow: hidden; }
 .bk-woche-last i { display: block; height: 100%; background: var(--training); }
 .bk-seite { container: bk / inline-size; }

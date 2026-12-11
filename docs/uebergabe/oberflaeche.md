@@ -1,6 +1,9 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Training planen im Tagesblatt (7.12., PR, keine Migration)
+- Neues Blatt `components/tag/PlanBlatt.tsx`: Sportart (Favoriten plus Katalog), Datum, Uhrzeit, Dauer, Kraft-Vorlage, Notiz; Anlegen und Bearbeiten, Löschen. Aufruf in `TagTraining.tsx` („+ Training planen“ ab heute, „Bearbeiten“ an geplanten Einheiten). Heute zeigt Uhrzeit und Dauer.
+- Grenze: je Tag und Sportart nur eine geplante Einheit (Unique in `planned_sessions`), mehr nur mit Migration. Nicht auf dem iPhone geprüft.
 ## Getränke nützlicher (11.12., Entwurfs-PR, beide Rollen in einer Sitzung)
 - `GetraenkeView`: Schnelltasten nach Gewohnheit (`quickKeys` in `lib/drinks.ts`: „Nochmal …“, dann häufigste der letzten 30 Tage), Zeile „Trainingstag +… · Hitze +…“ unter dem Stand, Koffein-Karte (nur ab 2 Koffein-Getränken oder nach 14 Uhr; mg je Tasse in `settings.data.koffein`, Balken bis 400 mg), Tageskreise antippen öffnet Blatt mit Menge je Getränk, Schnitt 7 Tage, Eintrag antippen öffnet Blatt (Getränk, Menge, Uhrzeit, Löschen). Hitze-Zuschlag in `useDrinks` (nur heute, `useWetter`, `settings.data.hitze`). Einstellungen › Wasser & Getränke: Hitze und Koffein.
 - Nicht auf dem iPhone geprüft, nur `tsc` und Build. Rückgängig-Meldung über den Tasten bewusst nicht angefasst (Sammlung „Kleine Änderungen“).
@@ -573,3 +576,9 @@ Sammelliste Runde 2 (Punkte 14–21) umgesetzt in PR #83, inklusive Teil A der D
 - Beendete Einheit: „Bearbeiten“ in der Liste (`kraft/Nachbearbeiten.tsx`), speichert sofort, Garmin-Verknüpfung bleibt.
 - Nicht auf dem iPhone geprüft, nur `tsc`, `npm run build`.
 
+
+## Trainingsseite neu (11.12., Entwurfs-PR #294, Konzept im Projektordner trainingsseite-neu/)
+- Training › Übersicht: `HeuteKarte` (geplant: Starten/Erledigt, Verschieben im Planen-Blatt, ⋯ Auslassen/Löschen, Körperfigur `MiniKoerper` aus den Muskeln der verknüpften Vorlage; erledigt mit Garmin-Zeile; leer: Einplanen/Eintragen), Wochenstreifen (Tipp öffnet das Tagesblatt als Blatt, `CalendarSection onTag`), Aktionszeilen, „Zuletzt“ (`AlleAktivitaeten kurz`), Sportarten ohne Zielstände. Verhältnis (`RatioCard`) steht jetzt in der Auswertung.
+- Mehrere Einheiten je Tag und Sportart: Migration `20261215090000_planned_sessions_mehrfach` entfernt `unique (user_id, day, sport, source)`. `zeilenSpeichern` (`lib/trainingsplan.ts`) legt fehlende Zeilen selbst an statt `upsert onConflict`, Sicherung (`lib/backup.ts`) nutzt `id`. Eine Garmin-Aktivität erfüllt höchstens eine geplante Einheit derselben Sportart.
+- Karate: „Erledigt“ abhaken, keine Grundschule öffnen (Entscheidung Nutzerin).
+- Offen: Coach-Satz auf der leeren Heute-Karte, Einheiten per Ziehen auf andere Tage, `TodayPlan` (Heute) kennt Mehrfach-Garmin-Zuordnung noch nicht. Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`.

@@ -40,6 +40,7 @@ export default function CalendarSection({
   woche = false,
   zeitraum = false,
   onChanged,
+  onTag,
 }: {
   data: Data | null;
   ebenen?: Ebene[];
@@ -50,6 +51,7 @@ export default function CalendarSection({
   woche?: boolean; // Wochenstreifen statt Monat (Training › Übersicht), mit Link zum zentralen Kalender
   zeitraum?: boolean; // mehrere Tage wählen (zentraler Kalender, Paket 6)
   onChanged?: () => void; // nach Eintragen im Zeitraum: Daten der Seite neu laden
+  onTag?: (day: string) => void; // Wochenstreifen: Tipp auf einen Tag öffnet das Tagesblatt außerhalb (kein eigenes Tagesblatt hier)
 }) {
   const today = isoDay();
   const [[first, last], setRange] = useState<readonly [string, string]>(() => (woche ? weekBounds(new Date()) : monthBounds(new Date())));
@@ -155,6 +157,20 @@ export default function CalendarSection({
       {error && <p className="alert" role="alert">{error}</p>}
 
       {/* Am Computer Kalender und Tagesblatt nebeneinander (TwoCol), auf dem iPhone untereinander */}
+      {woche && onTag ? (
+        <WochenStreifen
+          first={first}
+          today={today}
+          selected=""
+          punkte={punkte}
+          onPick={onTag}
+          onShift={(n) => {
+            const mo = new Date(first + "T12:00:00");
+            mo.setDate(mo.getDate() + 7 * n);
+            setRange(weekBounds(mo));
+          }}
+        />
+      ) : (
       <TwoCol
         left={
           woche ? (
@@ -231,6 +247,7 @@ export default function CalendarSection({
           )
         }
       />
+      )}
     </>
   );
 }
@@ -276,7 +293,7 @@ function WochenStreifen({ first, today, selected, punkte, onPick, onShift }: { f
           );
         })}
       </div>
-      <p className="meta">{erledigt} erledigt{geplant ? ` · ${geplant} geplant` : ""} · voller Punkt erledigt, leerer geplant</p>
+      <p className="meta">{erledigt} erledigt{geplant ? ` · ${geplant} geplant` : ""}</p>
     </section>
   );
 }
