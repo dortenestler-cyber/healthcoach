@@ -1,6 +1,14 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Baukasten am Computer: eine Seite (11.12., PR 296, keine Migration)
+- `/training/baukasten` ohne Reiter. Oben `WochenLeiste.tsx` (Tage als Ablage, Einheiten ziehbar, Tag oder Einheit wählen), darunter Bibliothek (Vorlagen oben, ziehbar auf einen Tag), Einheit, rechts `Folgen.tsx`. Ein DndContext in `BaukastenView.tsx`. Daten und Aktionen der Woche in `useWoche.ts` (aus der früheren `WochenAnsicht.tsx`, die entfällt).
+- Layout nach Breite des Inhalts (Container-Abfrage `bk` in `globals.css`): ab 760 px Bibliothek links, ab 1100 px dritte Spalte „Folgen“; darunter Wochenleiste als Reihe zum Wischen.
+- Einheit wählen lädt die verknüpfte Vorlage; „Speichern“ speichert die Vorlage und legt sie am gewählten Tag an, wenn dort noch keine Einheit mit ihr steht. Ungespeicherte Änderungen fragen vor dem Wechsel.
+- Folgen: Dauer, Woche geplant, Körperfigur (`MuskelKarte`, nur wenn die Einheit Kraft hat), Erholungsraster (`lib/wochenRaster.ts`: Last und müde je Muskel und Tag aus Vorlagen und den Krafteinheiten der letzten 14 Tage, ohne Zyklusdaten). Warnung, wenn eine Einheit auf einen noch müden Muskel fällt; der Entwurf im Editor zählt live.
+- Tastatur: Strg+S speichern, Strg+Z zurück, Strg+D duplizieren, Entf löschen, Alt+↑/↓ verschieben, `/` Suche, Esc. Mehrfachauswahl mit Strg/Umschalt+Klick (dann Supersatz, Duplizieren, Entfernen), Rechtsklick-Menü.
+- Wartet auf: Migration „mehrere Einheiten je Tag und Sportart“ (Thread Trainingsseite, PR 294); bis dahin scheitert ein zweites Anlegen derselben Sportart am selben Tag mit Fehlermeldung. Nur Maus im Browser geprüft (Beispieldaten), nicht auf iPad/iPhone; Wochenleiste unter 700 px ist eine Wischreihe.
+
 ## Figuren für alle übrigen Übungen (4.12., PR, keine Migration)
 - Neue Datei `lib/freiFiguren.ts`: 105 Figuren (Start und Ende, Haltungen nur einmal) für Körpergewicht, Kurzhantel, Langhantel, Kettlebell und die Karate-Kraftübungen. Zuordnung Name → Figur in `FREI_BILD` (mit `gerät|Name` für Abweichungen, z. B. Langhantel-Kniebeuge mit Stange im Nacken), eingebunden in `lib/uebungenKatalog.ts`. Gleiche Bewegungen teilen sich eine Figur.
 - Das Gewicht in der Hand wird je Gerät gezeichnet (Kettlebell, Kurzhantel als Punkt, Langhantel als Scheibe), Körpergewicht ohne. Neu in `Pose`: zweiter Arm (`e2`, `a2`, `bell2`) für Vorderansichten.
