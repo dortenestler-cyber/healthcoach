@@ -39,6 +39,8 @@ export default function CoachButton() {
 
   // Coach aus: Knopf nur noch auf der Coach-Seite selbst (zum Schließen)
   if (!on && !open) return null;
+  // Plan bauen am Handy: Der Knopf läge über den Zeilenknöpfen (Duplizieren, Entfernen)
+  if (!tablet && !open && pathname.startsWith("/training/baukasten")) return null;
   if (tablet && !open && ((wide && panel.docked) || (!wide && panel.overlay))) return null;
 
   return (

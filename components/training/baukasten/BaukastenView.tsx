@@ -7,6 +7,7 @@ import {
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageHead from "@/components/PageHead";
 import WochenLeiste from "@/components/training/baukasten/WochenLeiste";
@@ -96,6 +97,7 @@ export default function BaukastenView() {
   const [einheiten, setEinheiten] = useState<EinheitM[]>([]);
   const [e, setE] = useState<Entwurf>(leer());
   const [verlauf, setVerlauf] = useState<Entwurf[]>([]);
+  const router = useRouter();
   const [vorlageId, setVorlageId] = useState<string | null>(null);
   const [bibOffen, setBibOffen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
@@ -268,14 +270,14 @@ export default function BaukastenView() {
     }
   };
 
-  const speichern = async () => {
+  const speichern = async (): Promise<string | null> => {
     const sb = supabase();
-    if (!sb) return setMeldung("Nicht angemeldet.");
-    if (!e.items.length) return setMeldung("Noch nichts im Plan.");
+    if (!sb) { setMeldung("Nicht angemeldet."); return null; }
+    if (!e.items.length) { setMeldung("Noch nichts im Plan."); return null; }
     const items = zuItems(e);
     const name = e.name.trim() || "Meine Einheit";
     const res = vorlageId ? await sb.from("workout_templates").update({ name, items }).eq("id", vorlageId).select("id").single() : await sb.from("workout_templates").insert({ name, items }).select("id").single();
-    if (res.error) return setMeldung(res.error.message.includes("workout_templates") ? "Die Tabellen für das Krafttraining fehlen noch." : "Speichern fehlgeschlagen: " + res.error.message);
+    if (res.error) { setMeldung(res.error.message.includes("workout_templates") ? "Die Tabellen für das Krafttraining fehlen noch." : "Speichern fehlgeschlagen: " + res.error.message); return null; }
     const vid = (res.data as { id: string }).id;
     setVorlageId(vid);
     setGeaendert(false);
@@ -288,6 +290,13 @@ export default function BaukastenView() {
     }
     setMeldung(text);
     void woche.laden();
+    return vid;
+  };
+
+  // Starten: erst speichern (nur wenn nötig), dann das Krafttraining mit dieser Vorlage öffnen
+  const starten = async () => {
+    const vid = vorlageId && !geaendert ? vorlageId : await speichern();
+    if (vid) router.push(`/training/kraft?vorlage=${vid}`);
   };
 
   const bearb = e.items.find((x) => x.id === editId) ?? null;
@@ -404,7 +413,8 @@ export default function BaukastenView() {
           <button type="button" className="pill" onClick={zurueck} disabled={!verlauf.length}>↶ Rückgängig</button>
           <button type="button" className="pill" onClick={() => void woche.wieLetzte()}>Wie letzte Woche</button>
           <button type="button" className="pill" onClick={neu}>Neu</button>
-          <button type="button" className="btn" onClick={() => void speichern()}>Speichern</button>
+          <button type="button" className="pill" onClick={() => void speichern()}>Speichern</button>
+          <button type="button" className="btn" onClick={() => void starten()} disabled={!e.items.length}>Training starten</button>
         </div>
       </div>
       {msg && <p className="hint" role="status">{msg}</p>}
