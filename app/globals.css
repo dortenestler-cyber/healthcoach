@@ -4065,7 +4065,6 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
   .bk-woche-tag { min-height: 128px; }
   .bk-woche-text b { white-space: normal; }
 }
-<<<<<<< HEAD
 
 /* Training › Übersicht neu: Heute-Karte und Aktionszeilen */
 .heute-karte { display: grid; gap: 12px; }
@@ -4082,7 +4081,6 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .aktionen { padding-block: 4px; }
 .aktion-zeile { width: 100%; min-height: 56px; background: none; border: 0; border-top: 1px solid var(--line-soft); color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .aktion-zeile:first-child { border-top: 0; }
-=======
 .bk-woche-last { margin-top: auto; height: 5px; border-radius: 3px; background: var(--fill); overflow: hidden; }
 .bk-woche-last i { display: block; height: 100%; background: var(--training); }
 .bk-seite { container: bk / inline-size; }
@@ -4128,4 +4126,3 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .drink-time { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .drink-time input { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-tile); background: var(--fill); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; }
 .drink-day { display: flex; flex-direction: column; gap: 8px; }
->>>>>>> origin/main
