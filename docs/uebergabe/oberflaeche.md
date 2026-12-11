@@ -1,6 +1,10 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Getränke nützlicher (11.12., Entwurfs-PR, beide Rollen in einer Sitzung)
+- `GetraenkeView`: Schnelltasten nach Gewohnheit (`quickKeys` in `lib/drinks.ts`: „Nochmal …“, dann häufigste der letzten 30 Tage), Zeile „Trainingstag +… · Hitze +…“ unter dem Stand, Koffein-Karte (nur ab 2 Koffein-Getränken oder nach 14 Uhr; mg je Tasse in `settings.data.koffein`, Balken bis 400 mg), Tageskreise antippen öffnet Blatt mit Menge je Getränk, Schnitt 7 Tage, Eintrag antippen öffnet Blatt (Getränk, Menge, Uhrzeit, Löschen). Hitze-Zuschlag in `useDrinks` (nur heute, `useWetter`, `settings.data.hitze`). Einstellungen › Wasser & Getränke: Hitze und Koffein.
+- Nicht auf dem iPhone geprüft, nur `tsc` und Build. Rückgängig-Meldung über den Tasten bewusst nicht angefasst (Sammlung „Kleine Änderungen“).
+
 ## Baukasten am Computer: eine Seite (11.12., PR 296, keine Migration)
 - `/training/baukasten` ohne Reiter. Oben `WochenLeiste.tsx` (Tage als Ablage, Einheiten ziehbar, Tag oder Einheit wählen), darunter Bibliothek (Vorlagen oben, ziehbar auf einen Tag), Einheit, rechts `Folgen.tsx`. Ein DndContext in `BaukastenView.tsx`. Daten und Aktionen der Woche in `useWoche.ts` (aus der früheren `WochenAnsicht.tsx`, die entfällt).
 - Layout nach Breite des Inhalts (Container-Abfrage `bk` in `globals.css`): ab 760 px Bibliothek links, ab 1100 px dritte Spalte „Folgen“; darunter Wochenleiste als Reihe zum Wischen.

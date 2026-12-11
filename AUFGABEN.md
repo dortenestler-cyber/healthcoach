@@ -298,3 +298,4 @@ Enthält eine Migration und ändert die Funktionen `garmin-sync` und `watch`, de
 
 ### Training im Kalender erfassen (24.11.)
 - [x] PR #130 mergen (enthält die Migration `20261128110000_training_erfassen`: Dauer und Anstrengung, löscht offene Vorlage-Einheiten). Danach Claude Bescheid geben, Claude prüft den Lauf „Migrationen“. (24.11.: gemergt, Lauf grün)
+- [ ] Getränke mittags: Migration `20261215090000_getraenke_mittags.sql` ausführen und Funktion `push` neu ausrollen (Supabase).

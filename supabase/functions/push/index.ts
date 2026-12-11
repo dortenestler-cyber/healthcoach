@@ -22,6 +22,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { isSaturday, saunaHinweis } from "./sauna.ts";
 import { abrufHinweis, infektHinweis, koffeinHinweis, mitHinweis, periodeHinweis, schluesselHinweis, speichern, hinweisUrl } from "./hinweise.ts";
+import { mittagsText, trinkStand } from "./trinken.ts";
 import { tagesabschluss, tagesstart, trainingMessages } from "./nachrichten.ts";
 
 const cors = {
@@ -32,7 +33,7 @@ const cors = {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; remind_at: string; time_zone: string; checkin_reminder: boolean; last_sent_on: string | null; training_push?: boolean; show_values?: boolean; evening_push?: boolean; evening_at?: string; evening_sent_on?: string | null; drink_push?: boolean; drink_sent_at?: string | null; sauna_push?: boolean; sauna_sent_on?: string | null; pause_push?: boolean; warn_push?: boolean; periode_push?: boolean };
+type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; remind_at: string; time_zone: string; checkin_reminder: boolean; last_sent_on: string | null; training_push?: boolean; show_values?: boolean; evening_push?: boolean; evening_at?: string; evening_sent_on?: string | null; drink_push?: boolean; drink_sent_at?: string | null; drink_mid_push?: boolean; drink_mid_sent_on?: string | null; sauna_push?: boolean; sauna_sent_on?: string | null; pause_push?: boolean; warn_push?: boolean; periode_push?: boolean };
 
 function serviceKey(): string {
   const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -181,6 +182,16 @@ Deno.serve(async (req) => {
               const m = { title: ph.titel, body: ph.text, url: "/?hinweis=" + r.id };
               if (await send(admin, s, s.show_values === false ? { ...m, body: "Ein Hinweis zu deinem Zyklus wartet in der App." } : m)) sent++;
             }
+          }
+        }
+        // Getränke mittags: ab 13 Uhr einmal prüfen, unter der Hälfte des Ziels gibt es eine Mitteilung (bis 15 Uhr)
+        // Ohne die Spalte (Migration fehlt) nichts senden.
+        if ("drink_mid_sent_on" in s && s.drink_mid_push !== false && s.drink_mid_sent_on !== today && now >= "13:00" && now < "15:00") {
+          const stand = await trinkStand(admin, s.user_id, today);
+          if (stand) {
+            await admin.from("push_subscriptions").update({ drink_mid_sent_on: today }).eq("id", s.id);
+            const text = mittagsText(stand);
+            if (text && (await send(admin, s, { title: "Health Coach", body: s.show_values === false ? "Zeit für ein Glas Wasser." : text, url: "/getraenke" }))) sent++;
           }
         }
         // Getränke-Erinnerung: zwischen 8 und 20 Uhr, wenn seit 3 Stunden nichts getrunken oder erinnert wurde
