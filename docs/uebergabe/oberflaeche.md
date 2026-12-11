@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Training nachträglich bearbeiten (11.12., PR #300, beide Rollen in einer Sitzung)
+- `Nachbearbeiten.tsx` zum vollen Blatt ausgebaut: Tag und Zeiten, Sätze (ändern, +Satz, löschen), Übungen (hinzufügen, tauschen, entfernen, nach oben/unten, Supersatz), Karate-Zeilen der Vorlage, Anstrengung, Notiz, ganze Einheit löschen. Neu `Nachtragen.tsx` (aus Garmin-Aktivität ohne Log oder leer). `garminAbgleichen` jetzt in `lib/kraftGarmin.ts`.
+- Regeln: nachgetragene Sätze bekommen `done_at` = Ende der Einheit; „Karate geübt“ wird um die Differenz auf dem Tag der Einheit korrigiert (`karateSummen`/`karateDifferenz` in `lib/kraft.ts`); Zeit- oder Tagwechsel prüft Garmin neu (manuell Verbundenes bleibt, sonst „Trennen / Behalten“). Belastung kommt weiter nur aus Garmin.
+- Nicht auf dem iPhone und nicht mit echten Daten geprüft, nur `tsc` und Build. Wartet auf: Migration (`workouts.karate`).
+
 ## Training planen im Tagesblatt (7.12., PR, keine Migration)
 - Neues Blatt `components/tag/PlanBlatt.tsx`: Sportart (Favoriten plus Katalog), Datum, Uhrzeit, Dauer, Kraft-Vorlage, Notiz; Anlegen und Bearbeiten, Löschen. Aufruf in `TagTraining.tsx` („+ Training planen“ ab heute, „Bearbeiten“ an geplanten Einheiten). Heute zeigt Uhrzeit und Dauer.
 - Grenze: je Tag und Sportart nur eine geplante Einheit (Unique in `planned_sessions`), mehr nur mit Migration. Nicht auf dem iPhone geprüft.
