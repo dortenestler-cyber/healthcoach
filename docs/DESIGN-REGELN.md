@@ -1,0 +1,26 @@
+# Designregeln (fest)
+
+Diese Entscheidungen hat die Nutzerin getroffen. Jeder Umbau liest diese Datei vorher. Abweichen nur mit ausdrücklichem OK der Nutzerin, dann Datei und Tests im selben Pull Request anpassen. Ergänzend: `CLAUDE.md` (Abschnitt Design), `docs/farb-und-designkonzept.md`, `docs/design-konzept-dunkel.md`.
+
+## Fest verdrahtet (geprüft von `tests/design/`)
+- **Banner** (`components/ui/Toast.tsx`, Klasse `.toast`): alle Meldungen oben, unter der Statusleiste (Safe Area), mittig, in Sage-Glas. Direkt im `body` (Portal), nie in einer Karte: Glas-Karten verschieben `position: fixed`.
+- **Coach-Knopf** (`.coach-fab`): unten rechts, 56 px, 18 px vom rechten Rand, über der Tab-Leiste. Die Position steht nur an dieser einen Stelle in `app/globals.css`. Gemeinsame Positions-Stile nie ersetzen oder umbenennen, ohne `npm run test:design` zu laufen.
+- **Tab-Leiste** (`.tabbar`): unten, Heute · Training · + · Zyklus · Gesundheit.
+- **Wetterszene** (`Himmel`, `.wetter-bg`): steht auf allen Seiten hinter der App. Animiert nur auf Heute, Regentropfen Variante B (dezente Spuren). Ausnahme: Krafttraining-Logging mit ruhigem dunklem Hintergrund.
+- **Liquid Glass** auf Seiten mit Wetterhimmel (`--glass-*`), sonst volle Karten.
+
+## Gestaltung
+- Immer dunkel, nie hell. Farben und Abstände nur über Variablen in `app/globals.css`.
+- Auswahl und aktive Zustände in dezentem Schiefergrau, keine bunten Auswahlfarben.
+- Keine Ansichts-Auswahl-Chips (Kurve/Bereich/Monat): ein Zeitraum-Segment genügt.
+- Werte stehen untereinander, nicht nebeneinander gequetscht.
+- Blöcke nur einblenden, wenn sie gebraucht werden (Leerzustand statt leerer Karte).
+- Tap-Ziele mindestens 44 px, Kontrast mindestens AA.
+- Farben haben feste Bedeutung und stehen nie allein, immer mit Text.
+- Kleine Anpassungen gebündelt in einem Pull Request.
+
+## Schutz vor Ausrutschern
+1. `npm run test:design` baut die App und vergleicht Bildschirmfotos (iPhone-Format: Heute, Tagebuch, Training, Zyklus, Gesundheit, Banner) mit den Referenzbildern in `tests/design/referenz/`. Dazu Messungen der festen Positionen (`tests/design/regeln.spec.ts`).
+2. In GitHub läuft das bei jedem Pull Request (Workflow „Design-Test“). Rot heißt: nicht mergen.
+3. Daten sind erfunden (`tests/design/mock.ts`): Supabase antwortet leer, Zeit und Wetter stehen fest. Die Bilder zeigen daher Leerzustände; Layout, Banner, Coach-Knopf und Leiste sind geprüft, nicht Inhalte.
+4. Hat die Nutzerin eine Änderung am Aussehen gewollt: Referenzbilder erneuern (lokal `npm run test:design:neu`, oder in GitHub unter Actions › Design-Test › „Run workflow“ mit Haken „Referenzbilder erneuern“) und die neuen Bilder im selben Pull Request mitprüfen.
