@@ -9,6 +9,7 @@ import { loadSettings } from "@/lib/training";
 import { useToday } from "@/lib/refresh";
 import { shiftDay } from "@/lib/dates";
 import EditSheet from "@/components/ui/EditSheet";
+import Toast from "@/components/ui/Toast";
 import { amountText, DEFAULT_KOFFEIN, DEFAULT_WATER_GOAL, DRINK_LABEL, factorsFrom, fluidOf, fmtAmount, isLate, koffeinFrom, koffeinMg, KOFFEIN_GRENZE, quickKeys, timeOf, totals, type DrinkKind, type DrinkRow } from "@/lib/drinks";
 import { DRINK_EVENT, useDrinks } from "@/lib/useDrinks";
 
@@ -174,19 +175,7 @@ export default function GetraenkeView() {
         </div>
       </EditSheet>
       {removed && (
-        <div className="toast" role="status">
-          <span>Eintrag gelöscht</span>
-          <button
-            type="button"
-            className="toast-action"
-            onClick={() => {
-              d.restore(removed);
-              setRemoved(null);
-            }}
-          >
-            Rückgängig
-          </button>
-        </div>
+        <Toast text="Eintrag gelöscht" onUndo={() => { d.restore(removed); setRemoved(null); }} />
       )}
     </>
   );

@@ -3482,8 +3482,10 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .drink-ring-track { fill: none; stroke: var(--ring-track); stroke-width: 3.5; }
 .drink-ring { fill: none; stroke: var(--water); stroke-width: 3.5; stroke-linecap: round; }
 .nav-badge-water { background: var(--water); }
-.toast { position: fixed; z-index: 30; left: 16px; right: 16px; max-width: 448px; margin: 0 auto; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--radius-tile); background: var(--fill); color: var(--text); font-size: var(--fs-call); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
-.toast-action { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--water); font: inherit; font-weight: 600; cursor: pointer; }
+.toast { position: fixed; z-index: 60; left: 16px; right: 16px; max-width: 448px; margin: 0 auto; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 20px); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 20px; background: linear-gradient(135deg, rgba(143, 213, 176, 0.42), rgba(82, 183, 136, 0.28)), rgba(22, 26, 32, 0.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); color: var(--text); font-size: var(--fs-call); font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(143, 213, 176, 0.5); }
+.toast-text { display: flex; align-items: center; gap: 8px; }
+.toast-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--recovery-fg); }
+.toast-action { min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.16); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 @media (min-width: 768px) { .toast { bottom: 24px; } }
 
 /* Gewicht: Eingabeblatt mit großem Wert */
