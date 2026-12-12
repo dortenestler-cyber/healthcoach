@@ -18,8 +18,8 @@ export default function CoachButton() {
   const tablet = useTablet();
   const panel = useCoachPanel();
   const hidden = useHideOnScrollDown(!open);
-  // Zähler: offene Coach-Hinweise
-  const offen = useOpenHinweise().list.length;
+  // Zähler: noch nicht angesehene Coach-Hinweise
+  const offen = useOpenHinweise().list.filter((h) => !h.gelesen_am).length;
 
   const onClick = () => {
     // Ab 768 px öffnet der Knopf die Coach-Spalte bzw. das Fenster statt einer eigenen Seite
