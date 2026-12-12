@@ -8,8 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:design": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=test-key next build && playwright test",
-    "test:design:neu": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=test-key next build && playwright test --update-snapshots"
+    "test:design": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3100/__sb NEXT_PUBLIC_SUPABASE_ANON_KEY=test-key next build && playwright test",
+    "test:design:neu": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3100/__sb NEXT_PUBLIC_SUPABASE_ANON_KEY=test-key next build && playwright test --update-snapshots"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
