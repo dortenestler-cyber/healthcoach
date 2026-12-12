@@ -5,6 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import TabBar from "@/components/TabBar";
 import CoachButton from "@/components/CoachButton";
+import CoachBanner from "@/components/ui/CoachBanner";
 import CoachPanel from "@/components/CoachPanel";
 import SideNav from "@/components/SideNav";
 import SetupGate from "@/components/SetupGate";
@@ -55,6 +56,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         <CoachPanel />
       </div>
       <CoachButton />
+      <CoachBanner />
       <TabBar />
       <UsageTracker />
       </SetupGate>

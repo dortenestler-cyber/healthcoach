@@ -1,9 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { toastMeldet } from "@/lib/toastStatus";
 
 /** Banner unten, über der Tab-Leiste. Liegt direkt im body, damit Glas-Karten ihn nicht verschieben. */
 export default function Toast({ text, onUndo }: { text: string; onUndo: () => void }) {
+  useEffect(() => toastMeldet(), []);
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="toast" role="status">
