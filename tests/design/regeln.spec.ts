@@ -48,6 +48,29 @@ test("Banner: oben unter der Statusleiste, in Sage-Glas, mittig", async ({ page 
   await expect(toast).toHaveScreenshot("banner.png");
 });
 
+test("Coach-Banner: oben, mittig, Sage-Glas wie der Toast, Coach-Knopf bleibt", async ({ page }) => {
+  await vorbereiten(page);
+  await page.goto("/");
+  await page.locator(".tabbar").waitFor();
+  const vorher = (await page.locator(".coach-fab").boundingBox())!;
+  // Dieselbe Struktur wie components/ui/CoachBanner.tsx, direkt im body
+  await page.evaluate(() => {
+    const d = document.createElement("div");
+    d.className = "toast coach-banner";
+    d.setAttribute("role", "status");
+    d.innerHTML = '<div class="coach-banner-kopf"><span class="coach-banner-marke">C</span><span class="coach-banner-art">Coach · Training</span><span class="coach-banner-zeit">jetzt</span></div><div class="coach-banner-titel">Gutes Krafttraining</div><p class="coach-banner-text">Beispieltext</p><div class="coach-banner-knoepfe"><button class="toast-action">Später</button><button class="toast-action coach-banner-haupt">Ansehen</button></div>';
+    document.body.appendChild(d);
+  });
+  const banner = page.locator(".coach-banner");
+  const b = (await banner.boundingBox())!;
+  expect(b.y).toBeLessThanOrEqual(24);
+  expect(Math.round(b.x + b.width / 2)).toBe(page.viewportSize()!.width / 2);
+  expect(await banner.evaluate((e) => getComputedStyle(e).backdropFilter)).toContain("blur");
+  for (const k of await banner.locator("button").all()) expect((await k.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  const nachher = (await page.locator(".coach-fab").boundingBox())!;
+  expect(nachher).toEqual(vorher);
+});
+
 test("Tab-Leiste: Heute, Training, + in der Mitte, Zyklus, Gesundheit", async ({ page }) => {
   await vorbereiten(page);
   await page.goto("/");

@@ -4137,3 +4137,18 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .kraft-rot { color: var(--menstruation, #F28B8B); }
 .kraft-frage { display: flex; flex-direction: column; gap: 8px; background: var(--card-2); }
 .kraft-karate-zeile { grid-template-columns: 1fr 88px 90px; }
+
+/* Coach-Hinweis als Banner: baut auf .toast auf (Position und Glas nur dort) */
+.coach-banner { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 12px 12px 10px 14px; animation: coach-banner-ein 0.28s ease-out; touch-action: pan-x; }
+.coach-banner-warn { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px var(--warn), inset 4px 0 0 var(--warn); }
+.coach-banner-kopf { display: flex; align-items: center; gap: 8px; font-size: var(--fs-group); font-weight: 600; color: var(--text-2); }
+.coach-banner-warn .coach-banner-art { color: var(--warn); }
+.coach-banner-marke { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: var(--text); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.coach-banner-zeit { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+.coach-banner-titel { font-size: var(--fs-call); font-weight: 700; }
+.coach-banner-text { margin: 0; font-size: var(--fs-call); font-weight: 500; line-height: 1.35; }
+.coach-banner-knoepfe { display: flex; gap: 8px; margin-top: 4px; }
+.coach-banner-knoepfe .toast-action { flex: 1; }
+.toast-action.coach-banner-haupt { background: var(--text); color: var(--bg); }
+@keyframes coach-banner-ein { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .coach-banner { animation: none; } }

@@ -1,6 +1,10 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Coach-Banner (12.12., keine Migration)
+- `components/ui/CoachBanner.tsx` (in `AuthGate`): offene, ungelesene Hinweise aus `coach_hinweise` als Banner (Klassen `.toast .coach-banner`, Position und Glas nur in `.toast`). Ein Banner zur Zeit, Gesundheit zuerst und bleibt bis Tipp („Verstanden“ / „Mehr“), Training/Abend 6 s („Später“ / „Ansehen“), nach oben wischen schließt. Wartet, solange ein Toast läuft (`lib/toastStatus.ts`). Pro Sitzung nur einmal je Hinweis (sessionStorage). Zähler am Coach-Knopf bestand schon.
+- Nicht auf dem iPhone geprüft; Referenzbild für das Banner (`banner.png`) unverändert, neue Messung in `regeln.spec.ts`.
+
 ## Designschutz (12.12., PR 306, keine Migration)
 - `docs/DESIGN-REGELN.md`, Playwright in `tests/design/` (Bildvergleich + Messregeln, erfundene Daten), Workflow `design-test.yml` bei jedem PR, Referenzbilder per „Run workflow › erneuern“. Vor Umbauten Regeln lesen.
 
