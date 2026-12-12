@@ -23,4 +23,5 @@ Diese Entscheidungen hat die Nutzerin getroffen. Jeder Umbau liest diese Datei v
 1. `npm run test:design` baut die App und vergleicht Bildschirmfotos (iPhone-Format: Heute, Tagebuch, Training, Zyklus, Gesundheit, Banner) mit den Referenzbildern in `tests/design/referenz/`. Dazu Messungen der festen Positionen (`tests/design/regeln.spec.ts`).
 2. In GitHub läuft das bei jedem Pull Request (Workflow „Design-Test“). Rot heißt: nicht mergen.
 3. Daten sind erfunden (`tests/design/mock.ts`): Supabase antwortet leer, Zeit und Wetter stehen fest. Die Bilder zeigen daher Leerzustände; Layout, Banner, Coach-Knopf und Leiste sind geprüft, nicht Inhalte.
-4. Hat die Nutzerin eine Änderung am Aussehen gewollt: Referenzbilder erneuern (lokal `npm run test:design:neu`, oder in GitHub unter Actions › Design-Test › „Run workflow“ mit Haken „Referenzbilder erneuern“) und die neuen Bilder im selben Pull Request mitprüfen.
+4. Die Referenzbilder stammen aus GitHub (Linux). Lokal weichen Schrift und Kanten leicht ab, dann Bildvergleiche dort nicht beachten; die Messungen in `regeln.spec.ts` gelten überall.
+5. Hat die Nutzerin eine Änderung am Aussehen gewollt: Referenzbilder erneuern (in GitHub unter Actions › Design-Test › „Run workflow“ mit Haken „Referenzbilder erneuern“, der Lauf schreibt sie in den Zweig) und die neuen Bilder im selben Pull Request mitprüfen.

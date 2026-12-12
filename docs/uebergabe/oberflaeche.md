@@ -1,6 +1,9 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Designschutz (12.12., PR 306, keine Migration)
+- `docs/DESIGN-REGELN.md`, Playwright in `tests/design/` (Bildvergleich + Messregeln, erfundene Daten), Workflow `design-test.yml` bei jedem PR, Referenzbilder per „Run workflow › erneuern“. Vor Umbauten Regeln lesen.
+
 ## Banner (12.12.)
 - Neu `components/ui/Toast.tsx` (Portal in body, Sage-Glas, sitzt oben am Bildschirmrand (Safe Area)). Der alte Banner rutschte in Glas-Karten (backdrop-filter). Alle drei Stellen nutzen ihn (PlusFaecher, DrinkQuick, GetraenkeView).
 
