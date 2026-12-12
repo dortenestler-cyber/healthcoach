@@ -86,7 +86,7 @@ export default function CoachBanner() {
       aria-live="polite"
       onPointerDown={(e) => (start.current = e.clientY)}
       onPointerUp={(e) => {
-        if (start.current !== null && e.clientY - start.current < -30) schliessen(h, false);
+        if (start.current !== null && e.clientY - start.current < -30) schliessen(h, true);
         start.current = null;
       }}
       onPointerCancel={() => (start.current = null)}
