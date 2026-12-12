@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import EditSheet from "@/components/ui/EditSheet";
+import Toast from "@/components/ui/Toast";
 import { amountText, DRINK_LABEL, DRINK_PRESETS, fmtAmount, type DrinkKind, type DrinkRow, type QuickKey } from "@/lib/drinks";
 import type { useDrinks } from "@/lib/useDrinks";
 
@@ -101,19 +102,7 @@ export default function DrinkQuick({ drinks, compact = false, keys = DRINK_PRESE
         )}
       </EditSheet>
       {undo && (
-        <div className="toast" role="status">
-          <span>{undo.text}</span>
-          <button
-            type="button"
-            className="toast-action"
-            onClick={() => {
-              undo.run();
-              setUndo(null);
-            }}
-          >
-            Rückgängig
-          </button>
-        </div>
+        <Toast text={undo.text} onUndo={() => { undo.run(); setUndo(null); }} />
       )}
     </>
   );
