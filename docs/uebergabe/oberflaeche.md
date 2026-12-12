@@ -2,7 +2,7 @@
 Belegt: frei
 
 ## Banner (12.12.)
-- Neu `components/ui/Toast.tsx` (Portal in body, Sage-Glas, schwebt über der Tab-Leiste). Der alte Banner rutschte in Glas-Karten (backdrop-filter). Alle drei Stellen nutzen ihn (PlusFaecher, DrinkQuick, GetraenkeView).
+- Neu `components/ui/Toast.tsx` (Portal in body, Sage-Glas, sitzt oben am Bildschirmrand (Safe Area)). Der alte Banner rutschte in Glas-Karten (backdrop-filter). Alle drei Stellen nutzen ihn (PlusFaecher, DrinkQuick, GetraenkeView).
 
 ## Training nachträglich bearbeiten (11.12., PR #300, beide Rollen in einer Sitzung)
 - `Nachbearbeiten.tsx` zum vollen Blatt ausgebaut: Tag und Zeiten, Sätze (ändern, +Satz, löschen), Übungen (hinzufügen, tauschen, entfernen, nach oben/unten, Supersatz), Karate-Zeilen der Vorlage, Anstrengung, Notiz, ganze Einheit löschen. Neu `Nachtragen.tsx` (aus Garmin-Aktivität ohne Log oder leer). `garminAbgleichen` jetzt in `lib/kraftGarmin.ts`.
