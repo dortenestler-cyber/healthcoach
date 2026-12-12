@@ -23,3 +23,5 @@ supabase/.branches/
 lib/**/*.js
 components/**/*.js
 app/**/*.js
+test-results/
+playwright-report/

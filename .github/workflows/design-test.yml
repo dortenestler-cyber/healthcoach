@@ -1,0 +1,53 @@
+name: Design-Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      erneuern:
+        description: "Referenzbilder erneuern und in den Zweig schreiben"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: test-key
+
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Abhängigkeiten installieren
+        run: npm install --no-audit --no-fund
+      - name: Browser installieren
+        run: npx playwright install --with-deps chromium
+      - name: App bauen
+        run: npm run build
+      - name: Referenzbilder erneuern
+        if: ${{ inputs.erneuern }}
+        run: npx playwright test --update-snapshots --trace off
+      - name: Design prüfen
+        if: ${{ !inputs.erneuern }}
+        run: npx playwright test --trace off
+      - name: Bericht hochladen
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-bericht
+          path: |
+            playwright-report/
+            test-results/
+      - name: Neue Referenzbilder einchecken
+        if: ${{ inputs.erneuern }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add tests/design/referenz
+          git diff --cached --quiet || (git commit -m "Design-Test: Referenzbilder erneuert" && git push)
