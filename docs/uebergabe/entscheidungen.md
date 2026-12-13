@@ -121,3 +121,4 @@ Was schon in `CLAUDE.md` oder einem Konzept steht, gehört nicht hierher.
 2026-12-11 · OF · Nutzerin: Baukasten am Computer als eine Seite ohne Reiter: Wochenleiste immer sichtbar, Körperfigur nur bei Kraft, Erholung ohne Zyklusdaten, Tastatur und Mehrfachauswahl gleich dabei (PR #296) · Konzept im Projektordner baukasten-desktop/
 
 2026-12-11 · OF/DA · Nutzerin: Trainings nachträglich bearbeiten, gleich der volle Umfang (Sätze, Übungen, Zeiten, Karate, Garmin neu prüfen, nachtragen, Einheit löschen); Karate-Block der Vorlage per Migration in `workouts` · Konzept Projektordner `training-nachbearbeiten/`
+2026-12-13 · OF/DA · Nutzerin: Coach mit Gedächtnis und Ursachen-Erkennung, alles bauen (Warum-Karte, Morgen-Banner immer bei Grund, Reaktion beim Eintragen bei allen Arten nur mit eigenem Muster, Gedächtnis mit „Merk dir“ im Chat); Muster ab 5 Nächten, Zyklus wird mitgerechnet · Konzept `docs/konzept-coach-gedaechtnis.md`
