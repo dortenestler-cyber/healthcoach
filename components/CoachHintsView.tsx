@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import PageHead from "@/components/PageHead";
+import CoachReiter from "@/components/CoachReiter";
 import type { CoachHinweis } from "@/lib/hinweise";
 import { ART_LABEL } from "@/components/heute/HinweisKarte";
 
@@ -76,6 +77,7 @@ export default function CoachHintsView() {
   return (
     <>
       <PageHead title="Hinweise" sub={fresh ? `${fresh} neu seit deinem letzten Besuch` : undefined} />
+      <CoachReiter aktiv="/coach/hinweise" />
       {error && <p className="alert">{error}</p>}
       <div className="segmented segmented-tabs">
         <button type="button" aria-pressed={tab === "antworten"} onClick={() => setTab("antworten")}>Antworten</button>
