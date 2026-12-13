@@ -15,6 +15,7 @@ export type HinweisUrsache = {
   empfehlung?: string;
   warnung?: string;
   link?: { href: string; label: string };
+  muster?: string; // Zusammenhang hinter einem Ursachen-Hinweis, z. B. alkohol:hrv
 };
 
 export type CoachHinweis = {
@@ -62,6 +63,13 @@ export async function markDone(id: string): Promise<void> {
   const now = new Date().toISOString();
   await sb.from("coach_hinweise").update({ erledigt_am: now, gelesen_am: now }).eq("id", id);
   changed();
+}
+
+// Rückmeldung zum Hinweis (Ok, Stimmt nicht, Später); fehlt die Spalte noch (Migration), bleibt es ohne Wirkung
+export async function setReaktion(id: string, reaktion: "ok" | "stimmt_nicht" | "spaeter"): Promise<void> {
+  const sb = supabase();
+  if (!sb) return;
+  await sb.from("coach_hinweise").update({ reaktion }).eq("id", id);
 }
 
 // Nummer aus der Adresse (?hinweis=…), wenn die Mitteilung getippt wurde

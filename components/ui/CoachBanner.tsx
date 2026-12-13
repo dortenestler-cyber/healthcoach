@@ -7,11 +7,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { markDone, markRead, useOpenHinweise, type CoachHinweis } from "@/lib/hinweise";
+import { markDone, markRead, setReaktion, useOpenHinweise, type CoachHinweis } from "@/lib/hinweise";
+import { musterAblehnen } from "@/lib/coachGedaechtnis";
 import { useToastAktiv } from "@/lib/toastStatus";
 
-const LABEL: Record<string, string> = { training: "Training", sauna: "Sauna", abend: "Abend", koffein: "Koffein", infekt: "Gesundheit", warnung: "Gesundheit", periode: "Zyklus" };
+const LABEL: Record<string, string> = { training: "Training", sauna: "Sauna", abend: "Abend", koffein: "Koffein", infekt: "Gesundheit", warnung: "Gesundheit", periode: "Zyklus", ursache: "Warum", reaktion: "Eintrag" };
 const SEKUNDEN = 6;
+const SEKUNDEN_URSACHE = 9; // vier Zeilen Text brauchen länger
 const KEY = "hc_banner_gesehen";
 
 function gesehen(): Set<string> {
@@ -65,7 +67,7 @@ export default function CoachBanner() {
   // Training und Abend verschwinden nach 6 Sekunden; Gesundheit bleibt
   useEffect(() => {
     if (!sichtbar || !h || gesundheit) return;
-    const t = setTimeout(() => schliessen(h, true), SEKUNDEN * 1000);
+    const t = setTimeout(() => schliessen(h, true), (h.art === "ursache" ? SEKUNDEN_URSACHE : SEKUNDEN) * 1000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sichtbar, h?.id, gesundheit]);
@@ -76,6 +78,18 @@ export default function CoachBanner() {
   const ansehen = () => {
     schliessen(h, true);
     router.push(href);
+  };
+  const reaktion = h.art === "reaktion";
+  const ursache = h.art === "ursache";
+  const stimmtNicht = () => {
+    if (h.ursache?.muster) musterAblehnen(h.ursache.muster, h.text);
+    setReaktion(h.id, "stimmt_nicht");
+    markDone(h.id);
+    schliessen(h, false);
+  };
+  const ok = () => {
+    setReaktion(h.id, "ok");
+    schliessen(h, true);
   };
 
   return createPortal(
@@ -99,12 +113,23 @@ export default function CoachBanner() {
       <div className="coach-banner-titel">{h.titel}</div>
       <p className="coach-banner-text">{h.text}</p>
       <div className="coach-banner-knoepfe">
-        {gesundheit ? (
-          <button type="button" className="toast-action" onClick={() => { markDone(h.id); schliessen(h, false); }}>Verstanden</button>
+        {reaktion ? (
+          <>
+            <button type="button" className="toast-action" onClick={stimmtNicht}>Stimmt nicht</button>
+            <button type="button" className="toast-action coach-banner-haupt" onClick={ok}>Ok</button>
+          </>
         ) : (
-          <button type="button" className="toast-action" onClick={() => schliessen(h, true)}>Später</button>
+          <>
+            {gesundheit ? (
+              <button type="button" className="toast-action" onClick={() => { markDone(h.id); schliessen(h, false); }}>Verstanden</button>
+            ) : ursache ? (
+              <button type="button" className="toast-action" onClick={ok}>Verstanden</button>
+            ) : (
+              <button type="button" className="toast-action" onClick={() => schliessen(h, true)}>Später</button>
+            )}
+            <button type="button" className="toast-action coach-banner-haupt" onClick={ansehen}>{gesundheit ? "Mehr" : ursache ? "Warum?" : "Ansehen"}</button>
+          </>
         )}
-        <button type="button" className="toast-action coach-banner-haupt" onClick={ansehen}>{gesundheit ? "Mehr" : "Ansehen"}</button>
       </div>
     </div>,
     document.body,

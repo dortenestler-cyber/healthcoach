@@ -4152,3 +4152,31 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .toast-action.coach-banner-haupt { background: var(--text); color: var(--bg); }
 @keyframes coach-banner-ein { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .coach-banner { animation: none; } }
+
+/* Coach mit Gedächtnis (Konzept coach-gedaechtnis): Karte „Was gestern anders war“, Reiter und Gedächtnis-Liste */
+.ursachen { display: flex; flex-direction: column; gap: 12px; }
+.ursachen-titel { margin: 0; font-size: var(--fs-call); font-weight: 700; line-height: 1.3; color: var(--text); }
+.ursachen-balken { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; }
+.ursachen-zeile { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 10px; font-size: var(--fs-group); color: var(--text-2); }
+.ursachen-zeile i { display: block; height: 10px; border-radius: 5px; background: var(--sleep); }
+.ursachen-zeile b { color: var(--text); font-variant-numeric: tabular-nums; }
+.ursachen-liste { display: flex; flex-direction: column; }
+.ursachen-reihe { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px; border-top: 1px solid var(--line-soft); color: var(--text-2); font-size: var(--fs-call); }
+.ursachen-reihe:first-child { border-top: 0; }
+.ursachen-name { font-weight: 600; color: var(--text); }
+.ursachen-chip { margin-left: auto; padding: 3px 10px; border-radius: 10px; background: var(--fill); color: var(--muted); font-size: var(--fs-group); white-space: nowrap; }
+.ursachen-chip.wirkt { background: var(--warn-bg); color: var(--warn-fg); }
+.ursachen-chip.zyklus { background: var(--cycle-bg); color: var(--cycle-fg); }
+.ursachen-nein { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-group); text-decoration: underline; cursor: pointer; }
+.coach-reiter { display: flex; gap: 4px; padding: 3px; border-radius: 16px; background: var(--card); }
+.coach-reiter a { flex: 1; min-height: 44px; display: grid; place-items: center; border-radius: 13px; color: var(--muted); font-size: var(--fs-call); text-decoration: none; }
+.coach-reiter a[aria-current="page"] { background: var(--select-bg); color: var(--select-fg); }
+.gedaechtnis-liste { display: flex; flex-direction: column; gap: 10px; }
+.gedaechtnis-eintrag { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 20px; background: var(--card); color: var(--text-2); font-size: var(--fs-call); line-height: 1.35; }
+.gedaechtnis-kopf { display: flex; align-items: center; gap: 8px; font-size: var(--fs-group); color: var(--muted); }
+.gedaechtnis-art { padding: 2px 10px; border-radius: 10px; background: var(--fill); color: var(--text); }
+.gedaechtnis-art[data-art="muster"] { background: var(--recovery-bg); color: var(--recovery-fg); }
+.gedaechtnis-art[data-art="reaktion"] { background: var(--training-bg); color: var(--training-fg); }
+.gedaechtnis-art[data-art="versuch"] { background: var(--fill); color: var(--mobility); }
+.gedaechtnis-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
+.gedaechtnis-knoepfe button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); font: inherit; font-size: var(--fs-group); cursor: pointer; }

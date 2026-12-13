@@ -1,6 +1,11 @@
 # Übergabe · Daten (DA)
 Belegt: frei
 
+## Coach mit Gedächtnis (13.12., Entwurfs-PR, beide Rollen in einer Sitzung)
+- Migration `20261218090000_coach_gedaechtnis`: Tabelle `coach_gedaechtnis` (Art muster/reaktion/versuch/von_dir, Status aktiv/ruhend/abgelehnt, `ruhe_bis`, RLS), Spalte `coach_hinweise.reaktion` (ok/stimmt_nicht/spaeter). Ohne Migration bleibt die App heil (Gedächtnis leer, Reaktion ohne Wirkung).
+- Funktion `coach`: ein Absatz im Systemtext zu „Auffällig heute“ und „Gedächtnis“; der Inhalt kommt aus `lib/coachContext.ts` (Browser). `deno check` nicht gelaufen (Deno fehlt). Wartet auf: Merge, Läufe Migrationen und Funktionen.
+
+
 ## Karate-Block der Einheit (11.12., PR #300)
 - Migration `20261217090000_workouts_karate`: `workouts.karate jsonb` (Liste `{ref, name, reps}`), gefüllt beim Beenden einer Live-Einheit (Fallback ohne Spalte). Wartet auf: Merge und Lauf der Migrationen.
 

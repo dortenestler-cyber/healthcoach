@@ -11,6 +11,7 @@ import ExplainCard from "@/components/ui/ExplainCard";
 import DayCurveCard from "@/components/heute/DayCurveCard";
 import LoadCard from "@/components/heute/LoadCard";
 import SleepCard from "@/components/heute/SleepCard";
+import UrsachenKarte from "@/components/heute/UrsachenKarte";
 import EnergyCard from "@/components/heute/EnergyCard";
 import { countInRange, positionIn } from "@/lib/baseline";
 import { energyDay } from "@/lib/energie";
@@ -131,6 +132,8 @@ function ReadinessDetail({ day, data, rule, showGarmin }: { day: string; data: D
         ))}
       </div>
 
+      <UrsachenKarte data={data} day={day} werte={["hrv", "ruhepuls"]} />
+
       <section className="card detail-card">
         <FactorList rows={factors} legend={LEGEND_30} />
       </section>
@@ -203,6 +206,8 @@ function SleepDetail({ day, data }: { day: string; data: Data }) {
           <p>In mehreren Nächten fiel der Sauerstoff im Schlaf unter 88 %. Lass das ärztlich abklären.</p>
         </section>
       )}
+
+      <UrsachenKarte data={data} day={day} werte={["schlaf"]} />
 
       <section className="card">
         <span className="eyebrow">Schlafbedarf heute Nacht</span>

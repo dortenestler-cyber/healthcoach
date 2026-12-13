@@ -1,6 +1,12 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Coach mit Gedächtnis (13.12., Entwurfs-PR, beide Rollen in einer Sitzung)
+- `lib/ursachen.ts` (reine Rechnung: Abweichung vom Bereich, Gründe vom Vortag mit Stufe wirkt / zu früh / kein Unterschied, Vergleich innerhalb derselben Zyklusphase, ab 5 Nächten, Test in Standardfehlern), `components/heute/UrsachenKarte.tsx` (Detailseiten Schlaf und Readiness), `components/ui/CoachUrsachen.tsx` (in `AuthGate`, legt Hinweise `ursache` und `reaktion` in `coach_hinweise` ab, Banner zeigt sie; „Stimmt nicht“ und „Ok“ in `CoachBanner`), `lib/coachEintrag.ts` (Ereignis nach Eintrag in Tagebuch und Getränken), `lib/coachGedaechtnis.ts`, Seite `/coach/gedaechtnis` mit `CoachReiter` (Chat · Hinweise · Gedächtnis), „Merk dir: …“ im Chat, Gedächtnis und „Auffällig heute“ in `lib/coachContext.ts`.
+- Nicht gebaut: Menge („2 Gläser“) im Banner (Mengen stehen nicht in den Auswertungsdaten), „dreimal weggewischt → seltener“, Schluss am nächsten Morgen („Nacht war wie erwartet“), Versuche (nur Anzeige). Nicht auf dem iPhone geprüft; Design-Test: dieselben 6 Bildvergleiche scheitern hier auch auf `main` (Schrift in dieser Umgebung), CI entscheidet.
+- Wartet auf: Merge, Migration und Funktion `coach` (siehe AUFGABEN.md).
+
+
 ## Coach-Banner (12.12., keine Migration)
 - `components/ui/CoachBanner.tsx` (in `AuthGate`): offene, ungelesene Hinweise aus `coach_hinweise` als Banner (Klassen `.toast .coach-banner`, Position und Glas nur in `.toast`). Ein Banner zur Zeit, Gesundheit zuerst und bleibt bis Tipp („Verstanden“ / „Mehr“), Training/Abend 6 s („Später“ / „Ansehen“), nach oben wischen schließt. Wartet, solange ein Toast läuft (`lib/toastStatus.ts`). Pro Sitzung nur einmal je Hinweis (sessionStorage). Zähler am Coach-Knopf bestand schon.
 - Nicht auf dem iPhone geprüft; Referenzbild für das Banner (`banner.png`) unverändert, neue Messung in `regeln.spec.ts`.

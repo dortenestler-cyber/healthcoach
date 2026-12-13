@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { meldeEintrag } from "@/lib/coachEintrag";
 import { atFor } from "@/lib/intakes";
 import { loadSettings } from "@/lib/training";
 import { useWetter } from "@/lib/wetter";
@@ -58,6 +59,9 @@ export function useDrinks(day: string) {
     const { data, error: e } = await sb.from("drink_log").insert({ at, day, kind, amount, source: "app" }).select("id").single();
     setError(e ? "Das hat nicht geklappt: " + e.message : "");
     await changed();
+    // Alkohol und Kaffee nach 14 Uhr: der Coach prüft, ob es dazu ein eigenes Muster gibt
+    if (!e && kind === "alkohol") meldeEintrag("alkohol", day);
+    if (!e && kind === "kaffee" && Number((time ?? clockNow()).slice(0, 2)) >= 14) meldeEintrag("koffein_nach_14", day);
     return (data as { id: string } | null)?.id ?? null;
   };
   const remove = async (id: string) => {
@@ -114,3 +118,5 @@ export function useDrinkBadge(): number {
   }, []);
   return fluid;
 }
+
+const clockNow = () => new Date().toTimeString().slice(0, 5);

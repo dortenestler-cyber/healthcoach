@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import TabBar from "@/components/TabBar";
 import CoachButton from "@/components/CoachButton";
 import CoachBanner from "@/components/ui/CoachBanner";
+import CoachUrsachen from "@/components/ui/CoachUrsachen";
 import CoachPanel from "@/components/CoachPanel";
 import SideNav from "@/components/SideNav";
 import SetupGate from "@/components/SetupGate";
@@ -57,6 +58,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       </div>
       <CoachButton />
       <CoachBanner />
+      <CoachUrsachen />
       <TabBar />
       <UsageTracker />
       </SetupGate>
