@@ -159,11 +159,11 @@ export default function ZeitraumLeiste({ von, bis, today, data, onDone, onCancel
       </EditSheet>
 
       <EditSheet title={`Krank · ${bis < today ? zeitraumText(von, bis) : `seit ${kurz(von)}`}`} open={aktion === "krank"} onClose={schliessen} onSave={speichern} saving={busy} error={error} saveLabel="Eintragen" canSave={!!krank}>
-        <ChipWahl label="Krankheit" optionen={ILLNESSES.map((i) => ({ key: i.key, label: i.label }))} gewaehlt={krank ? [krank] : []} onChange={(g) => g[0] && setKrank(g[0])} />
+        <ChipWahl label="Krankheit" optionen={ILLNESSES.map((i) => ({ key: i.key, label: i.label }))} gewaehlt={krank ? [krank] : []} onChange={(g) => setKrank(g[0] ?? null)} />
       </EditSheet>
 
       <EditSheet title={`Gewohnheit · ${zeitraumText(von, bis)}`} open={aktion === "gewohnheit"} onClose={schliessen} onSave={speichern} saving={busy} error={error} saveLabel="Eintragen" canSave={!!habit}>
-        <ChipWahl label="Gewohnheit" optionen={habits.map((h) => ({ key: h.key, label: h.label }))} gewaehlt={habit ? [habit] : []} onChange={(g) => g[0] && setHabit(g[0])} />
+        <ChipWahl label="Gewohnheit" optionen={habits.map((h) => ({ key: h.key, label: h.label }))} gewaehlt={habit ? [habit] : []} onChange={(g) => setHabit(g[0] ?? null)} />
       </EditSheet>
 
       <EditSheet title={`Vergleichen · ${zeitraumText(von, bis)}`} open={aktion === "vergleich"} onClose={schliessen} instant>
