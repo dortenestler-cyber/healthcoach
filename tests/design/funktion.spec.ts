@@ -36,3 +36,17 @@ test("Training einplanen und wieder löschen", async ({ page }) => {
   await page.getByRole("button", { name: "Löschen" }).first().click();
   await expect.poll(() => db.rows("planned_sessions").length).toBe(0);
 });
+
+test("Kalender: Termin anlegen", async ({ page }) => {
+  const db = new Db();
+  await vorbereiten(page, db);
+  await page.goto("/kalender");
+  await page.getByRole("button", { name: /^12\. Dezember/ }).waitFor();
+
+  // Termin am gewählten Tag
+  await page.getByRole("button", { name: "Termin hinzufügen" }).click();
+  await page.getByLabel("Titel").fill("Blutabnahme");
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect.poll(() => db.rows("kalender_termine").length).toBe(1);
+  expect(db.rows("kalender_termine")[0]).toMatchObject({ day: "2026-12-12", titel: "Blutabnahme" });
+});

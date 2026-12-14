@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import TagTraining from "@/components/tag/TagTraining";
+import TagTermine from "@/components/tag/TagTermine";
 import { supabase } from "@/lib/supabase";
 import { isoDay, longDate } from "@/lib/dates";
 import { loadActivityOverrides, withOverrides, type Activity } from "@/lib/garmin";
@@ -46,7 +47,7 @@ const covers = (s: Span, day: string) => s.started_on <= day && (s.ended_on === 
 type Tile = { key: string; label: string; value: string; word: string; href: string };
 
 // kompakt: ohne Kacheln „Auf einen Blick“ (zentraler Kalender, Konzept docs/konzept-einfach.md)
-export default function Tagesblatt({ day, data, onChanged, intro, bare = false, kompakt = false }: { day: string; data: Data | null; onChanged?: () => void; intro?: ReactNode; bare?: boolean; kompakt?: boolean }) {
+export default function Tagesblatt({ day, data, onChanged, intro, bare = false, kompakt = false, termine = false }: { day: string; data: Data | null; onChanged?: () => void; intro?: ReactNode; bare?: boolean; kompakt?: boolean; termine?: boolean }) {
   const [extra, setExtra] = useState<DayExtra | null>(null);
 
   const load = useCallback(async () => {
@@ -157,6 +158,8 @@ export default function Tagesblatt({ day, data, onChanged, intro, bare = false, 
         {intro}
         {extra ? <TagTraining day={day} sessions={extra.sessions} acts={extra.acts} illness={extra.illness} injuries={extra.injuries} onChanged={changed} /> : <p className="meta">Lädt …</p>}
       </div>
+
+      {termine && <TagTermine day={day} onChanged={changed} />}
 
       {special.length > 0 && (
         <div className="tag-sec">

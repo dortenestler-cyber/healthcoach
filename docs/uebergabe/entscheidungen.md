@@ -122,3 +122,5 @@ Was schon in `CLAUDE.md` oder einem Konzept steht, gehört nicht hierher.
 
 2026-12-11 · OF/DA · Nutzerin: Trainings nachträglich bearbeiten, gleich der volle Umfang (Sätze, Übungen, Zeiten, Karate, Garmin neu prüfen, nachtragen, Einheit löschen); Karate-Block der Vorlage per Migration in `workouts` · Konzept Projektordner `training-nachbearbeiten/`
 2026-12-13 · OF/DA · Nutzerin: Coach mit Gedächtnis und Ursachen-Erkennung, alles bauen (Warum-Karte, Morgen-Banner immer bei Grund, Reaktion beim Eintragen bei allen Arten nur mit eigenem Muster, Gedächtnis mit „Merk dir“ im Chat); Muster ab 5 Nächten, Zyklus wird mitgerechnet · Konzept `docs/konzept-coach-gedaechtnis.md`
+
+2026-12-14 · OF/DA · Nutzerin: Kalender wird Vorausschau (feste Zeichen statt Chips, Als Nächstes, Hinweise, eigene Termine mit Migration, Periode im Abo, Periodenhinweis nur aus eigenen Daten, Rückblick nur im Tagesblatt) · Konzept `kalender-neu/`
