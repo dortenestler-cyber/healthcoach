@@ -1,5 +1,5 @@
 # Übergabe · Oberfläche (OF)
-Belegt: frei
+Belegt: Kalender neu (14.12., Sitzung dieses Threads, Entwurfs-PR)
 
 ## Coach mit Gedächtnis (13.12., Entwurfs-PR, beide Rollen in einer Sitzung)
 - `lib/ursachen.ts` (reine Rechnung: Abweichung vom Bereich, Gründe vom Vortag mit Stufe wirkt / zu früh / kein Unterschied, Vergleich innerhalb derselben Zyklusphase, ab 5 Nächten, Test in Standardfehlern), `components/heute/UrsachenKarte.tsx` (Detailseiten Schlaf und Readiness), `components/ui/CoachUrsachen.tsx` (in `AuthGate`, legt Hinweise `ursache` und `reaktion` in `coach_hinweise` ab, Banner zeigt sie; „Stimmt nicht“ und „Ok“ in `CoachBanner`), `lib/coachEintrag.ts` (Ereignis nach Eintrag in Tagebuch und Getränken), `lib/coachGedaechtnis.ts`, Seite `/coach/gedaechtnis` mit `CoachReiter` (Chat · Hinweise · Gedächtnis), „Merk dir: …“ im Chat, Gedächtnis und „Auffällig heute“ in `lib/coachContext.ts`.
