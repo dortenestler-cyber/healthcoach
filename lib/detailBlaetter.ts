@@ -5,7 +5,7 @@ import { sleepScore } from "@/lib/schlaf";
 import { stressDay } from "@/lib/stress";
 import { dayIntensity } from "@/lib/trainingLoad";
 import { isoDay, shiftDay } from "@/lib/dates";
-import type { Blatt } from "@/components/ui/MiniRosette";
+import type { Blatt } from "@/components/ui/WertKopf";
 import type { DetailKey } from "@/lib/heuteDetails";
 
 export const BLATT_TAGE = 28;

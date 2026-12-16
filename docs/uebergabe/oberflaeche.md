@@ -1,4 +1,10 @@
 # Übergabe · Oberfläche (OF)
+
+## Statt Rosette: Heute als Kacheln, Detailseiten mit Säulen (16.12., Entwurfs-PR, keine Migration)
+- Heute: `HeuteKacheln.tsx` ersetzt Rosette und „Dein Tag“-Rondell (`RingRow` entfällt): Readiness-Karte mit 7-Tage-Linie, Kacheln je Wert (Zyklus, Energie, Schlaf, Belastung, Stress), Intensität als Balken. Der Satz darunter gehört immer zur Readiness.
+- Detailseiten: `WertKopf.tsx` (große Zahl, Wort, 28 Säulen, Tipp wählt den Tag) ersetzt `MiniRosette` in `DetailKopf`, `MesswertKopf` und `HabitDetail`. Belastung: Zahl plus `BelastungKurve.tsx` (Kurve über den Tag mit Zielband, Rechnung in `lib/belastungVerlauf.ts`: Training nach Einheitszeit, Alltag nach Schritten je Stunde, Form geschätzt, Ende = Tageswert).
+- Unverändert: Zyklus-Rosette und Jahresring, Einnahmen-Rosette (Dodo hat dazu nichts gesagt).
+- Wartet auf: Referenzbilder erneuern (Workflow „Design-Test“ › Run workflow › erneuern), Prüfung auf dem iPhone.
 Belegt: frei
 
 ## Coach mit Gedächtnis (13.12., Entwurfs-PR, beide Rollen in einer Sitzung)
