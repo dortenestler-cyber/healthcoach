@@ -3946,9 +3946,12 @@ button.plan-zelle { cursor: pointer; }
 .kraft-karate { border: 1.5px solid var(--sport-karate); background: var(--training-bg); }
 .kraft-karate h2 { color: var(--sport-karate); }
 .kraft-karate-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.kraft-karate-haken, .kraft-karate-name, .kraft-karate-wert { border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; min-height: 44px; }
+.kraft-karate-wert { text-align: right; padding-left: 8px; color: var(--muted); }
+.kraft-karate-anpassen { display: grid; gap: 8px; padding: 8px 0 12px; }
 .kraft-karate-zeile b { display: block; font-weight: 600; }
 .kraft-karate-zeile small { color: var(--muted); font-size: var(--fs-small); }
-.kraft-karate-zeile[aria-pressed="true"] b { color: var(--muted); text-decoration: line-through; }
+.kraft-karate-name[aria-pressed="true"] b { color: var(--muted); text-decoration: line-through; }
 .kraft-typ { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; }
 .kraft-typ:not([data-typ="normal"]) { background: var(--training-bg); color: var(--training-fg); font-weight: 700; }
 .kraft-notiz { display: block; width: 100%; text-align: left; border: 0; background: var(--card-2); color: var(--text-2); border-radius: var(--radius-control); padding: 10px 12px; font: inherit; font-size: 14px; min-height: 44px; }
@@ -4136,7 +4139,7 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .kraft-menue { flex-wrap: wrap; }
 .kraft-rot { color: var(--menstruation, #F28B8B); }
 .kraft-frage { display: flex; flex-direction: column; gap: 8px; background: var(--card-2); }
-.kraft-karate-zeile { grid-template-columns: 1fr 88px 90px; }
+.kraft-karate-zeile { grid-template-columns: 44px minmax(0, 1fr) auto; }
 
 /* Coach-Hinweis als Banner: baut auf .toast auf (Position und Glas nur dort) */
 .coach-banner { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 12px 12px 10px 14px; animation: coach-banner-ein 0.28s ease-out; touch-action: pan-x; }
