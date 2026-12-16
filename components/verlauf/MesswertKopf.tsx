@@ -1,6 +1,6 @@
 "use client";
 
-import MiniRosette from "@/components/ui/MiniRosette";
+import WertKopf from "@/components/ui/WertKopf";
 import { metricBaseline, positionIn } from "@/lib/baseline";
 import { bereichWort } from "@/lib/einordnung";
 import { METRICS, type Daily, type MetricKey } from "@/lib/garmin";
@@ -10,8 +10,8 @@ import type { Tone } from "@/components/charts/scale";
 
 const TAGE = 28;
 
-// Kopf der Messwert-Seiten (HRV, Ruhepuls …, Vorlage Detailseiten): Mini-Rosette mit dem letzten Wert und seiner Einordnung zum Bereich,
-// ein Blatt je Tag der letzten 28 Tage (Länge und Helligkeit: wo der Wert zwischen kleinstem und größtem der letzten 90 Tage liegt).
+// Kopf der Messwert-Seiten (HRV, Ruhepuls …, Vorlage Detailseiten): große Zahl mit dem letzten Wert und seiner Einordnung zum Bereich,
+// eine Säule je Tag der letzten 28 Tage (Länge und Helligkeit: wo der Wert zwischen kleinstem und größtem der letzten 90 Tage liegt).
 export default function MesswertKopf({ metric, rows, diary, sick, today, tone }: { metric: MetricKey; rows: Daily[]; diary: Diary[]; sick: Set<string>; today: string; tone: Tone }) {
   const m = METRICS[metric];
   const byDay = new Map(rows.map((r) => [r.day, r]));
@@ -36,7 +36,7 @@ export default function MesswertKopf({ metric, rows, diary, sick, today, tone }:
   const ring = v === null ? 0 : norm(v) ?? 0;
   return (
     <div className="detail-hero">
-      <MiniRosette tone={tone} blaetter={blaetter} gewaehlt={lastDay} value={ring} center={v === null ? "–" : m.fmt(v)} caption={word} label={`${m.label}: ${v === null ? "kein Wert" : m.fmt(v)}, ${word}`} />
+      <WertKopf tone={tone} blaetter={blaetter} gewaehlt={lastDay} value={ring} center={v === null ? "–" : m.fmt(v)} caption={word} label={`${m.label}: ${v === null ? "kein Wert" : m.fmt(v)}, ${word}`} />
     </div>
   );
 }

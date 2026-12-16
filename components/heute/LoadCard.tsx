@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HalfGauge } from "@/components/charts";
-import DetailKopf from "@/components/heute/DetailKopf";
+import BelastungKurve from "@/components/heute/BelastungKurve";
+import WertKopf from "@/components/ui/WertKopf";
 import ExplainCard from "@/components/ui/ExplainCard";
 import { clock } from "@/lib/dates";
 import { gross, zielWort } from "@/lib/einordnung";
@@ -11,7 +12,7 @@ import { dayIntensity } from "@/lib/trainingLoad";
 // Belastung heute als Halbbogen mit Zielbereich, Kacheln und Erklärkarte (Konzept dunkel 2, Muster 2 und 3).
 // Training kräftig, Alltag hell (Konzept Korridore und Alltagslast, Teil B).
 // Steht auf der Seite Tagesziel; auf Heute gibt es nur die Kurzzeile in „Heute steht an“.
-export default function LoadCard({ day, data, target: t, hero = false }: { day: string; data: Data; target: Target; hero?: boolean }) {
+export default function LoadCard({ day, data, target: t, hero = false, nowMinute = 24 * 60 - 1 }: { day: string; data: Data; target: Target; hero?: boolean; nowMinute?: number }) {
   const dl = dayLoad(day, data.daily, data.acts);
   const load = dl.pct;
   const first = firstAlltagDay(data.daily);
@@ -38,7 +39,11 @@ export default function LoadCard({ day, data, target: t, hero = false }: { day: 
   return (
     <>
     {hero && (
-      <DetailKopf k="belastung" day={day} data={data} tone="training" value={load / 100} center={loadLabel(dl)} caption={word} label={`Belastung ${load} Prozent${dl.pctAlltag ? `, davon Alltag ${dl.pctAlltag} Prozent` : ""}, ${word}${t.pause ? "" : `, Ziel ${t.lo} bis ${t.hi} Prozent`}`} meta={`${t.pause ? "Heute Pause" : `Ziel heute ${t.lo}–${t.hi} %`}${synced ? ` · Stand ${clock(new Date(synced))}` : ""}`} />
+      <>
+        <WertKopf tone="training" blaetter={[]} gewaehlt={day} center={loadLabel(dl)} caption={word} label={`Belastung ${load} Prozent${dl.pctAlltag ? `, davon Alltag ${dl.pctAlltag} Prozent` : ""}, ${word}${t.pause ? "" : `, Ziel ${t.lo} bis ${t.hi} Prozent`}`} />
+        <p className="gauge-meta detail-center">{`${t.pause ? "Heute Pause" : `Ziel heute ${t.lo}–${t.hi} %`}${synced ? ` · Stand ${clock(new Date(synced))}` : ""}`}</p>
+        <BelastungKurve day={day} data={data} target={t} nowMinute={nowMinute} />
+      </>
     )}
     {hero && explain}
     <section className="card">

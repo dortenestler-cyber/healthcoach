@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { DivergingBars, LineBand } from "@/components/charts";
 import DetailTitel from "@/components/heute/DetailTitel";
-import MiniRosette from "@/components/ui/MiniRosette";
+import WertKopf from "@/components/ui/WertKopf";
 import ExplainCard from "@/components/ui/ExplainCard";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
@@ -127,7 +127,7 @@ export default function HabitDetail({ habitKey }: { habitKey: string }) {
       {data && f && (
         <>
           <div className="detail-hero">
-            <MiniRosette
+            <WertKopf
               tone="neutral"
               blaetter={Array.from({ length: 28 }, (_, i) => {
                 const d = addDays(today, i - 27);

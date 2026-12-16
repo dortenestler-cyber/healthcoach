@@ -3604,12 +3604,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 
 /* Heute: Kopf unter der Rosette (ohne Gruß, ohne Farbverlauf) */
 
-/* Detailseiten (Vorlage Detailseiten): Mini-Rosette, Datum mit ‹ ›, Satz ohne Kasten, Kacheln in einer Karte */
-.mini-rosette { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
-.mini-rosette-linie { stroke: var(--c, var(--text-2)); }
-.mini-rosette-punkt { fill: var(--line); }
-.mini-rosette-blatt { cursor: pointer; }
-.mini-rosette-zahl { fill: var(--text); font-size: 46px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* Detailseiten (Vorlage Detailseiten): große Zahl mit Säulen, Datum mit ‹ ›, Satz ohne Kasten, Kacheln in einer Karte */
 .detail-day-nav { display: flex; justify-content: center; align-items: center; gap: 4px; }
 .detail-day-step { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); text-decoration: none; font-size: 22px; }
 .explain.explain-plain { border: 0; background: none; padding: 0 8px; text-align: center; align-items: center; }
@@ -3639,7 +3634,6 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .koerper-karte .body-map { flex: none; }
 .koerper-karte .stack { flex: 1; min-width: 0; }
 .spot-link { display: block; }
-.mini-rosette { display: flex; justify-content: center; }
 .gz-titel { font-size: var(--fs-group); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); margin: 8px 4px 0; }
 .gz-satz { text-align: center; font-size: var(--fs-head); padding: 0 12px; margin: 0; }
 
@@ -4183,3 +4177,51 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .gedaechtnis-art[data-art="versuch"] { background: var(--fill); color: var(--mobility); }
 .gedaechtnis-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
 .gedaechtnis-knoepfe button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); font: inherit; font-size: var(--fs-group); cursor: pointer; }
+
+/* Kopf der Detailseiten: große Zahl, Wort, Säulen der letzten Tage */
+.wert-kopf { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) 0; }
+.wert-kopf-zahl { font-size: 72px; line-height: 76px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.wert-kopf-wort { font-size: var(--fs-head); color: var(--text-2); }
+.wert-saeulen { display: flex; align-items: flex-end; gap: 2px; width: 100%; margin-top: var(--sp-3); }
+.wert-saeule { flex: 1; min-width: 0; height: 72px; display: flex; align-items: flex-end; justify-content: center; padding: 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wert-saeule:disabled { cursor: default; }
+.wert-saeule:focus-visible { outline: 2px solid var(--focus-ring); border-radius: 4px; }
+.wert-balken { display: block; width: 100%; max-width: 8px; border-radius: 4px; background: var(--c, var(--text-2)); }
+.wert-saeule[data-an="true"] .wert-balken { box-shadow: 0 0 0 2px var(--text); }
+.wert-punkt { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+
+/* Belastung über den Tag */
+.belast-kurve { display: block; width: 100%; height: auto; overflow: visible; }
+.belast-ziel { fill: var(--training); fill-opacity: 0.16; stroke: var(--training); stroke-opacity: 0.5; stroke-dasharray: 3 4; }
+.belast-linie { stroke: var(--c); }
+.belast-punkt { fill: var(--text); }
+.belast-text { font-size: 10px; fill: var(--muted); }
+.belast-achse { display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--muted); }
+
+/* Heute als Karten */
+.kacheln { display: flex; flex-direction: column; gap: var(--sp-2); }
+.kachel-haupt, .kachel, .kachel-intens { text-align: left; }
+.kachel-haupt { display: flex; justify-content: space-between; align-items: center; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; min-height: 44px; }
+.kachel-haupt-text { display: flex; flex-direction: column; }
+.kachel-haupt-zahl { font-size: 64px; line-height: 68px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kachel-raster { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.kachel { display: flex; flex-direction: column; gap: 2px; padding: var(--sp-2); border-radius: var(--radius-tile); background: var(--card-2); color: inherit; text-decoration: none; min-height: 44px; -webkit-tap-highlight-color: transparent; }
+.kachel-name { font-size: var(--fs-small); color: var(--muted); }
+.kachel-zahl { font-size: 32px; line-height: 36px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--c, var(--text)); }
+.kachel-wort { font-size: var(--fs-small); color: var(--text-2); }
+.kachel-linie { display: block; margin-top: var(--sp-1); max-width: 100%; }
+.kachel-linie-pfad { stroke: var(--c, var(--text-2)); }
+.kachel-linie-punkt { fill: var(--c, var(--text-2)); }
+.kachel-intens { display: flex; flex-direction: column; gap: var(--sp-1); color: inherit; text-decoration: none; min-height: 44px; }
+.kachel-intens-zahl b { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kachel-intens-zahl span { font-size: var(--fs-small); color: var(--text-2); }
+.kachel-balken { display: block; height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.kachel-balken i { display: block; height: 100%; border-radius: 3px; background: var(--c, var(--text-2)); }
+.kachel-platzhalter { min-height: 240px; background: var(--card-2); opacity: 0.5; animation: platzhalter-atem 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kachel-platzhalter { animation: none; } }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  @media all {
+    body:has(.wetter-bg) .kachel { background: var(--glass-light), var(--glass-tint); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--glass-edge); }
+  }
+}
+@media (prefers-reduced-transparency: reduce) { body:has(.wetter-bg) .kachel { background: var(--card-2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } }

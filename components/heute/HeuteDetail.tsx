@@ -81,7 +81,7 @@ export default function HeuteDetail({ k, day: dayParam }: { k: DetailKey; day?: 
 
       {data && k === "schlaf" && <SleepDetail day={day} data={data} />}
 
-      {data && rule && k === "belastung" && <LoadCard day={day} data={data} target={rule.target} hero />}
+      {data && rule && k === "belastung" && <LoadCard day={day} data={data} target={rule.target} hero nowMinute={nowMinute} />}
       {data && rule && k === "belastung" && <DayCurveCard kind="steps" day={day} data={data} />}
 
       {data && k === "stress" && <StressDetail day={day} data={data} />}
