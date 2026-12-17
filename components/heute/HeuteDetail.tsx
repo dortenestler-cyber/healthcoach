@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DayBars } from "@/components/charts";
 import DetailKopf, { DetailTag } from "@/components/heute/DetailKopf";
+import ReadinessKopf from "@/components/heute/ReadinessKopf";
 import DaySentence from "@/components/heute/DaySentence";
 import FactorList from "@/components/heute/FactorList";
 import ExplainCard from "@/components/ui/ExplainCard";
@@ -119,7 +120,7 @@ function ReadinessDetail({ day, data, rule, showGarmin }: { day: string; data: D
 
   return (
     <>
-      <DetailKopf k="readiness" day={day} data={data} tone="recovery" value={missing ? 0 : value / 10} center={missing ? "–" : de1(value)} caption={label} label={missing ? "Readiness: Daten fehlen" : `Readiness ${de1(value)} von 10, ${label}`} />
+      <ReadinessKopf day={day} data={data} value={value} missing={missing} caption={label} />
       <ExplainCard plain tone="recovery" question={missing ? undefined : `Warum ist meine Readiness heute ${de1(value)} von 10 („${label}“)?`}>
         {reason ?? (count.total ? `${count.inRange} von ${count.total} Faktoren in deinem Bereich.` : "Deine Bereiche entstehen ab 14 Tagen Daten.")}
       </ExplainCard>

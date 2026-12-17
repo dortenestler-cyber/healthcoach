@@ -4190,6 +4190,13 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .wert-saeule[data-an="true"] .wert-balken { box-shadow: 0 0 0 2px var(--text); }
 .wert-punkt { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
 
+/* Readiness: Tag gegen eigenen Bereich */
+.rd-bereich { display: flex; flex-direction: column; gap: var(--sp-2); }
+.rd-skala { position: relative; height: 14px; border-radius: 7px; background: var(--fill); }
+.rd-band { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: var(--recovery-bg); border: 1px solid var(--recovery); }
+.rd-marke { position: absolute; top: -4px; width: 6px; height: 22px; margin-left: -3px; border-radius: 3px; background: var(--energy, var(--recovery)); }
+.rd-achse { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-small); color: var(--muted); text-align: center; }
+
 /* Belastung über den Tag */
 .belast-kurve { display: block; width: 100%; height: auto; overflow: visible; }
 .belast-ziel { fill: var(--training); fill-opacity: 0.16; stroke: var(--training); stroke-opacity: 0.5; stroke-dasharray: 3 4; }
