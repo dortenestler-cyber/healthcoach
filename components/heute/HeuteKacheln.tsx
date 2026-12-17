@@ -5,6 +5,7 @@ import type { DayRule } from "@/lib/cycle";
 import { detailBlaetter } from "@/lib/detailBlaetter";
 import type { Data } from "@/lib/insights";
 import type { DetailKey } from "@/lib/heuteDetails";
+import { ReadinessSkala } from "@/components/heute/ReadinessKopf";
 import { ringItems, type RingItem } from "@/components/heute/ringItems";
 
 // Heute als Karten (Vorlage „Statt Rosette“, Variante B): Readiness groß mit Wochenlinie, darunter je Wert eine Kachel mit Zahl, Wort und den letzten 7 Tagen.
@@ -58,7 +59,7 @@ export default function HeuteKacheln({ day, data, rule, nowMinute, showLoad, sho
             <b className="kachel-haupt-zahl">{main.center}</b>
             <span className="kachel-wort">{main.word}</span>
           </span>
-          <Linie werte={linie(main.key, day, data)} breite={130} hoehe={60} />
+          {main.center !== "–" && <ReadinessSkala day={day} data={data} value={main.value * 10} titel={false} />}
         </Link>
       )}
       {rest.length > 0 && <div className="kachel-raster">{rest.map(kachel)}</div>}

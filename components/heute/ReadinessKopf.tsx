@@ -12,7 +12,7 @@ const quant = (s: number[], q: number) => {
   return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
 };
 
-export default function ReadinessKopf({ day, data, value, missing, caption }: { day: string; data: Data; value: number; missing: boolean; caption: string }) {
+export function ReadinessSkala({ day, data, value, titel = true }: { day: string; data: Data; value: number; titel?: boolean }) {
   const past = detailBlaetter("readiness", day, data)
     .filter((b) => b.day < day && b.v !== null)
     .slice(-30)
@@ -20,6 +20,23 @@ export default function ReadinessKopf({ day, data, value, missing, caption }: { 
     .sort((a, b) => a - b);
   const range = past.length >= 7 ? { lo: quant(past, 0.15), hi: quant(past, 0.85), mid: quant(past, 0.5) } : null;
   const pct = (v: number) => `${Math.max(0, Math.min(100, v * 10))}%`;
+  return (
+    <div className="rd-bereich cb-recovery">
+      {titel && <span className="eyebrow">{range ? "Heute gegen deine letzten 30 Tage" : "Heute auf der Skala"}</span>}
+      <div className="rd-skala" aria-hidden="true">
+        {range && <i className="rd-band" style={{ left: pct(range.lo), width: `${(range.hi - range.lo) * 10}%` }} />}
+        <i className="rd-marke" style={{ left: pct(value) }} />
+      </div>
+      <div className="rd-achse">
+        <span>0</span>
+        {range && <span>Deine Mitte {de1(range.mid)} · Bereich {de1(range.lo)}–{de1(range.hi)}</span>}
+        <span>10</span>
+      </div>
+    </div>
+  );
+}
+
+export default function ReadinessKopf({ day, data, value, missing, caption }: { day: string; data: Data; value: number; missing: boolean; caption: string }) {
   const center = missing ? "–" : de1(value);
   return (
     <div className="detail-hero">
@@ -28,17 +45,8 @@ export default function ReadinessKopf({ day, data, value, missing, caption }: { 
         <span className="wert-kopf-wort">{caption}</span>
       </div>
       {!missing && (
-        <section className="card rd-bereich cb-recovery">
-          <span className="eyebrow">{range ? "Heute gegen deine letzten 30 Tage" : "Heute auf der Skala"}</span>
-          <div className="rd-skala" aria-hidden="true">
-            {range && <i className="rd-band" style={{ left: pct(range.lo), width: `${(range.hi - range.lo) * 10}%` }} />}
-            <i className="rd-marke" style={{ left: pct(value) }} />
-          </div>
-          <div className="rd-achse">
-            <span>0</span>
-            {range && <span>Deine Mitte {de1(range.mid)} · Bereich {de1(range.lo)}–{de1(range.hi)}</span>}
-            <span>10</span>
-          </div>
+        <section className="card">
+          <ReadinessSkala day={day} data={data} value={value} />
         </section>
       )}
     </div>
