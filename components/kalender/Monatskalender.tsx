@@ -52,12 +52,15 @@ type Props = {
   bereich?: { von: string; bis: string } | null; // gewählter Zeitraum (Paket 6), wird hervorgehoben
   onLangDruck?: (day: string) => void; // langes Drücken auf einen Tag startet den Zeitraum
   onMonth?: (first: string, last: string) => void; // für Bereiche, die je Monat nachladen
+  fest?: boolean; // feste Ebenen ohne Auswahl-Chips und ohne Legende (zentraler Kalender, Konzept kalender-neu)
+  hinweisTage?: Set<string>; // Tage mit Hinweis zur Planung
+  terminTage?: Set<string>; // Tage mit eigenem Termin
   maxForward?: number; // Monate nach vorn
   head?: ReactNode; // z. B. Vorhersage der nächsten Periode
   footer?: ReactNode; // z. B. „Periode eintragen +“
 };
 
-export default function Monatskalender({ today, diary, ebenen = ["zyklus", "training", "symptome"], start, merken = "allgemein", punkte, zeichen, bereich, onLangDruck, selected, onPick, onMonth, maxForward = 3, head, footer }: Props) {
+export default function Monatskalender({ today, diary, ebenen = ["zyklus", "training", "symptome"], start, merken = "allgemein", punkte, zeichen, bereich, onLangDruck, selected, onPick, onMonth, maxForward = 3, head, footer, fest = false, hinweisTage, terminTage }: Props) {
   const [offset, setOffset] = useState(0);
   // Langes Drücken (0,45 s): startet den Zeitraum; der folgende Klick zählt dann nicht als Tipp
   const druck = useRef<{ t: ReturnType<typeof setTimeout> | null; lang: boolean }>({ t: null, lang: false });
@@ -74,7 +77,8 @@ export default function Monatskalender({ today, diary, ebenen = ["zyklus", "trai
     if (druck.current.t) clearTimeout(druck.current.t);
     druck.current.t = null;
   };
-  const [on, toggle] = useAuswahl<Ebene>(`kalender.${merken}`, start ?? ebenen);
+  const [gewaehlt, toggle] = useAuswahl<Ebene>(`kalender.${merken}`, start ?? ebenen);
+  const on = fest ? new Set<Ebene>(start ?? ebenen) : gewaehlt;
   const base = new Date(today + "T12:00:00");
   const first = new Date(base.getFullYear(), base.getMonth() + offset, 1, 12);
   const y = first.getFullYear();
@@ -135,7 +139,7 @@ export default function Monatskalender({ today, diary, ebenen = ["zyklus", "trai
         <span className="eyebrow cal-title">{MONTHS[m]} {y}</span>
         <button type="button" className="icon-btn" aria-label="Nächster Monat" disabled={offset >= maxForward} onClick={() => shift(1)}>›</button>
       </div>
-      {ebenen.length > 1 && (
+      {!fest && ebenen.length > 1 && (
         <PillenZeile label="Ebenen im Kalender" className="mk-ebenen" scroll={ebenen.length > 3}>
           {reihe.map((e) => (
             <Pille key={e.key} an={on.has(e.key)} farbe={e.farbe} onClick={() => toggle(e.key)}>
@@ -152,7 +156,7 @@ export default function Monatskalender({ today, diary, ebenen = ["zyklus", "trai
           if (!c) return <div key={"x" + i} className="cal-cell" aria-hidden="true" />;
           const p = training ? punkte!(c.day) : [];
           const zs = zeichenAm(c.day);
-          const label = `${c.n}. ${MONTHS[m]}${c.phase ? ", " + PHASE4_LABEL[c.phase] : ""}${c.future && c.phase ? ", geschätzt" : ""}${c.today ? ", heute" : ""}${p.length ? ", " + p.map((x) => SPORTS[x.sport].label + (x.filled ? "" : " geplant")).join(", ") : ""}${symptome && c.symptom ? ", Symptome eingetragen" : ""}${zyklus && c.ov ? ", Eisprung-Zeichen eingetragen" : ""}${zs.map((x) => ", " + x.text).join("")}`;
+          const label = `${c.n}. ${MONTHS[m]}${c.phase ? ", " + PHASE4_LABEL[c.phase] : ""}${c.future && c.phase ? ", geschätzt" : ""}${c.today ? ", heute" : ""}${p.length ? ", " + p.map((x) => SPORTS[x.sport].label + (x.filled ? "" : " geplant")).join(", ") : ""}${symptome && c.symptom ? ", Symptome eingetragen" : ""}${hinweisTage?.has(c.day) ? ", Hinweis zur Planung" : ""}${terminTage?.has(c.day) ? ", Termin" : ""}${zyklus && c.ov ? ", Eisprung-Zeichen eingetragen" : ""}${zs.map((x) => ", " + x.text).join("")}`;
           return (
             <button
               key={c.day}
@@ -175,10 +179,12 @@ export default function Monatskalender({ today, diary, ebenen = ["zyklus", "trai
             >
               <span className="cal-band" aria-hidden="true" />
               <span className={`cal-num${c.today ? " cal-today" : ""}`} aria-hidden="true">{c.n}</span>
-              {(p.length > 0 || (symptome && c.symptom) || zs.length > 0) && (
+              {(p.length > 0 || (symptome && c.symptom) || zs.length > 0 || hinweisTage?.has(c.day) || terminTage?.has(c.day)) && (
                 <span className="mk-dots" aria-hidden="true">
                   {p.slice(0, 3).map((x) => <i key={x.key} style={{ borderColor: SPORTS[x.sport].color, background: x.filled ? SPORTS[x.sport].color : "transparent" }} />)}
                   {symptome && c.symptom && <i className="mk-sym" />}
+                  {hinweisTage?.has(c.day) && <i className="mk-hinw" />}
+                  {terminTage?.has(c.day) && <i className="mk-termin" />}
                   {zs.map((x) => <i key={x.z} className={ZEICHEN[x.z].cls} />)}
                 </span>
               )}
@@ -187,7 +193,7 @@ export default function Monatskalender({ today, diary, ebenen = ["zyklus", "trai
           );
         })}
       </div>
-      <div className="legend cal-legend">
+      {!fest && <div className="legend cal-legend">
         {zyklus && PHASE4.map((p) => <span key={p}><i className={`cal-key-${p}`} />{PHASE4_LABEL[p]}</span>)}
         {zyklus && <span><i className="cal-key-future" />geschätzt</span>}
         {anyPunkte && ADDABLE.map((s) => <span key={s}><i style={{ background: SPORTS[s].color }} />{SPORTS[s].label}</span>)}
@@ -195,7 +201,7 @@ export default function Monatskalender({ today, diary, ebenen = ["zyklus", "trai
         {symptome && <span><i className="mk-key-sym" />Symptome</span>}
         {zEbenen.map((z) => <span key={z}><span className="mk-dots mk-key" aria-hidden="true"><i className={ZEICHEN[z].cls} /></span>{ZEICHEN[z].legende}</span>)}
         {zyklus && shown.some((c) => c.ov) && <span><span className="cal-ov-key" aria-hidden="true">✦</span>Eisprung-Zeichen</span>}
-      </div>
+      </div>}
       {footer}
     </section>
   );

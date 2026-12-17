@@ -18,6 +18,10 @@ import ZeitraumLeiste from "@/components/kalender/Zeitraum";
 import TwoCol from "@/components/ui/TwoCol";
 import { sportOf, SPORTS, type Session, type Sport } from "@/lib/training";
 import Icon from "@/components/ui/Icon";
+import { erholungsHinweis } from "@/lib/erholungPlan";
+import { kalenderHinweise, naechstes, periodeSenktErholung, kurzTag } from "@/lib/kalenderHinweise";
+import { ladeTermine, type Termin } from "@/lib/kalenderTermine";
+import type { Illness } from "@/lib/health";
 
 const monthBounds = (d: Date) => [isoDay(new Date(d.getFullYear(), d.getMonth(), 1)), isoDay(new Date(d.getFullYear(), d.getMonth() + 1, 0))] as const;
 const weekBounds = (d: Date) => {
@@ -39,6 +43,7 @@ export default function CalendarSection({
   kompakt = false,
   woche = false,
   zeitraum = false,
+  vorschau = false,
   onChanged,
   onTag,
 }: {
@@ -49,6 +54,7 @@ export default function CalendarSection({
   tag?: string;
   kompakt?: boolean;
   woche?: boolean; // Wochenstreifen statt Monat (Training › Übersicht), mit Link zum zentralen Kalender
+  vorschau?: boolean; // zentraler Kalender neu: feste Zeichen, Als Nächstes, Hinweise, Termine, Verschieben
   zeitraum?: boolean; // mehrere Tage wählen (zentraler Kalender, Paket 6)
   onChanged?: () => void; // nach Eintragen im Zeitraum: Daten der Seite neu laden
   onTag?: (day: string) => void; // Wochenstreifen: Tipp auf einen Tag öffnet das Tagesblatt außerhalb (kein eigenes Tagesblatt hier)
@@ -72,10 +78,19 @@ export default function CalendarSection({
   const [acts, setActs] = useState<Activity[]>([]);
   const [injuries, setInjuries] = useState<Injury[]>([]);
   const [error, setError] = useState("");
+  const [termine, setTermine] = useState<Termin[]>([]);
+  const [illness, setIllness] = useState<Illness | null>(null);
+  const [erholung, setErholung] = useState<Record<string, string>>({});
+  const [verschiebe, setVerschiebe] = useState<{ day: string; id: string | null } | null>(null);
 
   const load = useCallback(async () => {
     const sb = supabase();
     if (!sb) return;
+    if (vorschau) {
+      const [t, il] = await Promise.all([ladeTermine(sb, first, last), sb.from("illnesses").select("*").is("ended_on", null).limit(1)]);
+      setTermine(t);
+      setIllness(((il.data ?? [])[0] as Illness | undefined) ?? null);
+    }
     const [p, a, inj, ills, injs] = await Promise.all([
       sb.from("planned_sessions").select("*").gte("day", first).lte("day", last).order("day"),
       sb.from("garmin_activities").select("activity_id, type_key, name, start_local, duration_s, distance_m, avg_hr, max_hr, training_load, sport_override, sport_label").gte("start_local", first).lte("start_local", last + "T23:59:59"),
@@ -88,11 +103,25 @@ export default function CalendarSection({
     setSessions((p.data ?? []) as Session[]);
     setActs((a.data ?? []) as Activity[]);
     setInjuries((inj.data ?? []) as Injury[]);
-  }, [first, last, mitZeichen]);
+  }, [first, last, mitZeichen, vorschau]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // Erholung der Muskeln gegen Krafteinheiten in den nächsten drei Tagen (Logik aus Plan bauen)
+  useEffect(() => {
+    const sb = supabase();
+    if (!vorschau || !sb) return;
+    let aktiv = true;
+    const tage = [...new Set(sessions.filter((x) => x.status === "geplant" && x.sport === "kettlebell" && x.day >= today && x.day <= isoDay(new Date(Date.now() + 3 * 864e5))).map((x) => x.day))];
+    Promise.all(tage.map(async (d) => [d, await erholungsHinweis(sb, d)] as const)).then((r) => {
+      if (aktiv) setErholung(Object.fromEntries(r.filter((x): x is readonly [string, string] => !!x[1])));
+    });
+    return () => {
+      aktiv = false;
+    };
+  }, [sessions, vorschau, today]);
 
   if (!supabase()) return null;
 
@@ -138,6 +167,32 @@ export default function CalendarSection({
       const r = personalRange(schlaf, day);
       return r && v < r.lo ? "Schlaf unter deinem Bereich" : null;
     },
+  };
+
+  // Vorausschau: Hinweise zur Planung, Als Nächstes, Zeichen im Raster
+  const hinweise = vorschau && data
+    ? kalenderHinweise({
+        today,
+        sessions,
+        diary: data.diary,
+        illness,
+        injuries,
+        erholung,
+        periodeEigen: periodeSenktErholung(data.diary, data.daily.map((d) => ({ day: d.day, value: d.hrv_last_night })), today),
+      })
+    : [];
+  const naechste = vorschau && data ? naechstes({ today, sessions, diary: data.diary, hinweise, termine }) : [];
+  const geplantAm = (day: string) => sessions.filter((x) => x.status === "geplant" && x.day === day);
+  const verschiebeNach = async (ziel: string) => {
+    const sb = supabase();
+    if (!sb || !verschiebe?.id) return;
+    const { error: e } = await sb.from("planned_sessions").update({ day: ziel, source: "eigen" }).eq("id", verschiebe.id);
+    if (e) return setError("Das hat nicht geklappt: " + e.message);
+    setError("");
+    setVerschiebe(null);
+    setSelected(ziel);
+    load();
+    onChanged?.();
   };
 
   // Vorschlag im Tagesblatt: heute mit voller Regelreihenfolge, sonst nur der Phasenvorschlag
@@ -196,13 +251,38 @@ export default function CalendarSection({
             punkte={punkte}
             zeichen={mitZeichen ? zeichen : undefined}
             selected={bereich ? null : selected}
-            onPick={zeitraum ? waehle : setSelected}
+            onPick={verschiebe?.id ? verschiebeNach : zeitraum ? waehle : setSelected}
             bereich={bereich}
-            onLangDruck={zeitraum ? starteZeitraum : undefined}
+            fest={vorschau}
+            hinweisTage={vorschau ? new Set(hinweise.map((h) => h.day)) : undefined}
+            terminTage={vorschau ? new Set(termine.map((t) => t.day)) : undefined}
+            onLangDruck={
+              vorschau
+                ? (day) => {
+                    const g = geplantAm(day);
+                    if (g.length) setVerschiebe({ day, id: g.length === 1 ? g[0].id : null });
+                    else if (zeitraum) starteZeitraum(day);
+                  }
+                : zeitraum
+                  ? starteZeitraum
+                  : undefined
+            }
             onMonth={(f, l) => setRange([f, l])}
             maxForward={12}
             footer={
-              zeitraum && !bereich ? (
+              vorschau && naechste.length ? (
+                <div className="kal-next">
+                  <span className="eyebrow">Als Nächstes</span>
+                  {naechste.map((n) => (
+                    <button key={n.key} type="button" className="kal-next-row btn-row" onClick={() => setSelected(n.day)}>
+                      <span className={`kal-next-ic ${n.art}`} aria-hidden="true">{n.art === "zyklus" ? "●" : n.art === "training" ? "T" : n.art === "hinweis" ? "!" : "▫"}</span>
+                      <span className="kal-next-t"><b>{n.titel}</b><span>{n.zeile}</span></span>
+                      <span className="kal-next-d">{kurzTag(n.day)}</span>
+                    </button>
+                  ))}
+                  {zeitraum && !bereich && <button type="button" className="btn btn-quiet zeitraum-start" onClick={() => starteZeitraum(selected)}>Mehrere Tage wählen</button>}
+                </div>
+              ) : zeitraum && !bereich ? (
                 <button type="button" className="btn btn-quiet zeitraum-start" onClick={() => starteZeitraum(selected)}>
                   Mehrere Tage wählen
                 </button>
@@ -212,7 +292,19 @@ export default function CalendarSection({
           )
         }
         right={
-          bereich ? (
+          verschiebe ? (
+            <section className="card kal-move">
+              <span className="eyebrow">Verschieben</span>
+              {geplantAm(verschiebe.day).map((x) => (
+                <button key={x.id} type="button" className="kal-move-row" aria-pressed={verschiebe.id === x.id} onClick={() => setVerschiebe({ day: verschiebe.day, id: x.id })}>
+                  <b>{x.sport_label || SPORTS[x.sport].label}</b>
+                  <span>{x.time ? x.time.slice(0, 5) + " Uhr" : kurzTag(x.day)}</span>
+                </button>
+              ))}
+              <p className="meta">{verschiebe.id ? "Tipp auf den neuen Tag" : "Welche Einheit?"}</p>
+              <button type="button" className="btn btn-soft" onClick={() => setVerschiebe(null)}>Abbrechen</button>
+            </section>
+          ) : bereich ? (
             <ZeitraumLeiste
               von={bereich.von}
               bis={bereich.bis}
@@ -234,13 +326,21 @@ export default function CalendarSection({
             data={data}
             onChanged={load}
             kompakt={kompakt}
+            termine={vorschau}
             intro={
-              dayBlock && (
-                <div className={"suggest " + dayBlock.tone}>
-                  <span className="row-strong">{dayBlock.title}</span>
-                  <span>{dayBlock.text}</span>
-                  {dayBlock.rpe && <span>Anstrengung (1–10): {dayBlock.rpe}</span>}
-                </div>
+              (dayBlock || hinweise.some((h) => h.day === selected)) && (
+                <>
+                  {hinweise.filter((h) => h.day === selected).map((h) => (
+                    <div key={h.text} className="suggest suggest-warn"><span>{h.text}</span></div>
+                  ))}
+                  {dayBlock && (
+                    <div className={"suggest " + dayBlock.tone}>
+                      <span className="row-strong">{dayBlock.title}</span>
+                      <span>{dayBlock.text}</span>
+                      {dayBlock.rpe && <span>Anstrengung (1–10): {dayBlock.rpe}</span>}
+                    </div>
+                  )}
+                </>
               )
             }
           />

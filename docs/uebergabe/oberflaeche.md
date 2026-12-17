@@ -1,16 +1,20 @@
 # Übergabe · Oberfläche (OF)
+Belegt: frei
 
 ## Readiness-Kopf Variante B (17.12., keine Migration)
 - Detailseite Readiness: `components/heute/ReadinessKopf.tsx` ersetzt die 28 Säulen durch Zahl, Wort und eine Skala 0–10 mit eigenem Bereich der letzten 30 Tage (15.–85. Prozent, Mitte; ab 7 Werten). Vorlage: Projektdatei `readiness-darstellung/mockup.html`, Variante B. Heute unverändert.
 - Wartet auf: Prüfung auf dem iPhone, Referenzbilder (Design-Test).
-Belegt: frei
 
 ## Statt Rosette: Heute als Kacheln, Detailseiten mit Säulen (16.12., Entwurfs-PR, keine Migration)
 - Heute: `HeuteKacheln.tsx` ersetzt Rosette und „Dein Tag“-Rondell (`RingRow` entfällt): Readiness-Karte mit 7-Tage-Linie, Kacheln je Wert (Zyklus, Energie, Schlaf, Belastung, Stress), Intensität als Balken. Der Satz darunter gehört immer zur Readiness.
 - Detailseiten: `WertKopf.tsx` (große Zahl, Wort, 28 Säulen, Tipp wählt den Tag) ersetzt `MiniRosette` in `DetailKopf`, `MesswertKopf` und `HabitDetail`. Belastung: Zahl plus `BelastungKurve.tsx` (Kurve über den Tag mit Zielband, Rechnung in `lib/belastungVerlauf.ts`: Training nach Einheitszeit, Alltag nach Schritten je Stunde, Form geschätzt, Ende = Tageswert).
 - Unverändert: Zyklus-Rosette und Jahresring, Einnahmen-Rosette (Dodo hat dazu nichts gesagt).
 - Wartet auf: Referenzbilder erneuern (Workflow „Design-Test“ › Run workflow › erneuern), Prüfung auf dem iPhone.
-Belegt: frei
+
+## Kalender neu (14.12., Entwurfs-PR #312, beide Rollen in einer Sitzung)
+- Zentraler Kalender (`/kalender`) ist die Vorausschau: `Monatskalender` mit `fest` (keine Chips, keine Legende, nur Zyklus und Training), Zeichen Hinweis (Raute, Amber) und Termin; `CalendarSection` mit `vorschau`: „Als Nächstes“, Hinweise, Verschieben (langes Drücken auf Tag mit geplanter Einheit, dann Tipp auf neuen Tag, kein Ziehen), Termine im Tagesblatt (`TagTermine`). Reine Rechnung in `lib/kalenderHinweise.ts`, Termine in `lib/kalenderTermine.ts`, Migration `20261219090000_kalender_termine`. Konzept: Projektordner `kalender-neu/`.
+- Nicht gebaut: erwartete Periode im Kalender-Abo (PR 289 noch offen), echtes Ziehen. Nicht auf dem iPhone geprüft.
+- Wartet auf: Merge und Migration (AUFGABEN.md).
 
 ## Coach mit Gedächtnis (13.12., Entwurfs-PR, beide Rollen in einer Sitzung)
 - `lib/ursachen.ts` (reine Rechnung: Abweichung vom Bereich, Gründe vom Vortag mit Stufe wirkt / zu früh / kein Unterschied, Vergleich innerhalb derselben Zyklusphase, ab 5 Nächten, Test in Standardfehlern), `components/heute/UrsachenKarte.tsx` (Detailseiten Schlaf und Readiness), `components/ui/CoachUrsachen.tsx` (in `AuthGate`, legt Hinweise `ursache` und `reaktion` in `coach_hinweise` ab, Banner zeigt sie; „Stimmt nicht“ und „Ok“ in `CoachBanner`), `lib/coachEintrag.ts` (Ereignis nach Eintrag in Tagebuch und Getränken), `lib/coachGedaechtnis.ts`, Seite `/coach/gedaechtnis` mit `CoachReiter` (Chat · Hinweise · Gedächtnis), „Merk dir: …“ im Chat, Gedächtnis und „Auffällig heute“ in `lib/coachContext.ts`.

@@ -3202,6 +3202,8 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .mk-dots { position: absolute; bottom: -4px; left: 0; right: 0; display: flex; justify-content: center; gap: 3px; }
 .mk-dots i { width: 6px; height: 6px; border-radius: 3px; border: 1.5px solid transparent; box-sizing: border-box; }
 .mk-dots i.mk-sym { background: var(--warn); border-color: var(--warn); }
+.mk-dots i.mk-hinw { background: var(--warn); border-color: var(--warn); border-radius: 1px; transform: rotate(45deg); width: 5px; height: 5px; }
+.mk-dots i.mk-termin { background: var(--text-2); border-color: var(--text-2); border-radius: 2px; }
 .legend .mk-key-sym { width: 6px !important; height: 6px !important; border-radius: 3px; background: var(--warn); }
 .mk-plain .cal-num { color: var(--text); }
 .mk-plain.cal-future .cal-num { border: 0; color: var(--text-2); }
@@ -4177,6 +4179,25 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .gedaechtnis-art[data-art="versuch"] { background: var(--fill); color: var(--mobility); }
 .gedaechtnis-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
 .gedaechtnis-knoepfe button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); font: inherit; font-size: var(--fs-group); cursor: pointer; }
+
+/* Kalender neu: Als Nächstes, Verschieben, Termine */
+.kal-next { margin-top: 12px; }
+.kal-next-row { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--line); }
+.kal-next-row:first-of-type { border-top: 0; }
+.kal-next-ic { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--tile); color: var(--text-2); }
+.kal-next-ic.zyklus { background: rgba(232, 132, 90, 0.18); color: var(--cycle); }
+.kal-next-ic.training { background: rgba(124, 154, 224, 0.18); color: var(--training); }
+.kal-next-ic.hinweis { background: rgba(240, 162, 74, 0.18); color: var(--warn); }
+.kal-next-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kal-next-t b { font-size: 15px; font-weight: 600; }
+.kal-next-t span { font-size: 12.5px; color: var(--muted); }
+.kal-next-d { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.kal-move { display: flex; flex-direction: column; gap: 8px; }
+.kal-move-row { min-height: 48px; border-radius: 14px; background: var(--tile); padding: 0 14px; display: flex; align-items: center; justify-content: space-between; text-align: left; color: var(--text); }
+.kal-move-row[aria-pressed="true"] { background: var(--select-bg); color: var(--select-fg); }
+.tag-termin { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
+.tag-termin-t { display: flex; flex-direction: column; }
+.tag-termin-t span { font-size: 12.5px; color: var(--muted); }
 
 /* Kopf der Detailseiten: große Zahl, Wort, Säulen der letzten Tage */
 .wert-kopf { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) 0; }
