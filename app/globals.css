@@ -4208,7 +4208,7 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 /* Heute als Karten */
 .kacheln { display: flex; flex-direction: column; gap: var(--sp-2); }
 .kachel-haupt, .kachel, .kachel-intens { text-align: left; }
-.kachel-haupt { display: flex; justify-content: space-between; align-items: center; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; min-height: 44px; }
+.kachel-haupt { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-3); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; min-height: 44px; }
 .kachel-haupt-text { display: flex; flex-direction: column; }
 .kachel-haupt-zahl { font-size: 64px; line-height: 68px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .kachel-raster { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
