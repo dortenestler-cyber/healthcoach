@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRefresh, useToday } from "@/lib/refresh";
 import { supabase } from "@/lib/supabase";
 import DayHead from "@/components/heute/DayHead";
-import RingRow from "@/components/heute/RingRow";
+import HeuteKacheln from "@/components/heute/HeuteKacheln";
 import DaySentence from "@/components/heute/DaySentence";
 import Tagesempfehlung from "@/components/heute/Tagesempfehlung";
 import HeuteDrinkCard from "@/components/getraenke/HeuteDrinkCard";
@@ -13,8 +13,6 @@ import TodayAgenda from "@/components/heute/TodayAgenda";
 import RecentActivities from "@/components/heute/RecentActivities";
 import ActivityQuestion from "@/components/heute/ActivityQuestion";
 import HinweisKarte from "@/components/heute/HinweisKarte";
-import Rosette from "@/components/heute/Rosette";
-import { ringItems } from "@/components/heute/ringItems";
 import SignHintCard from "@/components/heute/SignHintCard";
 import TwoCol, { useTwoCols } from "@/components/ui/TwoCol";
 import PullToRefresh from "@/components/ui/PullToRefresh";
@@ -36,7 +34,7 @@ export default function HeuteView() {
   const [rehaSports, setRehaSports] = useState<string[]>([]);
   const today = useToday();
   const [day, setDay] = useState(today);
-  const [focus, setFocus] = useState("readiness"); // Ring in der Mitte, steuert die Erklärkarte
+  const focus = "readiness"; // Der Satz gehört zur Readiness
   // Tageswechsel (A5): Wer gerade den alten Tag ansah, springt auf den neuen
   const prevToday = useRef(today);
   useEffect(() => {
@@ -73,7 +71,6 @@ export default function HeuteView() {
   const twoCols = useTwoCols();
   const isToday = day === today;
   const rule = data ? dayRule(day, data, isToday ? rehaSports : []) : null;
-  const rosetteDa = !!(data && rule && feat.zyklus && rule.cycle.cycleDay !== null);
   const now = new Date();
   const nowMinute = isToday ? now.getHours() * 60 + now.getMinutes() : 24 * 60 - 1;
 
@@ -86,12 +83,8 @@ export default function HeuteView() {
   return (
     <PullToRefresh onRefresh={refresh} busy={gsync.busy}>
       <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} />
-      {!data && !error && (
-        <section className="card rosette-karte rosette-platzhalter" aria-busy="true" aria-label="Dein Rhythmus lädt">
-          <div className="rosette" style={{ ["--aura" as string]: "transparent" }} />
-        </section>
-      )}
-      {rosetteDa && <Rosette day={day} data={data!} rule={rule!} ringe={ringItems(day, data!, rule!, nowMinute, { showLoad: feat.tagesziel, showGarmin: feat.garmin, showCycle: false }).filter((it) => it.key !== "readiness")} />}
+      {!data && !error && <section className="card kachel-platzhalter" aria-busy="true" aria-label="Dein Tag lädt" />}
+      {data && rule && <HeuteKacheln day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} />}
       {error && <p className="alert" role="alert">{error}</p>}
       {gsync.error && <p className="alert" role="alert">{gsync.error}</p>}
       {isToday && !gsync.error && gsync.morningFailed && gsync.morning && (
@@ -100,11 +93,10 @@ export default function HeuteView() {
         </p>
       )}
 
-      {/* Karten erst zeigen, wenn die Rosette bereit ist, sonst springt das Layout */}
+      {/* Karten erst zeigen, wenn die Kacheln bereit sind, sonst springt das Layout */}
       {isToday && (data || error) && <HeuteDrinkCard day={day} />}
       {isToday && (data || error) && <HinweisKarte />}
 
-      {data && rule && !rosetteDa && <RingRow day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} onCenter={setFocus} />}
 
       {data && rule && (() => {
         const satz = <DaySentence focus={focus} day={day} data={data} rule={rule} nowMinute={nowMinute} isToday={isToday} showLoad={feat.tagesziel} />;

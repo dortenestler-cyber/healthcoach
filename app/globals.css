@@ -3606,12 +3606,7 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 
 /* Heute: Kopf unter der Rosette (ohne Gruß, ohne Farbverlauf) */
 
-/* Detailseiten (Vorlage Detailseiten): Mini-Rosette, Datum mit ‹ ›, Satz ohne Kasten, Kacheln in einer Karte */
-.mini-rosette { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
-.mini-rosette-linie { stroke: var(--c, var(--text-2)); }
-.mini-rosette-punkt { fill: var(--line); }
-.mini-rosette-blatt { cursor: pointer; }
-.mini-rosette-zahl { fill: var(--text); font-size: 46px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* Detailseiten (Vorlage Detailseiten): große Zahl mit Säulen, Datum mit ‹ ›, Satz ohne Kasten, Kacheln in einer Karte */
 .detail-day-nav { display: flex; justify-content: center; align-items: center; gap: 4px; }
 .detail-day-step { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); text-decoration: none; font-size: 22px; }
 .explain.explain-plain { border: 0; background: none; padding: 0 8px; text-align: center; align-items: center; }
@@ -3641,7 +3636,6 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .koerper-karte .body-map { flex: none; }
 .koerper-karte .stack { flex: 1; min-width: 0; }
 .spot-link { display: block; }
-.mini-rosette { display: flex; justify-content: center; }
 .gz-titel { font-size: var(--fs-group); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); margin: 8px 4px 0; }
 .gz-satz { text-align: center; font-size: var(--fs-head); padding: 0 12px; margin: 0; }
 
@@ -3948,9 +3942,12 @@ button.plan-zelle { cursor: pointer; }
 .kraft-karate { border: 1.5px solid var(--sport-karate); background: var(--training-bg); }
 .kraft-karate h2 { color: var(--sport-karate); }
 .kraft-karate-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.kraft-karate-haken, .kraft-karate-name, .kraft-karate-wert { border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; min-height: 44px; }
+.kraft-karate-wert { text-align: right; padding-left: 8px; color: var(--muted); }
+.kraft-karate-anpassen { display: grid; gap: 8px; padding: 8px 0 12px; }
 .kraft-karate-zeile b { display: block; font-weight: 600; }
 .kraft-karate-zeile small { color: var(--muted); font-size: var(--fs-small); }
-.kraft-karate-zeile[aria-pressed="true"] b { color: var(--muted); text-decoration: line-through; }
+.kraft-karate-name[aria-pressed="true"] b { color: var(--muted); text-decoration: line-through; }
 .kraft-typ { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; }
 .kraft-typ:not([data-typ="normal"]) { background: var(--training-bg); color: var(--training-fg); font-weight: 700; }
 .kraft-notiz { display: block; width: 100%; text-align: left; border: 0; background: var(--card-2); color: var(--text-2); border-radius: var(--radius-control); padding: 10px 12px; font: inherit; font-size: 14px; min-height: 44px; }
@@ -4138,7 +4135,7 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .kraft-menue { flex-wrap: wrap; }
 .kraft-rot { color: var(--menstruation, #F28B8B); }
 .kraft-frage { display: flex; flex-direction: column; gap: 8px; background: var(--card-2); }
-.kraft-karate-zeile { grid-template-columns: 1fr 88px 90px; }
+.kraft-karate-zeile { grid-template-columns: 44px minmax(0, 1fr) auto; }
 
 /* Coach-Hinweis als Banner: baut auf .toast auf (Position und Glas nur dort) */
 .coach-banner { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 12px 12px 10px 14px; animation: coach-banner-ein 0.28s ease-out; touch-action: pan-x; }
@@ -4201,3 +4198,58 @@ body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
 .tag-termin { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
 .tag-termin-t { display: flex; flex-direction: column; }
 .tag-termin-t span { font-size: 12.5px; color: var(--muted); }
+
+/* Kopf der Detailseiten: große Zahl, Wort, Säulen der letzten Tage */
+.wert-kopf { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) 0; }
+.wert-kopf-zahl { font-size: 72px; line-height: 76px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.wert-kopf-wort { font-size: var(--fs-head); color: var(--text-2); }
+.wert-saeulen { display: flex; align-items: flex-end; gap: 2px; width: 100%; margin-top: var(--sp-3); }
+.wert-saeule { flex: 1; min-width: 0; height: 72px; display: flex; align-items: flex-end; justify-content: center; padding: 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wert-saeule:disabled { cursor: default; }
+.wert-saeule:focus-visible { outline: 2px solid var(--focus-ring); border-radius: 4px; }
+.wert-balken { display: block; width: 100%; max-width: 8px; border-radius: 4px; background: var(--c, var(--text-2)); }
+.wert-saeule[data-an="true"] .wert-balken { box-shadow: 0 0 0 2px var(--text); }
+.wert-punkt { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+
+/* Readiness: Tag gegen eigenen Bereich */
+.rd-bereich { display: flex; flex-direction: column; gap: var(--sp-2); }
+.rd-skala { position: relative; height: 14px; border-radius: 7px; background: var(--fill); }
+.rd-band { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: var(--recovery-bg); border: 1px solid var(--recovery); }
+.rd-marke { position: absolute; top: -4px; width: 6px; height: 22px; margin-left: -3px; border-radius: 3px; background: var(--energy, var(--recovery)); }
+.rd-achse { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-small); color: var(--muted); text-align: center; }
+
+/* Belastung über den Tag */
+.belast-kurve { display: block; width: 100%; height: auto; overflow: visible; }
+.belast-ziel { fill: var(--training); fill-opacity: 0.16; stroke: var(--training); stroke-opacity: 0.5; stroke-dasharray: 3 4; }
+.belast-linie { stroke: var(--c); }
+.belast-punkt { fill: var(--text); }
+.belast-text { font-size: 10px; fill: var(--muted); }
+.belast-achse { display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--muted); }
+
+/* Heute als Karten */
+.kacheln { display: flex; flex-direction: column; gap: var(--sp-2); }
+.kachel-haupt, .kachel, .kachel-intens { text-align: left; }
+.kachel-haupt { display: flex; justify-content: space-between; align-items: center; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; min-height: 44px; }
+.kachel-haupt-text { display: flex; flex-direction: column; }
+.kachel-haupt-zahl { font-size: 64px; line-height: 68px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kachel-raster { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.kachel { display: flex; flex-direction: column; gap: 2px; padding: var(--sp-2); border-radius: var(--radius-tile); background: var(--card-2); color: inherit; text-decoration: none; min-height: 44px; -webkit-tap-highlight-color: transparent; }
+.kachel-name { font-size: var(--fs-small); color: var(--muted); }
+.kachel-zahl { font-size: 32px; line-height: 36px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--c, var(--text)); }
+.kachel-wort { font-size: var(--fs-small); color: var(--text-2); }
+.kachel-linie { display: block; margin-top: var(--sp-1); max-width: 100%; }
+.kachel-linie-pfad { stroke: var(--c, var(--text-2)); }
+.kachel-linie-punkt { fill: var(--c, var(--text-2)); }
+.kachel-intens { display: flex; flex-direction: column; gap: var(--sp-1); color: inherit; text-decoration: none; min-height: 44px; }
+.kachel-intens-zahl b { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kachel-intens-zahl span { font-size: var(--fs-small); color: var(--text-2); }
+.kachel-balken { display: block; height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.kachel-balken i { display: block; height: 100%; border-radius: 3px; background: var(--c, var(--text-2)); }
+.kachel-platzhalter { min-height: 240px; background: var(--card-2); opacity: 0.5; animation: platzhalter-atem 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kachel-platzhalter { animation: none; } }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  @media all {
+    body:has(.wetter-bg) .kachel { background: var(--glass-light), var(--glass-tint); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--glass-edge); }
+  }
+}
+@media (prefers-reduced-transparency: reduce) { body:has(.wetter-bg) .kachel { background: var(--card-2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } }
