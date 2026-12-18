@@ -38,7 +38,7 @@ jobs:
             # Die Uhr meldet sich mit ihrem eigenen Uhr-Schlüssel an, nicht mit einem Supabase-Login.
             # garmin-sync prüft Login oder Schlüssel des Morgen-Abrufs selbst.
             # push prüft Login (Test, Schlüssel) oder das Passwort des Zeitplans (Erinnerung) selbst.
-            # health-import prüft den Kurzbefehl-Schlüssel selbst.
-            if [ "$name" = "watch" ] || [ "$name" = "garmin-sync" ] || [ "$name" = "push" ] || [ "$name" = "health-import" ]; then extra="--no-verify-jwt"; fi
+            # health-import prüft den Kurzbefehl-Schlüssel selbst, kalender den Kalender-Schlüssel in der Adresse.
+            if [ "$name" = "watch" ] || [ "$name" = "garmin-sync" ] || [ "$name" = "push" ] || [ "$name" = "health-import" ] || [ "$name" = "kalender" ]; then extra="--no-verify-jwt"; fi
             supabase functions deploy "$name" --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes $extra
           done
