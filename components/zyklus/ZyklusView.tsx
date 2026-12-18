@@ -63,7 +63,7 @@ export default function ZyklusView({ today, data, longDiary, flashes, showFlashe
   const faellig = !!ct.window && ct.window.earliest <= today && !longDiary.some((e) => e.day === today && (e.bleeding ?? 0) > 0);
   // Absprung der Zeile: läuft die Periode (heute Blutung) → Tagebuch von heute (Stärke, Ende), sonst → Kalender mit Vorhersage
   const laeuft = longDiary.some((e) => e.day === today && (e.bleeding ?? 0) > 0);
-  const ziel = laeuft ? "/tagebuch" : "/kalender?von=zyklus";
+  const ziel = laeuft ? "/tagebuch" : "/?kalender=1&von=zyklus";
   const col = ct.cycleDay !== null ? ct.cycleDay - 1 : null;
   const near = col === null ? [] : heat.rows
     .map((r) => ({ label: r.label, v: Math.max(...[col - 1, col, col + 1].map((i) => r.values[i] ?? 0)) }))

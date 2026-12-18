@@ -20,7 +20,7 @@ export default function PageHead({ title, sub, gear = true, tone, kalender }: { 
         {(kalender || gear) && (
           <div className="page-head-actions">
         {kalender && (
-          <Link href={`/kalender?von=${kalender}`} className="gear-btn" aria-label="Kalender öffnen">
+          <Link href={`/?kalender=1&von=${kalender}`} className="gear-btn" aria-label="Kalender öffnen">
             <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
               <path d="M3.5 10h17M8 3v4M16 3v4" />

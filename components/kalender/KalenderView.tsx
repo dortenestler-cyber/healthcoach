@@ -11,7 +11,7 @@ import type { Data } from "@/lib/insights";
 import type { Von } from "@/lib/kalender";
 import Icon from "@/components/ui/Icon";
 
-// Zentraler Kalender (Konzept docs/konzept-einfach.md, Paket 3). Kein eigener Navigationspunkt:
+// Zentraler Kalender, Teil von Heute (Adresse /?kalender=1, Konzept app-schlank Abschnitt 12 a). Kein eigener Navigationspunkt:
 // Er öffnet sich über das Datum auf Heute und über das Kalender-Symbol im Kopf jedes Bereichs.
 // Jeder Einstieg bringt seine Ebenen mit und merkt sich die Wahl für sich (Logbuch 25.11.).
 

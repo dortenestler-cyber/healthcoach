@@ -68,7 +68,7 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
     <div className="agenda-part">
       <div className="card-row">
         <h3>Training</h3>
-        <Link href="/kalender?von=training" className="link-small">Kalender <Icon name="weiter" size={14} /></Link>
+        <Link href="/?kalender=1&von=training" className="link-small">Kalender <Icon name="weiter" size={14} /></Link>
       </div>
       {!open.length && !acts.length && <p>Heute ist frei.</p>}
       {open.map((s) => {

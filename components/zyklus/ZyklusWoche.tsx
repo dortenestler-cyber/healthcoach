@@ -36,7 +36,7 @@ export default function ZyklusWoche({ today, diary }: { today: string; diary: Di
     <section className="card woche zyklus-woche">
       <div className="woche-kopf">
         <h2 style={{ textAlign: "left" }}>Diese Woche</h2>
-        <Link href="/kalender?von=zyklus" className="sec-link woche-kal">Kalender <Icon name="weiter" size={14} /></Link>
+        <Link href="/?kalender=1&von=zyklus" className="sec-link woche-kal">Kalender <Icon name="weiter" size={14} /></Link>
       </div>
       <div className="woche-tage">
         {tage.map((x, i) => (

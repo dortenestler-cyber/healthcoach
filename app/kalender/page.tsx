@@ -1,11 +1,10 @@
-import type { Metadata } from "next";
-import KalenderView from "@/components/kalender/KalenderView";
-import { istVon } from "@/lib/kalender";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Kalender · Health Coach" };
-
-// /kalender?von=zyklus&tag=2026-11-25 · von bestimmt die Ebenen zu Beginn, tag den gewählten Tag
+// Der Kalender gehört zu Heute. Alte Adressen /kalender?von=…&tag=… leiten dorthin.
 export default async function KalenderPage({ searchParams }: { searchParams: Promise<{ von?: string; tag?: string }> }) {
   const { von, tag } = await searchParams;
-  return <KalenderView von={istVon(von) ? von : "heute"} tag={tag} />;
+  const q = new URLSearchParams({ kalender: "1" });
+  if (von) q.set("von", von);
+  if (tag) q.set("tag", tag);
+  redirect("/?" + q.toString());
 }

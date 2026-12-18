@@ -370,7 +370,7 @@ function WochenStreifen({ first, today, selected, punkte, onPick, onShift }: { f
         <button type="button" className="icon-btn" aria-label="Woche davor" onClick={() => onShift(-1)}>‹</button>
         <h2>{titel}</h2>
         <button type="button" className="icon-btn" aria-label="Woche danach" onClick={() => onShift(1)}>›</button>
-        <Link href="/kalender?von=training" className="sec-link woche-kal">Kalender <Icon name="weiter" size={14} /></Link>
+        <Link href="/?kalender=1&von=training" className="sec-link woche-kal">Kalender <Icon name="weiter" size={14} /></Link>
       </div>
       <div className="woche-tage">
         {tage.map((d, i) => {
