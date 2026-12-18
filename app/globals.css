@@ -6,24 +6,24 @@
 
 :root {
   /* Flächen und Text */
-  --bg: #0b0d10;
-  --card: #15181d;
-  --fill: #262b33;
-  --line: #3a414b;
-  --line-soft: #22272e;
-  --line-strong: #4f5864;
-  --text: #f2f4f7;
-  --text-2: #c9cfd6;
-  --muted: #9aa3ae;
+  --bg: #1d2431;
+  --card: #2a3344;
+  --fill: #404c62;
+  --line: #4a566c;
+  --line-soft: #333d50;
+  --line-strong: #5f6c83;
+  --text: #f6f8fb;
+  --text-2: #d4dae6;
+  --muted: #b9c2d0;
 
   /* Hauptbutton, aktive Auswahl, Links */
   --primary: #c9d1dc; /* Hauptknopf: kühles Hellgrau, bleibt die hellste Fläche */
   --on-primary: #10141a;
   --focus-ring: #8e9aab; /* Fokus, heutiger Tag, aktive Marker */
-  --bubble-user: #2f3744; /* eigene Chat-Blase */
+  --bubble-user: #3b4760; /* eigene Chat-Blase */
 
   /* Ausgewählte Chips, Pillen und Segmente: gedämpftes Schiefergrau mit feinem Rand statt hellem Weiß */
-  --select-bg: #39414e;
+  --select-bg: #4a5670;
   --select-fg: #f2f4f7;
   --select-line: #66717f;
 
@@ -39,7 +39,7 @@
   --cycle: #e8845a;
   --cycle-bg: #3a2318;
   --cycle-fg: #f2b193;
-  --phase-follikel: #1d232b;
+  --phase-follikel: #2f3a4e;
 
   /* Menstruation */
   --menses-bg: #3b1e22;
@@ -93,7 +93,7 @@
   --glow-heute: #173326;
   --glow-zyklus: #3a2318;
   --glow-training: #1b2438;
-  --glow-gesundheit: #262b33;
+  --glow-gesundheit: #34415a;
 
   --hatch: #2a3038;
   /* Schrift auf Sportfarben, damit der Kontrast reicht */
@@ -123,7 +123,7 @@
   --future-veil: rgba(11, 13, 16, 0.5);
 
   /* Farbsystem „Nacht“ (docs/farb-und-designkonzept.md): Ergänzungen */
-  --card-2: #1c2026; /* Kachel in einer Karte */
+  --card-2: #343f53; /* Kachel in einer Karte */
   --axis: #7a838f; /* Achsenstriche und Hilfslinien-Beschriftung */
   --ring-track: #20252c; /* Spur der Ringe, dezenter als --fill */
   --energy: #8fd5b0; /* Energie (Body Battery): Sage hell, Familie Erholung */
@@ -2210,7 +2210,7 @@ body { overflow-x: clip; }
 .ruhe-bg {
   position: fixed; z-index: -1; left: 0; width: 100%;
   top: -120px; height: 100vh; height: calc(100lvh + 240px); overflow: hidden; pointer-events: none; contain: strict;
-  background: radial-gradient(120% 55% at 50% 0%, #1c222b 0%, transparent 70%), linear-gradient(180deg, #11151a 0%, var(--bg) 60%);
+  background: radial-gradient(120% 55% at 50% 0%, #34415a 0%, transparent 70%), linear-gradient(180deg, #232b3a 0%, var(--bg) 60%);
 }
 
 /* Großbuchstaben-Titel mit Sperrung (Muster 18) */
@@ -3667,8 +3667,8 @@ button.plan-zelle { cursor: pointer; }
    unscharf und haben eine feine Lichtkante. Dunkle Tönung hält die Schrift lesbar. Kacheln in Karten bekommen keine eigene Unschärfe (Performance).
    Ohne backdrop-filter, bei „Transparenz reduzieren“ und auf Seiten ohne Himmel bleiben die vollen Karten. */
 :root {
-  --glass-tint: rgba(24, 28, 34, 0.46);
-  --glass-tint-strong: rgba(22, 26, 32, 0.62);
+  --glass-tint: rgba(42, 51, 68, 0.55);
+  --glass-tint-strong: rgba(36, 44, 60, 0.68);
   --glass-blur: blur(22px) saturate(1.5);
   --glass-blur-bar: blur(26px) saturate(1.6);
   --glass-light: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.04));
@@ -3743,7 +3743,7 @@ button.plan-zelle { cursor: pointer; }
     }
     body:has(.ruhe-bg) .rosette-karte h2, body:has(.ruhe-bg) .rosette-karte .meta, body:has(.ruhe-bg) .rosette-karte .settings-link, body:has(.ruhe-bg) .rosette-text { color: var(--text); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
     body:has(.ruhe-bg) .rosette-karte .rosette {
-      background: radial-gradient(closest-side, rgba(8, 10, 14, 0.66) 0%, rgba(8, 10, 14, 0.62) 52%, rgba(8, 10, 14, 0.34) 74%, transparent 100%), radial-gradient(closest-side, var(--aura) 0%, transparent 60%);
+      background: radial-gradient(closest-side, rgba(29, 36, 49, 0.66) 0%, rgba(29, 36, 49, 0.62) 52%, rgba(29, 36, 49, 0.34) 74%, transparent 100%), radial-gradient(closest-side, var(--aura) 0%, transparent 60%);
     }
     body:has(.ruhe-bg) .rosette-karte .rosette svg { filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.16)); }
     body:has(.ruhe-bg) .rosette-ring circle { stroke-width: 4px; }
