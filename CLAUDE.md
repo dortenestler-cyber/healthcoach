@@ -30,7 +30,7 @@ Zwei Claude-Instanzen arbeiten parallel, Regeln in `docs/konzept-zwei-instanzen.
 
 ## Design
 - Feste Designentscheidungen: `docs/DESIGN-REGELN.md` vor jedem Umbau lesen. Vor jedem Push `npm run test:design` laufen lassen (mit den Umgebungswerten aus `.github/workflows/design-test.yml`); der Check „Design-Test“ im Pull Request muss grün sein. Gewollte Änderung am Aussehen: Referenzbilder erneuern und nennen.
-- Die App ist immer dunkel, auf dem iPhone und im Browser. Es gibt kein helles Design. Angelehnt an Whoop und Bevel: schieferblaue Karten `#2A3344` auf `#1D2431`, Kachel in Karte `#343F53`, Flächen `#404C62`, Text `#F6F8FB`, gedämpft `#B9C2D0`. Radius 24 (Kacheln 18), große Zahlen, Schrift Inter mit Ziffern in gleicher Breite. Farbsystem „Nacht“: `docs/farb-und-designkonzept.md`.
+- Die App ist auf dem iPhone immer dunkel. Am Computer gibt es zusätzlich eine helle Ansicht (Schalter in der Seitenleiste, Standard dunkel). Angelehnt an Whoop und Bevel: schieferblaue Karten `#2A3344` auf `#1D2431`, Kachel in Karte `#343F53`, Flächen `#404C62`, Text `#F6F8FB`, gedämpft `#B9C2D0`. Radius 24 (Kacheln 18), große Zahlen, Schrift Inter mit Ziffern in gleicher Breite. Farbsystem „Nacht“: `docs/farb-und-designkonzept.md`.
 - Ringe für Schlaf, Readiness, Belastung, Energie und Stress gehören zum Stil, dezent mit schmalem Strich. Ein Ring steht nie ohne Zahl und Wort.
 - Sechs Farbfamilien mit fester Bedeutung. Innerhalb einer Familie gilt: mehr ist heller (Stress, Pulszonen, Readiness-Stufen).
 - Farben haben eine feste Bedeutung und stehen nie allein, immer mit Text. Keine Ampelfarben für die Erholung.

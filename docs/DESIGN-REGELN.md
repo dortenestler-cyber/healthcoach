@@ -10,7 +10,7 @@ Diese Entscheidungen hat die Nutzerin getroffen. Jeder Umbau liest diese Datei v
 - **Liquid Glass** auf allen Seiten (`--glass-*`).
 
 ## Gestaltung
-- Immer dunkel, nie hell. Farben und Abstände nur über Variablen in `app/globals.css`.
+- Auf dem iPhone immer dunkel. Am Computer (ab 768 px) gibt es zusätzlich eine helle Ansicht, Schalter in der Seitenleiste (`html[data-theme="light"]`, `lib/theme.ts`); Standard bleibt dunkel. Farben und Abstände nur über Variablen in `app/globals.css`.
 - Auswahl und aktive Zustände in dezentem Schiefergrau, keine bunten Auswahlfarben.
 - Keine Ansichts-Auswahl-Chips (Kurve/Bereich/Monat): ein Zeitraum-Segment genügt.
 - Werte stehen untereinander, nicht nebeneinander gequetscht.
