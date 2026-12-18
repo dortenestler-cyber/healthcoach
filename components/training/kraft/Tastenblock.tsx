@@ -8,7 +8,7 @@ const NAME: Record<Feld, string> = { kg: "Gewicht in kg", reps: "Wiederholungen"
 // Tastenblock in der Daumenzone (statt iOS-Tastatur): Ziffern, Komma, Rück, Sprung zum nächsten Feld.
 // Die erste Ziffer ersetzt den Wert, danach wird angehängt. Jede Eingabe gilt sofort.
 export default function Tastenblock({
-  feld, wert, schritt, stufen, alternativen, vorher, onChange, onFeld, onSchritt, onFertig,
+  feld, wert, schritt, stufen, alternativen, vorher, onChange, onFeld, onSchritt, onFertig, oben,
 }: {
   feld: Feld;
   wert: number;
@@ -20,6 +20,7 @@ export default function Tastenblock({
   onChange: (v: number) => void;
   onFeld: (f: Feld) => void;
   onFertig: () => void;
+  oben?: React.ReactNode; // Pausenband und Rückgängig-Streifen über dem Block
 }) {
   const [puffer, setPuffer] = useState<string | null>(null); // null = noch nichts getippt
   useEffect(() => setPuffer(null), [feld]);
@@ -45,6 +46,7 @@ export default function Tastenblock({
 
   return (
     <div className="kraft-pad" role="group" aria-label="Tastenblock">
+      {oben && <div className="kraft-stapel kraft-stapel-pad">{oben}</div>}
       <div className="card-row">
         <div>
           <span className="eyebrow">{NAME[feld]}</span>

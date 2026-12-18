@@ -315,7 +315,18 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     const gespeichert = await speichereSatz(aktiv, idx, sIdx, s);
     void kombiZaehlen(aktiv.name, s.reps);
     setzeSatz(sIdx, { done: true, id: gespeichert.id });
-    setEdit(null);
+    const ex = aktiv, exIdx = idx, satzId = gespeichert.id;
+    setRueck({
+      text: `Satz ${zaehl(ex.sets, sIdx)} abgehakt`,
+      undo: async () => {
+        stornierePausenPush();
+        setPauseBis(null);
+        if (satzId && sb) await sb.from("workout_sets").delete().eq("id", satzId);
+        void kombiZaehlen(ex.name, -s.reps);
+        setUebungen((all) => all.map((u, i) => (i !== exIdx ? u : { ...u, sets: u.sets.map((x, j) => (j === sIdx ? { ...x, done: false, id: undefined } : x)) })));
+        setRueck(null);
+      },
+    });
     // Supersatz: erst die nächste Übung der Runde, die Pause beginnt nach der letzten
     const mitglieder = gruppeVon(uebungen, idx);
     const pos = mitglieder.indexOf(idx);
@@ -333,6 +344,25 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     setPauseBis(ende);
     planePausenPush(ende);
     if (mitglieder.length > 1 && pos === mitglieder.length - 1 && offen(mitglieder[0])) setIdx(mitglieder[0]);
+  };
+
+  const pauseAnpassen = (ds: number) => {
+    if (!pauseBis) return;
+    const ende = Math.max(Date.now() + 1000, pauseBis + ds * 1000);
+    gemeldet.current = false;
+    setPauseBis(ende);
+    stornierePausenPush();
+    planePausenPush(ende);
+  };
+
+  // Wischen nach links oder rechts auf der Übung öffnet die Einheit als Liste
+  const wisch = useRef<{ x: number; y: number } | null>(null);
+  const wischStart = (ev: React.TouchEvent) => { wisch.current = { x: ev.touches[0].clientX, y: ev.touches[0].clientY }; };
+  const wischEnde = (ev: React.TouchEvent) => {
+    const a = wisch.current; wisch.current = null;
+    if (!a) return;
+    const dx = ev.changedTouches[0].clientX - a.x, dy = ev.changedTouches[0].clientY - a.y;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 40) { haltenEnde(); setEdit(null); setAnordnen(true); }
   };
 
   const satzDazu = () => {
@@ -359,7 +389,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     setUebungen((all) => all.map((u, i) => (i !== idx ? u : { ...u, sets: [...warm, ...u.sets] })));
   };
 
-  // Satz entfernen (6 Sekunden Rückgängig, ein abgehakter Satz wird dabei wieder gespeichert), danach Nummern nachziehen
+  // Satz entfernen (5 Sekunden Rückgängig, ein abgehakter Satz wird dabei wieder gespeichert), danach Nummern nachziehen
   const nummernNachziehen = async (exIdx: number, sets: Satz[]) => {
     if (!sb) return;
     for (let k = 0; k < sets.length; k++) if (sets[k].id) await sb.from("workout_sets").update({ set_no: k + 1 }).eq("id", sets[k].id!);
@@ -397,7 +427,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   };
   useEffect(() => {
     if (!rueck) return;
-    const t = setTimeout(() => setRueck(null), 6000);
+    const t = setTimeout(() => setRueck(null), 5000);
     return () => clearTimeout(t);
   }, [rueck]);
 
@@ -480,6 +510,27 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   const haltenEnde = () => { const h = halten.current; if (h.t) clearTimeout(h.t); h.t = null; };
   const haltenBewegt = (ev: React.PointerEvent) => { const h = halten.current; if (h.t && Math.hypot(ev.clientX - h.x, ev.clientY - h.y) > 10) haltenEnde(); };
   const nachLang = (ev: React.MouseEvent) => { if (halten.current.lang) { ev.preventDefault(); ev.stopPropagation(); halten.current.lang = false; } };
+  const unten = (rueck || rest !== null) ? (
+    <>
+      {rueck && (
+        <div className="kraft-undo" role="status">
+          <span>{rueck.text}</span>
+          <button type="button" className="btn btn-link" onClick={rueck.undo}>Rückgängig</button>
+        </div>
+      )}
+      {rest !== null && (
+        <div className="kraft-pausenband" role="timer" aria-label="Pause">
+          <button type="button" className="pill pill-sm" onClick={() => pauseAnpassen(-15)} aria-label="15 Sekunden weniger">−15</button>
+          <div className="kraft-pausenband-mitte">
+            <strong className="kraft-timer">{rest === 0 ? "Weiter" : restText}</strong>
+            <div className="kraft-balken"><i style={{ width: `${rest === 0 ? 100 : Math.min(100, 100 - (rest / pauseS) * 100)}%` }} /></div>
+          </div>
+          <button type="button" className="pill pill-sm" onClick={() => pauseAnpassen(15)} aria-label="15 Sekunden mehr">+15</button>
+          <button type="button" className="btn btn-link" onClick={() => { setPauseBis(null); stornierePausenPush(); }}>Aus</button>
+        </div>
+      )}
+    </>
+  ) : null;
   const danach = aktiv && uebungen[idx + 1] ? uebungen[idx + 1] : null;
 
   if (abschluss) {
@@ -561,11 +612,11 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       )}
 
       {aktiv && (
-        <section className="card">
+        <section className="card kraft-wisch" onTouchStart={wischStart} onTouchEnd={wischEnde}>
           <div className="card-row">
             <div className="card-row">
               <UebungsMini b={{ name: aktiv.name, geraet: aktiv.kb ? "kettlebell" : undefined }} onClick={() => bild.oeffnen({ name: aktiv.name, geraet: aktiv.kb ? "kettlebell" : undefined })} />
-              <h2>{aktiv.name}</h2>
+              <h2><button type="button" className="kraft-titel" onClick={() => { setEdit(null); setAnordnen(true); }} aria-label={`${aktiv.name}: Einheit als Liste öffnen`}>{aktiv.name}</button></h2>
               {labels[idx] && <span className="kraft-gruppe-tag"><Icon name="kette" size={14} />Supersatz {labels[idx]}</span>}
             </div>
             {aktiv.kb && (
@@ -602,19 +653,6 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
             {bibU && !bibU.notiz && !notizOffen && <button type="button" className="btn btn-quiet" onClick={() => setNotizOffen(true)}>Notiz</button>}
             {!aktiv.sets.some((x) => x.done || x.typ === "warm") && (aktiv.sets[0]?.kg ?? 0) > 0 && <button type="button" className="btn btn-quiet" onClick={aufwaermen}>Aufwärmen</button>}
           </div>
-        </section>
-      )}
-
-      {rest !== null && (
-        <section className="card kraft-pause">
-          <div className="card-row">
-            <div>
-              <span className="eyebrow">Pause</span>
-              <strong className="kraft-timer">{rest === 0 ? "Weiter" : restText}</strong>
-            </div>
-            <button type="button" className="btn btn-link" onClick={() => { setPauseBis(null); stornierePausenPush(); }}>Ausblenden</button>
-          </div>
-          <div className="kraft-balken"><i style={{ width: `${rest === 0 ? 100 : Math.min(100, 100 - (rest / pauseS) * 100)}%` }} /></div>
         </section>
       )}
 
@@ -699,12 +737,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
 
       <UebungsBlatt b={bild.b} offen={!!bild.b} onClose={bild.schliessen} />
 
-      {rueck && (
-        <div className="kraft-undo" role="status" style={edit ? { bottom: 330 } : undefined}>
-          <span>{rueck.text}</span>
-          <button type="button" className="btn btn-link" onClick={rueck.undo}>Rückgängig</button>
-        </div>
-      )}
+      {!edit && unten && <div className="kraft-stapel">{unten}</div>}
 
       {edit && bearbeitet && aktiv && (
         <Tastenblock
@@ -718,6 +751,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
           onChange={(v) => wertAendern(edit.s, edit.feld, v)}
           onFeld={(f) => setEdit({ s: edit.s, feld: f === "rpe" && !proSatz ? "kg" : f })}
           onFertig={() => setEdit(null)}
+          oben={unten}
         />
       )}
     </>
