@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## App schlanker, Paket 1 (18.12., keine Migration)
+- Konzept: Projektordner `app-schlank/`. Leiste, Muster-Umleitung, Coach-Reiter und fünf Einstellungsgruppen standen schon. Neu nur: Seitenleiste am Computer ohne „Getränke“ (Heute-Karte und Tagebuch führen hin). Kalender öffnet schon über das Datum auf Heute.
+- Nächster Schritt: Training (Übersicht, Fokusansicht Kraft), nach Freigabe.
+
+
 ## Readiness-Kopf Variante B (17.12., keine Migration)
 - Auch Heute: Readiness-Karte zeigt dieselbe Skala (`ReadinessSkala`), Wochenlinie entfällt.
 - Detailseite Readiness: `components/heute/ReadinessKopf.tsx` ersetzt die 28 Säulen durch Zahl, Wort und eine Skala 0–10 mit eigenem Bereich der letzten 30 Tage (15.–85. Prozent, Mitte; ab 7 Werten). Vorlage: Projektdatei `readiness-darstellung/mockup.html`, Variante B. Heute unverändert.
