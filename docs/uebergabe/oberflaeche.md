@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Fokusansicht Kraft: Reste (18.12., keine Migration)
+- `LiveEinheit.tsx`: Wischen (links/rechts, > 70 px) auf der Übung oder Tipp auf den Titel öffnet die Einheitsliste (`Anordnen`). Rückgängig-Streifen jetzt auch nach „Satz abgehakt“ (5 s, nimmt Satz und Pause zurück). Pausenkarte ersetzt durch schmales Pausenband mit −15/+15 über dem Tastenblock (`oben` in `Tastenblock.tsx`), ohne Block fest unten (`.kraft-stapel`).
+- Migration `20261215090000_planned_sessions_mehrfach`: lief am 11.12. im Workflow „Supabase-Migrationen ausführen“ (Lauf zu PR 294), erfolgreich. Zweite Einheit je Sportart und Tag ist damit möglich.
+- Nicht gebaut: Übung tauschen in der Liste, Karate-Abhaken in der Fokusansicht. Nicht auf dem iPhone geprüft. Referenzbild Training im Design-Test muss erneuert werden.
+
 ## Training: Übersicht und Fokusansicht (18.12., Pakete 2 und 3, keine neue Migration)
 - Übersicht: Heute-Karte, Woche, Zuletzt, dann drei Zeilen (Plan und Vorlagen, Übungen, Auswertung). Reiter-Auswahl, Aktionszeilen und Sportart-Kacheln sind weg; die Kacheln stehen jetzt am Ende der Auswertung (`?t=auswertung`, mit „‹ Training“). Mehrere Einheiten je Tag: Migration `20261215090000_planned_sessions_mehrfach` lag schon im Repo (AUFGABEN.md).
 - Fokusansicht: `.fokus` blendet Leiste, Seitenleiste, Coach-Knopf und Coach-Spalte aus (`globals.css`), Himmel steht auf `/training/fokus` und `/training/kraft` still. Kraft: `LiveEinheit` in `.fokus`, Kopf und Zurück-Link nur ohne laufende Einheit. Bouldern und Ausdauer: neue Seite `/training/fokus` (`FokusEinheit.tsx`: Zeit, Beenden, Anstrengung; Bouldern mit Grad und Ergebnis), legt die Einheit in `planned_sessions` ab (Plan-Einheit erledigt oder neue). Heute-Karte: „Starten“ für beide, „Läuft … Weiter“ bei laufender Einheit.
