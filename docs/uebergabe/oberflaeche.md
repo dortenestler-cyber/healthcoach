@@ -1,6 +1,11 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Training: Übersicht und Fokusansicht (18.12., Pakete 2 und 3, keine neue Migration)
+- Übersicht: Heute-Karte, Woche, Zuletzt, dann drei Zeilen (Plan und Vorlagen, Übungen, Auswertung). Reiter-Auswahl, Aktionszeilen und Sportart-Kacheln sind weg; die Kacheln stehen jetzt am Ende der Auswertung (`?t=auswertung`, mit „‹ Training“). Mehrere Einheiten je Tag: Migration `20261215090000_planned_sessions_mehrfach` lag schon im Repo (AUFGABEN.md).
+- Fokusansicht: `.fokus` blendet Leiste, Seitenleiste, Coach-Knopf und Coach-Spalte aus (`globals.css`), Himmel steht auf `/training/fokus` und `/training/kraft` still. Kraft: `LiveEinheit` in `.fokus`, Kopf und Zurück-Link nur ohne laufende Einheit. Bouldern und Ausdauer: neue Seite `/training/fokus` (`FokusEinheit.tsx`: Zeit, Beenden, Anstrengung; Bouldern mit Grad und Ergebnis), legt die Einheit in `planned_sessions` ab (Plan-Einheit erledigt oder neue). Heute-Karte: „Starten“ für beide, „Läuft … Weiter“ bei laufender Einheit.
+- Nicht gebaut: Wischen auf die Einheitsliste, Rückgängig-Streifen, Pausenband über dem Tastenblock (Pausenkarte besteht), Karate-Abhaken in der Fokusansicht. Nicht auf dem iPhone geprüft. Referenzbild Training im Design-Test muss erneuert werden.
+
 ## App schlanker, Paket 1 (18.12., keine Migration)
 - Konzept: Projektordner `app-schlank/`. Leiste, Muster-Umleitung, Coach-Reiter und fünf Einstellungsgruppen standen schon. Neu nur: Seitenleiste am Computer ohne „Getränke“ (Heute-Karte und Tagebuch führen hin). Kalender öffnet schon über das Datum auf Heute.
 - Nächster Schritt: Training (Übersicht, Fokusansicht Kraft), nach Freigabe.

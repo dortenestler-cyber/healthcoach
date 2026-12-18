@@ -18,6 +18,7 @@ import { announceNewData, useRefresh } from "@/lib/refresh";
 import { healthEffect, loadSettings, sportOf, SPORTS, type Session } from "@/lib/training";
 import { erholungsHinweis, planBelastung, type PlanItem } from "@/lib/erholungPlan";
 import { stufe } from "@/lib/muskeln";
+import { fokusLaeuft } from "@/components/training/FokusEinheit";
 
 type Vorlage = { id: string; name: string; items: PlanItem[] };
 
@@ -89,7 +90,12 @@ export default function HeuteKarte({ onEintragen }: { onEintragen: () => void })
   const ausgelassen = sessions.filter((s) => s.status === "ausgelassen");
   const ohnePlan = frei; // Garmin-Einheiten ohne geplante Einheit
 
-  const startHref = (s: Session) => (s.sport === "kettlebell" ? (links[s.id] ? `/training/kraft?vorlage=${links[s.id]}` : "/training/kraft") : null);
+  const startHref = (s: Session) => {
+    if (s.sport === "kettlebell") return links[s.id] ? `/training/kraft?vorlage=${links[s.id]}` : "/training/kraft";
+    if (s.sport === "klettern" || s.sport === "ausdauer") return `/training/fokus?sport=${s.sport}&plan=${s.id}` + (s.sport_label ? `&label=${encodeURIComponent(s.sport_label)}` : "");
+    return null;
+  };
+  const laeuft = fokusLaeuft();
 
   return (
     <section className="card heute-karte" aria-label="Training heute">
@@ -98,6 +104,10 @@ export default function HeuteKarte({ onEintragen }: { onEintragen: () => void })
         {!offen.length && !fertig.length && <span className="meta">frei</span>}
       </div>
       {error && <p className="alert alert-inline" role="alert">{error}</p>}
+
+      {laeuft && (
+        <Link href={`/training/fokus?sport=${laeuft.sport}`} className="btn btn-dark">Läuft: {laeuft.label || SPORTS[laeuft.sport].label} · Weiter</Link>
+      )}
 
       {offen.map((s) => {
         const v = links[s.id] ? vorlagen[links[s.id]] : undefined;

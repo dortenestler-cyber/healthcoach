@@ -144,12 +144,12 @@ export default function KraftView() {
 
   return (
     <>
-      <Link href="/training/kettlebell" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Kettlebell</Link>
-      <PageHead title="Krafttraining" tone="training" kalender="training" />
+      {!aktiv && <Link href="/training" className="back-link kal-zurueck"><Icon name="zurueck" size={16} /> Training</Link>}
+      {!aktiv && <PageHead title="Krafttraining" tone="training" kalender="training" />}
       {fehler && <p className="alert">{fehler}</p>}
 
       {aktiv ? (
-        <LiveEinheit workout={aktiv} onEnde={ende} />
+        <div className="fokus"><LiveEinheit workout={aktiv} onEnde={ende} /></div>
       ) : (
         bereit && !fehler && (
           <>
