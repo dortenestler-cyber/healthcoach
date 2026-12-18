@@ -19,7 +19,8 @@ export default function SideNav() {
   const pathname = usePathname();
   const health = useHealthBadge();
   const water = useDrinkBadge();
-  const tabs = useTabs();
+  // Getränke sind kein eigener Eingang mehr: Heute-Karte und Tagebuch führen hin (wie auf dem iPhone)
+  const tabs = useTabs().filter((t) => t.href !== "/getraenke");
   const [lastSync, setLastSync] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
