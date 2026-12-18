@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTablet } from "@/lib/layout";
-import { useWetter, WETTER_TEXT } from "@/lib/wetter";
 import { clock, greeting, longDate, shiftDay } from "@/lib/dates";
 
 const WEEKDAY = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
@@ -39,7 +38,6 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
     const t = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(t);
   }, []);
-  const wetter = useWetter(day === today);
   const sync = syncState(lastSync, failed, now);
   const isToday = day === today;
   const date = new Date(day + "T12:00:00");
@@ -62,11 +60,6 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
               <Chevron dir="r" />
             </button>
           </div>
-          {wetter && isToday && (
-            <p className="wetter-zeile">
-              {wetter.ort} · {WETTER_TEXT[wetter.art]} · {wetter.temp} °C
-            </p>
-          )}
           {!isToday && (
             <button type="button" className="day-back" onClick={() => onDay(today)}>
               Zurück zu heute

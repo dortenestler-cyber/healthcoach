@@ -1,6 +1,6 @@
 "use client";
 
-// Fokusansicht für Bouldern und Ausdauer (Konzept app-schlank, 4.2): Vollbild ohne Leiste und Wetterszene.
+// Fokusansicht für Bouldern und Ausdauer (Konzept app-schlank, 4.2): Vollbild ohne Leiste.
 // Start, Zeit, Ende, Anstrengung. Beim Bouldern zusätzlich Grad und Ergebnis je Boulder.
 // Die Einheit wird beim Beenden in planned_sessions abgelegt (Plan-Einheit erledigt oder neue erledigte Einheit);
 // Puls kommt später von Garmin und wird wie bisher ohne Doppelung zusammengeführt.

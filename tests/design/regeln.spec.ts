@@ -79,14 +79,12 @@ test("Tab-Leiste: Heute, Training, + in der Mitte, Zyklus, Gesundheit", async ({
   expect(namen).toEqual(["Heute", "Training", "Zyklus", "Gesundheit"]);
 });
 
-test("Wetterszene steht auf allen Seiten, Animation nur auf Heute", async ({ page }) => {
+test("Ruhiger Hintergrund steht auf allen Seiten", async ({ page }) => {
   await vorbereiten(page);
   for (const pfad of ["/", "/training", "/zyklus", "/gesundheit"]) {
     await page.goto(pfad);
     await page.locator(".tabbar").waitFor();
-    const szene = page.locator(".wetter-bg");
+    const szene = page.locator(".ruhe-bg");
     await expect(szene, pfad).toHaveCount(1);
-    if (pfad === "/") await expect(szene).toHaveAttribute("data-animiert", "ja");
-    if (pfad !== "/") expect(await szene.getAttribute("data-animiert"), pfad).toBeNull();
   }
 });

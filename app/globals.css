@@ -95,10 +95,6 @@
   --glow-training: #1b2438;
   --glow-gesundheit: #262b33;
 
-  /* Wetter-Hintergrund im Kopf: Himmelsverlauf oben, Mitte, unten (je Wetter und Tageszeit, siehe .wetter-bg) */
-  --himmel-0: #2f86dd;
-  --himmel-1: #5aa6ea;
-  --himmel-2: #2a5f98;
   --hatch: #2a3038;
   /* Schrift auf Sportfarben, damit der Kontrast reicht */
   --ink-karate: #0b0d10;
@@ -2209,74 +2205,13 @@ body { overflow-x: clip; }
 .page-glow[data-tone="training"] { --glow: var(--glow-training); }
 .page-glow[data-tone="gesundheit"] { --glow: var(--glow-gesundheit); }
 
-/* Wetter-Hintergrund im Kopf (iPhone-Wetter als Vorbild): Himmelsverlauf, zwei weiche Wolkenschichten aus vorab erzeugten Texturen (public/wetter, scripts/wetter-texturen.mjs),
-   die sehr langsam ziehen, dazu je nach Wetter Regen, Schnee, Sterne, Mond, Sonne oder Blitz. Nach unten ausgeblendet, ein dunkler Schleier hält Text und Rosette lesbar. */
-.wetter-bg {
-  --h0: var(--himmel-0); --h1: var(--himmel-1); --h2: var(--himmel-2);
-  /* Fest am Bildschirm: Kacheln und Inhalt laufen darüber, der Himmel bleibt stehen (wie in der iPhone-Wetter-App).
-     Etwas Überhang oben und unten, damit das Überziehen am Rand (iOS) keine Lücke zeigt; lvh = Höhe ohne eingeklappte Adressleiste. */
+/* Ruhiger Hintergrund hinter der ganzen App (components/Ruhe.tsx): ein dunkler, fast einfarbiger Verlauf mit einem sehr leisen Lichtschein oben.
+   Er gibt dem Liquid Glass etwas zum Durchscheinen, bleibt aber still. Fest am Bildschirm, etwas Überhang für das Überziehen am Rand (iOS). */
+.ruhe-bg {
   position: fixed; z-index: -1; left: 0; width: 100%;
   top: -120px; height: 100vh; height: calc(100lvh + 240px); overflow: hidden; pointer-events: none; contain: strict;
-  background: linear-gradient(180deg, var(--h0), var(--h1) 35%, var(--h2) 70%, color-mix(in srgb, var(--h2) 60%, var(--bg)) 100%);
-  opacity: 0; animation: wetter-ein 1.4s ease-out 0.05s forwards;
+  background: radial-gradient(120% 55% at 50% 0%, #1c222b 0%, transparent 70%), linear-gradient(180deg, #11151a 0%, var(--bg) 60%);
 }
-.wetter-bg[data-sofort="ja"] { opacity: 1; animation: none; }
-.wetter-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 46%, transparent) 0%, color-mix(in srgb, var(--bg) 24%, transparent) 40%, color-mix(in srgb, var(--bg) 62%, transparent) 70%, color-mix(in srgb, var(--bg) 78%, transparent) 100%); }
-.wetter-bg > span { position: absolute; }
-.wb-w { left: -15%; width: 140%; top: 90px; height: 50%; background-size: 100% 100%; background-repeat: no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); will-change: transform; animation: wetter-zug 40s ease-out forwards; }
-.wb-w2 { animation-duration: 28s; animation-direction: reverse; top: 98px; }
-.wb-fx, .wb-gestirn { inset: 0; }
-@keyframes wetter-ein { to { opacity: 1; } }
-@keyframes wetter-zug { to { transform: translateX(8%); } }
-
-/* Himmel je Wetter, tags und nachts */
-.wetter-bg[data-art="klar"] { --h0: #2f86dd; --h1: #5aa6ea; --h2: #2a5f98; }
-.wetter-bg[data-art="wolkig"] { --h0: #3f86d0; --h1: #6aa7e0; --h2: #2d5d92; }
-.wetter-bg[data-art="bedeckt"] { --h0: #7d858f; --h1: #99a1ab; --h2: #555c66; }
-.wetter-bg[data-art="nebel"] { --h0: #8f969f; --h1: #b3b9c1; --h2: #6d747d; }
-.wetter-bg[data-art="regen"] { --h0: #2c3a50; --h1: #46576f; --h2: #1c2636; }
-.wetter-bg[data-art="schnee"] { --h0: #8795a8; --h1: #aab6c6; --h2: #6a7687; }
-.wetter-bg[data-art="gewitter"] { --h0: #2b2545; --h1: #40386a; --h2: #17121f; }
-.wetter-bg[data-nacht="ja"] { --h0: #0c1530; --h1: #1b2a54; --h2: #0e1628; }
-.wetter-bg[data-nacht="ja"][data-art="wolkig"] { --h0: #0e1730; --h1: #22305a; --h2: #101830; }
-.wetter-bg[data-nacht="ja"][data-art="bedeckt"] { --h0: #1a1e26; --h1: #2b313b; --h2: #14171d; }
-.wetter-bg[data-nacht="ja"][data-art="nebel"] { --h0: #23282f; --h1: #3a414a; --h2: #1a1e24; }
-.wetter-bg[data-nacht="ja"][data-art="regen"] { --h0: #0d1524; --h1: #1b2840; --h2: #0c121d; }
-.wetter-bg[data-nacht="ja"][data-art="schnee"] { --h0: #2a3342; --h1: #46536a; --h2: #1c2331; }
-.wetter-bg[data-nacht="ja"][data-art="gewitter"] { --h0: #14101f; --h1: #251d3d; --h2: #0e0b16; }
-.wetter-bg[data-nacht="ja"]:not([data-art="klar"]):not([data-art="wolkig"]) .wb-w { opacity: 0.45; }
-
-/* Sonne (tags, klar), Mond und Sterne (nachts, klar und wolkig) */
-.wetter-bg[data-art="klar"][data-nacht="nein"] .wb-gestirn { background: radial-gradient(circle at 80% 19%, #fbeab8 0 6%, color-mix(in srgb, #f6dc9a 40%, transparent) 7% 11%, transparent 30%); animation: wetter-puls 10s ease-in-out forwards; }
-.wetter-bg[data-nacht="ja"][data-art="klar"] .wb-gestirn, .wetter-bg[data-nacht="ja"][data-art="wolkig"] .wb-gestirn {
-  background-image: radial-gradient(1.3px 1.3px at 8% 22%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 22% 9%, #fff 50%, transparent 52%), radial-gradient(1.3px 1.3px at 35% 31%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 48% 14%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 62% 36%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 90% 28%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 72% 10%, #fff 50%, transparent 52%);
-  animation: wetter-puls 6s ease-in-out forwards;
-}
-.wetter-bg[data-nacht="ja"][data-art="klar"] .wb-gestirn::after, .wetter-bg[data-nacht="ja"][data-art="wolkig"] .wb-gestirn::after {
-  content: ""; position: absolute; right: 14%; top: 10%; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset -9px 4px 0 0 #eef0f6; transform: rotate(-12deg);
-}
-
-/* Statische Szene (alle Seiten außer Heute): gleiche Bilder, keine Bewegung. Endzustand der Animationen. */
-.wetter-bg:not([data-animiert]) { opacity: 1; animation: none; }
-.wetter-bg:not([data-animiert]) .wb-w { animation: none; transform: translateX(4%); will-change: auto; }
-.wetter-bg:not([data-animiert]) .wb-gestirn { animation: none; opacity: 0.6; }
-.wetter-bg:not([data-animiert]) .wb-fx { animation: none; }
-.wetter-bg[data-art="gewitter"]:not([data-animiert]) .wb-fx { opacity: 0; }
-
-/* Regen: Tropfen auf Glas (components/RegenTropfen.tsx, Canvas), oben deutlich, nach unten ausgeblendet; läuft einmal und steht dann still */
-.wb-tropfen { position: absolute; left: 0; top: 120px; width: 100%; height: 640px; z-index: 1; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
-/* Schnee: kleine und große, weiche Flocken */
-.wetter-bg[data-art="schnee"] .wb-fx {
-  background-image: radial-gradient(2px 2px at 20% 30%, #fff 50%, transparent 55%), radial-gradient(1.5px 1.5px at 60% 70%, #fff 50%, transparent 55%), radial-gradient(2.4px 2.4px at 85% 20%, #fff 50%, transparent 55%), radial-gradient(1.6px 1.6px at 40% 90%, #fff 50%, transparent 55%), radial-gradient(5px 5px at 70% 45%, rgba(255, 255, 255, 0.35) 30%, transparent 100%);
-  background-size: 110px 110px, 80px 80px, 140px 140px, 95px 95px, 180px 180px; animation: wetter-schnee 24s linear forwards;
-}
-@keyframes wetter-schnee { 0% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0.5; background-position: 60px 220px, -40px 160px, 80px 280px, -50px 190px, 40px 360px; } }
-/* Gewitter: kurzes, weiches Aufleuchten */
-.wetter-bg[data-art="gewitter"] .wb-fx { background: radial-gradient(circle at 32% 26%, #e6dcff 0%, transparent 55%); opacity: 0; animation: wetter-blitz 8s linear forwards; }
-@keyframes wetter-blitz { 0%, 92%, 100% { opacity: 0; } 93% { opacity: 0.38; } 94% { opacity: 0.04; } 95% { opacity: 0.3; } 97% { opacity: 0; } }
-@keyframes wetter-puls { to { opacity: 0.6; } }
-@media (prefers-reduced-motion: reduce) { .wetter-bg, .wetter-bg *, .wetter-bg::after { animation: none !important; } .wetter-bg { opacity: 1; } .wetter-bg[data-art="gewitter"] .wb-fx { opacity: 0; } }
-.wetter-zeile { margin: 0; color: var(--text-2); text-shadow: 0 1px 6px color-mix(in srgb, var(--bg) 70%, transparent); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
 /* Großbuchstaben-Titel mit Sperrung (Muster 18) */
 .eyebrow {
@@ -3728,7 +3663,7 @@ button.plan-zelle { cursor: pointer; }
 .settings-row-paused{opacity:.62}
 
 /* ---------- Liquid Glass (Entwurf mit Dodo) ----------
-   Nur auf Seiten mit Wetterhimmel (.wetter-bg): Karten, Tab-Leiste, Plus-Knopf, Fächer und Bearbeiten-Bogen sind halbtransparent,
+   Nur auf allen Seiten (.ruhe-bg): Karten, Tab-Leiste, Plus-Knopf, Fächer und Bearbeiten-Bogen sind halbtransparent,
    unscharf und haben eine feine Lichtkante. Dunkle Tönung hält die Schrift lesbar. Kacheln in Karten bekommen keine eigene Unschärfe (Performance).
    Ohne backdrop-filter, bei „Transparenz reduzieren“ und auf Seiten ohne Himmel bleiben die vollen Karten. */
 :root {
@@ -3742,89 +3677,89 @@ button.plan-zelle { cursor: pointer; }
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   @media all {
-    body:has(.wetter-bg) { --muted: #b4bcc7; --text-2: #dde2e8; }
-    body:has(.wetter-bg) .card,
-    body:has(.wetter-bg) .erf-karte,
-    body:has(.wetter-bg) .settings-fold > summary,
-    body:has(.wetter-bg) .coach-list-row {
+    body:has(.ruhe-bg) { --muted: #b4bcc7; --text-2: #dde2e8; }
+    body:has(.ruhe-bg) .card,
+    body:has(.ruhe-bg) .erf-karte,
+    body:has(.ruhe-bg) .settings-fold > summary,
+    body:has(.ruhe-bg) .coach-list-row {
       background: var(--glass-light), var(--glass-tint);
       -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
       box-shadow: var(--glass-edge), var(--glass-shadow);
     }
-    body:has(.wetter-bg) .pillen-abschnitte .pill {
+    body:has(.ruhe-bg) .pillen-abschnitte .pill {
       background: var(--glass-light), var(--glass-tint-strong);
       -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
       box-shadow: var(--glass-edge);
     }
-    body:has(.wetter-bg) .pillen-abschnitte .pill[aria-pressed="true"] { background: var(--glass-light), rgba(255, 255, 255, 0.16); }
-    body:has(.wetter-bg) .today-tile {
+    body:has(.ruhe-bg) .pillen-abschnitte .pill[aria-pressed="true"] { background: var(--glass-light), rgba(255, 255, 255, 0.16); }
+    body:has(.ruhe-bg) .today-tile {
       background: var(--glass-light), rgba(255, 255, 255, 0.07);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    body:has(.wetter-bg) .tabbar-inner {
+    body:has(.ruhe-bg) .tabbar-inner {
       background: var(--glass-light), rgba(22, 26, 32, 0.5);
       -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7);
       box-shadow: var(--glass-edge), 0 14px 34px rgba(0, 0, 0, 0.38);
     }
-    body:has(.wetter-bg) .tab { color: rgba(242, 244, 247, 0.7); }
-    body:has(.wetter-bg) .tab[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
-    body:has(.wetter-bg) .plus-knopf {
+    body:has(.ruhe-bg) .tab { color: rgba(242, 244, 247, 0.7); }
+    body:has(.ruhe-bg) .tab[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+    body:has(.ruhe-bg) .plus-knopf {
       background: rgba(226, 232, 240, 0.9);
       box-shadow: inset 0 1px 0 #fff, inset 0 -6px 10px rgba(120, 134, 155, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 20px rgba(0, 0, 0, 0.4);
     }
-    body:has(.wetter-bg) .plus-in-tagebuch {
+    body:has(.ruhe-bg) .plus-in-tagebuch {
       box-shadow: inset 0 1px 0 #fff, inset 0 -6px 10px rgba(120, 134, 155, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 0 4px rgba(143, 213, 176, 0.65), 0 8px 20px rgba(0, 0, 0, 0.4);
     }
-    body:has(.wetter-bg) .plus-schleier { background: rgba(5, 6, 7, 0.4); }
-    body:has(.wetter-bg) .plus-kreis {
+    body:has(.ruhe-bg) .plus-schleier { background: rgba(5, 6, 7, 0.4); }
+    body:has(.ruhe-bg) .plus-kreis {
       background: rgba(40, 46, 56, 0.5);
       -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.4);
     }
     /* Chips und Auswahl: aufgehellte Fläche statt Unschärfe */
-    body:has(.wetter-bg) .pill:not([aria-pressed="true"]):not([aria-checked="true"]):not(.level-1):not(.level-2):not(.level-3) {
+    body:has(.ruhe-bg) .pill:not([aria-pressed="true"]):not([aria-checked="true"]):not(.level-1):not(.level-2):not(.level-3) {
       background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
     }
-    body:has(.wetter-bg) .pill[aria-pressed="true"], body:has(.wetter-bg) .pill[aria-checked="true"] {
+    body:has(.ruhe-bg) .pill[aria-pressed="true"], body:has(.ruhe-bg) .pill[aria-checked="true"] {
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
-    body:has(.wetter-bg) .edit-sheet, body:has(.wetter-bg) .edit-sheet-kopf {
+    body:has(.ruhe-bg) .edit-sheet, body:has(.ruhe-bg) .edit-sheet-kopf {
       background: var(--glass-tint-strong);
     }
-    body:has(.wetter-bg) .edit-sheet {
+    body:has(.ruhe-bg) .edit-sheet {
       -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
       border-color: rgba(255, 255, 255, 0.14);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 20px 60px rgba(0, 0, 0, 0.45);
     }
-    body:has(.wetter-bg) .edit-sheet::backdrop { background: rgba(5, 6, 7, 0.4); }
+    body:has(.ruhe-bg) .edit-sheet::backdrop { background: rgba(5, 6, 7, 0.4); }
   }
 }
 
-/* Rosette auf Heute: ohne Kachel, frei auf dem Himmel, auf weichem dunklem Hof (Variante B, Dodo) */
+/* Rosette auf Heute: ohne Kachel, frei auf dem Hintergrund, auf weichem dunklem Hof (Variante B, Dodo) */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   @media all {
-    body:has(.wetter-bg) .rosette-karte {
+    body:has(.ruhe-bg) .rosette-karte {
       background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     }
-    body:has(.wetter-bg) .rosette-karte h2, body:has(.wetter-bg) .rosette-karte .meta, body:has(.wetter-bg) .rosette-karte .settings-link, body:has(.wetter-bg) .rosette-text { color: var(--text); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
-    body:has(.wetter-bg) .rosette-karte .rosette {
+    body:has(.ruhe-bg) .rosette-karte h2, body:has(.ruhe-bg) .rosette-karte .meta, body:has(.ruhe-bg) .rosette-karte .settings-link, body:has(.ruhe-bg) .rosette-text { color: var(--text); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+    body:has(.ruhe-bg) .rosette-karte .rosette {
       background: radial-gradient(closest-side, rgba(8, 10, 14, 0.66) 0%, rgba(8, 10, 14, 0.62) 52%, rgba(8, 10, 14, 0.34) 74%, transparent 100%), radial-gradient(closest-side, var(--aura) 0%, transparent 60%);
     }
-    body:has(.wetter-bg) .rosette-karte .rosette svg { filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.16)); }
-    body:has(.wetter-bg) .rosette-ring circle { stroke-width: 4px; }
-    body:has(.wetter-bg) .rosette-mitte b { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
-    body:has(.wetter-bg) .rosette-mitte span { color: var(--text); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+    body:has(.ruhe-bg) .rosette-karte .rosette svg { filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.16)); }
+    body:has(.ruhe-bg) .rosette-ring circle { stroke-width: 4px; }
+    body:has(.ruhe-bg) .rosette-mitte b { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+    body:has(.ruhe-bg) .rosette-mitte span { color: var(--text); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
   }
 }
 
 /* „Transparenz reduzieren“ (iOS): zurück zu vollen Karten. Eigener Block, weil Safari `not (prefers-reduced-transparency)` nicht kennt und dann gar kein Glas zeigte. */
 @media (prefers-reduced-transparency: reduce) {
-  body:has(.wetter-bg) .card, body:has(.wetter-bg) .erf-karte, body:has(.wetter-bg) .settings-fold > summary, body:has(.wetter-bg) .coach-list-row { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-card); }
-  body:has(.wetter-bg) .rosette-karte { background: none; box-shadow: none; }
-  body:has(.wetter-bg) .today-tile { background: var(--card); box-shadow: none; }
-  body:has(.wetter-bg) .tabbar-inner { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line), 0 14px 34px rgba(0, 0, 0, 0.38); }
-  body:has(.wetter-bg) .plus-kreis { background: var(--card-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  body:has(.wetter-bg) .edit-sheet, body:has(.wetter-bg) .edit-sheet-kopf { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body:has(.ruhe-bg) .card, body:has(.ruhe-bg) .erf-karte, body:has(.ruhe-bg) .settings-fold > summary, body:has(.ruhe-bg) .coach-list-row { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-card); }
+  body:has(.ruhe-bg) .rosette-karte { background: none; box-shadow: none; }
+  body:has(.ruhe-bg) .today-tile { background: var(--card); box-shadow: none; }
+  body:has(.ruhe-bg) .tabbar-inner { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line), 0 14px 34px rgba(0, 0, 0, 0.38); }
+  body:has(.ruhe-bg) .plus-kreis { background: var(--card-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body:has(.ruhe-bg) .edit-sheet, body:has(.ruhe-bg) .edit-sheet-kopf { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* Einstellungen: eingeklappter Block (Anrechnung auf das Ziel, Hilfe bei Fehlern) */
@@ -4264,7 +4199,7 @@ body:has(.fokus) .tabbar, body:has(.fokus) .coach-fab, body:has(.fokus) .sidenav
 @media (prefers-reduced-motion: reduce) { .kachel-platzhalter { animation: none; } }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   @media all {
-    body:has(.wetter-bg) .kachel { background: var(--glass-light), var(--glass-tint); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--glass-edge); }
+    body:has(.ruhe-bg) .kachel { background: var(--glass-light), var(--glass-tint); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--glass-edge); }
   }
 }
-@media (prefers-reduced-transparency: reduce) { body:has(.wetter-bg) .kachel { background: var(--card-2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } }
+@media (prefers-reduced-transparency: reduce) { body:has(.ruhe-bg) .kachel { background: var(--card-2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } }
