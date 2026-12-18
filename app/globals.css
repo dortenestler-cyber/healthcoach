@@ -3969,6 +3969,12 @@ button.plan-zelle { cursor: pointer; }
 /* Tastatur offen: schwebende Leisten ausblenden, sonst rutschen sie mitten in den Bildschirm */
 body:has(input:focus, textarea:focus) .tabbar, body:has(input:focus, textarea:focus) .coach-fab { display: none; }
 body:has(.kraft-pad) .tabbar, body:has(.kraft-pad) .coach-fab { display: none; }
+/* Fokusansicht (Training läuft): ohne Leiste, Seitenleiste, Coach-Knopf und Coach-Spalte, ruhig und dunkel */
+body:has(.fokus) .tabbar, body:has(.fokus) .coach-fab, body:has(.fokus) .sidenav, body:has(.fokus) .coach-panel { display: none; }
+.fokus { display: flex; flex-direction: column; gap: 12px; min-height: 80dvh; padding-top: calc(16px + env(safe-area-inset-top)); }
+.fokus-zeit { display: grid; gap: 4px; padding: 24px 0 8px; }
+.fokus-uhr { font-size: 64px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fokus-unten { margin-top: auto; display: grid; gap: 8px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .kraft-nach { grid-template-columns: 36px 1fr 1fr 72px; }
 
 /* Plan-Baukasten (Training › Plan bauen): Bibliothek und Plan, Ziehen mit Maus und Touch */

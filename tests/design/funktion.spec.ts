@@ -25,14 +25,14 @@ test("Training einplanen und wieder löschen", async ({ page }) => {
   const db = new Db();
   await vorbereiten(page, db);
   await page.goto("/training");
-  await page.getByRole("button", { name: /Training einplanen/ }).click();
+  await page.getByRole("button", { name: "Einplanen", exact: true }).click();
 
   await page.getByRole("button", { name: "Kettlebell", exact: true }).click();
   await page.getByRole("button", { name: "Planen", exact: true }).click();
   await expect.poll(() => db.rows("planned_sessions").length).toBe(1);
   expect(db.rows("planned_sessions")[0]).toMatchObject({ day: "2026-12-12", sport: "kettlebell", source: "eigen" });
 
-  await page.getByRole("button", { name: /Gleich eintragen/ }).click();
+  await page.getByRole("button", { name: "Mehr", exact: true }).click();
   await page.getByRole("button", { name: "Löschen" }).first().click();
   await expect.poll(() => db.rows("planned_sessions").length).toBe(0);
 });

@@ -31,14 +31,8 @@ import { fromIso, SPORTS } from "@/lib/training";
 import { SPORT_SEITEN } from "@/lib/sportSeiten";
 import Icon from "@/components/ui/Icon";
 
-// Training (Konzept docs/konzept-einfach.md, Paket 4): zwei Reiter statt sechs.
-// Übersicht: Heute-Karte · Diese Woche (Streifen, Tipp öffnet das Tagesblatt) · Aktionen · Zuletzt · Sportarten.
-// Auswertung: Verhältnis · Ziel · Verlauf · Woche · Insights, per Abschnitts-Pillen ein- und ausblendbar.
-// Karate, Kettlebell und Bouldern haben eigene Seiten (/training/karate usw.).
-const TABS: [string, string][] = [
-  ["uebersicht", "Übersicht"],
-  ["auswertung", "Auswertung"],
-];
+// Training (Konzept app-schlank, Paket 2): Übersicht = Heute-Karte · Woche · Zuletzt · drei Zeilen (Plan und Vorlagen, Übungen, Auswertung).
+// Auswertung (?t=auswertung): Verhältnis · Ziel · Verlauf · Woche · Insights und die Sportarten mit ihren Ständen.
 // Alte Adressen (?t=kalender, ?t=insights) zeigen auf den passenden Reiter
 const ALT: Record<string, string> = { kalender: "uebersicht", insights: "auswertung", auswertung: "auswertung", uebersicht: "uebersicht" };
 
@@ -105,54 +99,27 @@ export default function TrainingView({ initial }: { initial: string }) {
 
   return (
     <>
-      <PageHead title="Training" tone="training" kalender="training" />
+      <PageHead title={tab === "auswertung" ? "Auswertung" : "Training"} tone="training" kalender="training" />
       {error && <p className="alert" role="alert">{error}</p>}
-      <div className="segmented segmented-tabs" role="group" aria-label="Bereich">
-        {TABS.map(([k, l]) => (
-          <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>
-            {l}
-          </button>
-        ))}
-      </div>
-
       {tab === "uebersicht" && (
         <>
           <HeuteKarte onEintragen={() => setTag(isoDay())} />
           <CalendarSection data={data} kompakt woche onTag={setTag} />
-          <section className="card aktionen" aria-label="Aktionen">
-            <button type="button" className="card-row aktion-zeile" onClick={() => setPlanen(true)}>
-              <b>Training einplanen</b>
-              <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
-            </button>
-            <button type="button" className="card-row aktion-zeile" onClick={() => setTag(isoDay())}>
-              <b>Gleich eintragen</b>
-              <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
-            </button>
-            <Link href="/training/kraft" className="card-row aktion-zeile">
-              <b>Krafttraining loggen</b>
-              <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
-            </Link>
+          <AlleAktivitaeten kurz />
+          <section className="card aktionen" aria-label="Mehr">
             <Link href="/training/plan" className="card-row aktion-zeile">
               <b>Plan und Vorlagen</b>
               <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
             </Link>
+            <Link href="/training/uebungen" className="card-row aktion-zeile">
+              <b>Übungen</b>
+              <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
+            </Link>
+            <button type="button" className="card-row aktion-zeile" onClick={() => setTab("auswertung")}>
+              <b>Auswertung</b>
+              <span aria-hidden="true"><Icon name="weiter" size={18} /></span>
+            </button>
           </section>
-          <AlleAktivitaeten kurz />
-          {sportarten.length > 0 && (
-            <section className="card" aria-label="Deine Sportarten">
-              <h2>Deine Sportarten</h2>
-              <div className="sport-kacheln">
-                {sportarten.map((s) => (
-                  <Link key={s.slug} href={`/training/${s.slug}`} className="sport-kachel">
-                    <span className="today-act-icon is-training" aria-hidden="true">
-                      <SportIcon sport={s.sport} size={20} />
-                    </span>
-                    <span className="sport-kachel-name">{SPORTS[s.sport].label}</span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
           <EditSheet title={tag ? (tag === isoDay() ? "Heute" : longDate(fromIso(tag))) : "Tag"} open={!!tag} onClose={() => setTag(null)} instant>
             {tag && (
               <Tagesblatt
@@ -174,6 +141,7 @@ export default function TrainingView({ initial }: { initial: string }) {
 
       {tab === "auswertung" && (
         <>
+          <button type="button" className="back-link kal-zurueck" onClick={() => setTab("uebersicht")}><Icon name="zurueck" size={16} /> Training</button>
           {alltagSchalter}
           {data && <RatioCard today={isoDay()} data={data} alltag={withAlltag} />}
           {abschnitte.zeile}
@@ -198,6 +166,21 @@ export default function TrainingView({ initial }: { initial: string }) {
             }
           />
           {abschnitte.zeigt("insights") && <InsightsSection data={data} />}
+          {sportarten.length > 0 && (
+            <section className="card" aria-label="Deine Sportarten">
+              <h2>Deine Sportarten</h2>
+              <div className="sport-kacheln">
+                {sportarten.map((s) => (
+                  <Link key={s.slug} href={`/training/${s.slug}`} className="sport-kachel">
+                    <span className="today-act-icon is-training" aria-hidden="true">
+                      <SportIcon sport={s.sport} size={20} />
+                    </span>
+                    <span className="sport-kachel-name">{SPORTS[s.sport].label}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
     </>
