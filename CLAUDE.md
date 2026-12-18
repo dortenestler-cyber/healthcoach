@@ -30,14 +30,14 @@ Zwei Claude-Instanzen arbeiten parallel, Regeln in `docs/konzept-zwei-instanzen.
 
 ## Design
 - Feste Designentscheidungen: `docs/DESIGN-REGELN.md` vor jedem Umbau lesen. Vor jedem Push `npm run test:design` laufen lassen (mit den Umgebungswerten aus `.github/workflows/design-test.yml`); der Check „Design-Test“ im Pull Request muss grün sein. Gewollte Änderung am Aussehen: Referenzbilder erneuern und nennen.
-- Die App ist immer dunkel, auf dem iPhone und im Browser. Es gibt kein helles Design. Angelehnt an Whoop und Bevel: dunkelgraue Karten `#15181D` auf `#0B0D10`, Kachel in Karte `#1C2026`, Flächen `#262B33`, Text `#F2F4F7`, gedämpft `#9AA3AE`. Radius 24 (Kacheln 18), große Zahlen, Schrift Inter mit Ziffern in gleicher Breite. Farbsystem „Nacht“: `docs/farb-und-designkonzept.md`.
+- Die App ist immer dunkel, auf dem iPhone und im Browser. Es gibt kein helles Design. Angelehnt an Whoop und Bevel: schieferblaue Karten `#2A3344` auf `#1D2431`, Kachel in Karte `#343F53`, Flächen `#404C62`, Text `#F6F8FB`, gedämpft `#B9C2D0`. Radius 24 (Kacheln 18), große Zahlen, Schrift Inter mit Ziffern in gleicher Breite. Farbsystem „Nacht“: `docs/farb-und-designkonzept.md`.
 - Ringe für Schlaf, Readiness, Belastung, Energie und Stress gehören zum Stil, dezent mit schmalem Strich. Ein Ring steht nie ohne Zahl und Wort.
 - Sechs Farbfamilien mit fester Bedeutung. Innerhalb einer Familie gilt: mehr ist heller (Stress, Pulszonen, Readiness-Stufen).
 - Farben haben eine feste Bedeutung und stehen nie allein, immer mit Text. Keine Ampelfarben für die Erholung.
   Erholung/Readiness Sage `#52B788`, Energie Sage hell `#8FD5B0` · Zyklus/Perimenopause Terracotta `#E8845A` · Menstruation `#F28B8B` auf `#3B1E22` · Training/Garmin Slate-Blau `#7C9AE0` · Symptome/Warnung Amber `#F0A24A` · Mobility Violett `#A98BE0` · Stress Türkis `#45C4C0` (höher = heller, nie roter) · Schlaf neutral `#E5E7EB`.
 - Seitenkopf mit Farbverlauf in der Bereichsfarbe (`PageHead tone`): Heute Sage, Zyklus Terracotta, Training Slate-Blau, Gesundheit Graphit. Tagebuch ohne.
 - Sportfarben bleiben in der Familie Slate-Blau, Ausdauer sehr hell. Türkis gehört nur zu Stress.
-- Auf Seiten mit Wetterhimmel sind Karten, Tab-Leiste und Blätter Liquid Glass (halbtransparent, `--glass-*`), sonst volle Karten.
+- Auf allen Seiten sind Karten, Tab-Leiste und Blätter Liquid Glass (halbtransparent, `--glass-*`) auf ruhigem Hintergrund, ohne Wetterszene.
 - Konzept „dunkel 2“ mit Vorlagen: `docs/design-konzept-dunkel.md`, `docs/bilder/vorlagen/`. Vor jedem Umbau eines Bildschirms den Prompt in `docs/prompt-designkonzept.md` befolgen.
 - Hauptbutton, aktive Auswahl und Links: hell auf dunkel (`#F2F4F7`).
 - Beere `#A3234F` ist Markenfarbe: Coach-Knopf und das Ende des Rand-Verlaufs der Erklärkarte (`#E0527F`).
