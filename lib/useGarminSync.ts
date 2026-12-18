@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isoDay } from "@/lib/dates";
+import { daysAgo, isoDay } from "@/lib/dates";
 import { syncGarmin } from "@/lib/garmin";
 import type { Data } from "@/lib/insights";
 import { supabase } from "@/lib/supabase";
@@ -11,6 +11,7 @@ import { announceNewData, POLL_MS } from "@/lib/refresh";
 const AUTO_SYNC_AFTER_MS = 60 * 60 * 1000; // sonst nach 60 Minuten
 const AUTO_SYNC_AFTER_TRAINING_MS = 20 * 60 * 1000; // Training geplant, Aktivität fehlt noch: schon nach 20 Minuten
 const MIN_GAP_MS = 30 * 60 * 1000; // höchstens ein automatischer Versuch je 30 Minuten auf diesem Gerät
+const GAP_KEY = "hc-garmin-luecke";
 const TRY_KEY = "hc-garmin-versuch";
 
 const lastTry = () => {
@@ -27,6 +28,19 @@ const markTry = () => {
     // ohne Speicher gilt nur die Grenze über den Datenstand
   }
 };
+
+// Lücken in den Tageswerten der letzten 14 Tage (nach dem ersten vorhandenen Tag): so viele Tage muss der Abruf zurückreichen.
+// 0 = keine Lücke. Tage ohne Uhr-Daten bleiben Lücken, deshalb höchstens ein Lückenabruf je Tag auf diesem Gerät.
+export function luckeTage(daily: { day: string }[]): number {
+  if (!daily.length) return 0;
+  const vorhanden = new Set(daily.map((r) => r.day));
+  const erster = daily.reduce((m, r) => (r.day < m ? r.day : m), daily[0].day);
+  for (let n = 13; n >= 1; n--) {
+    const d = isoDay(daysAgo(n));
+    if (d > erster && !vorhanden.has(d)) return n + 1;
+  }
+  return 0;
+}
 
 export type MorningRun = { at: string; ok: boolean; message: string | null };
 
@@ -82,6 +96,17 @@ export function useGarminSync(data: Data | null, enabled: boolean) {
     if (!d.acts.some((a) => (a.start_local ?? "").slice(0, 10) === today)) {
       const planned = await supabase()?.from("planned_sessions").select("day", { count: "exact", head: true }).eq("day", today).eq("status", "geplant");
       if (planned?.count) limit = AUTO_SYNC_AFTER_TRAINING_MS;
+    }
+    const luecke = luckeTage(d.daily);
+    if (luecke && localStorage.getItem(GAP_KEY) !== today) {
+      try {
+        localStorage.setItem(GAP_KEY, today);
+      } catch {
+        // ohne Speicher entfällt nur die Tagesgrenze
+      }
+      markTry();
+      sync(luecke);
+      return;
     }
     if (Date.now() - ls <= limit) return;
     markTry();

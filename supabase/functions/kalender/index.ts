@@ -2,7 +2,7 @@
 // Abonnierbarer Kalender (ICS) mit den geplanten Einheiten aus planned_sessions.
 // Anmeldung über einen eigenen Schlüssel in der Adresse (?key=hck_…), weil Kalender-Apps keine Kopfzeilen schicken.
 // Gespeichert ist nur der Hash (Tabelle watch_tokens, Bezeichnung „Kalender …“). Wird mit --no-verify-jwt hochgeladen.
-// Enthalten: Einheiten von 30 Tagen zurück bis 180 Tage voraus, ohne ausgelassene.
+// Enthalten: Einheiten von 30 Tagen zurück bis 180 Tage voraus, ohne ausgelassene, dazu die erwartete Periode (geschätzt, als Fenster).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -27,7 +27,7 @@ function serviceKey(): string {
   }
 }
 
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 // Zeilen über 75 Zeichen umbrechen (RFC 5545), nach Zeichen statt Bytes ist für Umlaute hinreichend sicher
 const fold = (line: string) => {
   const enc = new TextEncoder();
@@ -71,8 +71,40 @@ Deno.serve(async (req) => {
       .order("day");
     if (error) return fail(500, "Server: " + error.message);
 
+    // Erwartete Periode wie in lib/cycle.ts (nextPeriodWindow, nextStartEstimate): Beginn = Tag mit Blutung ab „leicht“,
+    // an den zwei Tagen davor keine Blutung. Ab zwei beobachteten Zyklen ein Fenster, sonst eine grobe Schätzung.
+    const { data: dia } = await sb
+      .from("diary_entries")
+      .select("day, bleeding")
+      .eq("user_id", (tok as Any).user_id)
+      .gt("bleeding", 0)
+      .gte("day", addDays(today, -400))
+      .order("day");
+    const any = new Set(((dia ?? []) as Any[]).map((d) => d.day as string));
+    const starts = ((dia ?? []) as Any[]).filter((d) => d.bleeding >= 2 && !any.has(addDays(d.day, -1)) && !any.has(addDays(d.day, -2))).map((d) => d.day as string).sort();
+    const lens: number[] = [];
+    for (let i = 1; i < starts.length; i++) {
+      const l = Math.round((new Date(starts[i] + "T12:00:00Z").getTime() - new Date(starts[i - 1] + "T12:00:00Z").getTime()) / 864e5);
+      if (l >= 15 && l <= 60) lens.push(l);
+    }
+    const recent = lens.slice(-6);
+    const lastStart = starts[starts.length - 1];
+    let periode: { from: string; to: string; fenster: boolean } | null = null;
+    if (lastStart) {
+      if (recent.length >= 2) {
+        const a = addDays(lastStart, Math.min(...recent));
+        const b = addDays(lastStart, Math.max(...recent));
+        if (b >= today) periode = { from: a > today ? a : addDays(today, 1), to: b, fenster: true };
+      } else {
+        const len = recent.length ? Math.round(recent.reduce((x, y) => x + y, 0) / recent.length) : 28;
+        const est = addDays(lastStart, len);
+        const d = est > today ? est : addDays(today, 1);
+        periode = { from: d, to: d, fenster: false };
+      }
+    }
+
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Health Coach//Training//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Health Coach Training", "X-WR-TIMEZONE:Europe/Berlin", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Health Coach//Kalender//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Health Coach", "X-WR-TIMEZONE:Europe/Berlin", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
     for (const r of (data ?? []) as Any[]) {
       const name = r.sport_label || LABEL[r.sport] || "Training";
       const title = (r.status === "erledigt" ? "✓ " : "") + name;
@@ -88,6 +120,13 @@ Deno.serve(async (req) => {
       }
       if (r.note) lines.push(`DESCRIPTION:${esc(String(r.note))}`);
       lines.push("END:VEVENT");
+    }
+    if (periode) {
+      lines.push(
+        "BEGIN:VEVENT", `UID:periode-${periode.from}@healthcoach`, `DTSTAMP:${stamp}`,
+        `SUMMARY:${esc(periode.fenster ? "Periode erwartet (geschätzt)" : "Periode erwartet (grobe Schätzung)")}`,
+        `DTSTART;VALUE=DATE:${ymd(periode.from)}`, `DTEND;VALUE=DATE:${ymd(addDays(periode.to, 1))}`, "TRANSP:TRANSPARENT", "END:VEVENT",
+      );
     }
     lines.push("END:VCALENDAR");
     return new Response(lines.map(fold).join("\r\n") + "\r\n", {

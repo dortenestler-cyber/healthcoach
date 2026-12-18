@@ -4,6 +4,7 @@ import Link from "next/link";
 import TwoCol from "@/components/ui/TwoCol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { meldeEintrag } from "@/lib/coachEintrag";
 import { daysAgo, isoDay, longDate } from "@/lib/dates";
 import { BLEEDING, LEVELS, PHASE_SYMPTOME, SIGNS, splitFrequent, SYMPTOMS } from "@/lib/catalog";
 import { cycleToday, estWord, PHASES } from "@/lib/cycle";
@@ -180,6 +181,10 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
     }
     setDetailsNote(d2.error ? "Die Sauna-Details werden gespeichert, sobald die Datenbank aktualisiert ist (PR mit Migration)." : "");
     setStatus("gespeichert");
+    // Neu eingetragene Gewohnheiten und Symptome: der Coach prüft, ob es dazu ein eigenes Muster gibt
+    const vorher = history.find((x) => x.day === day);
+    for (const k of influences.filter((i) => !(vorher?.influences ?? []).includes(i)).slice(0, 2)) meldeEintrag(k, day);
+    for (const k of Object.keys(clean).filter((x) => !((vorher?.symptoms ?? {})[x] > 0)).slice(0, 1)) meldeEintrag("s_" + k, day);
     // Nur die Liste der letzten Wochen nachführen, die Auswahl bleibt, wie sie ist (weitere Tipps laufen weiter)
     setHistory((h) => [...h.filter((x) => x.day !== day), { day, bleeding, symptoms: clean, influences }]);
   };
@@ -271,25 +276,6 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
       </ErfassenGruppe>
       {feat.zyklus && <Link href="/zyklus#perioden" className="settings-link">Frühere Perioden nachtragen <Icon name="weiter" size={14} /></Link>}
 
-      <ErfassenGruppe titel="Tag">
-        <DrinkSection key={"d" + day} day={day} />
-        <TrainingRow key={"t" + day} day={day} />
-        <ErfassenZeile
-          icon="ziel"
-          titel="Gewohnheiten"
-          text={influences.length ? influences.map((k) => habits.find((h) => h.key === k)?.label ?? k).join(", ") : "Nichts eingetragen"}
-          rechts={influences.length ? "weiter" : "leer"}
-          onClick={() => setBlatt2("gewohnheiten")}
-        />
-      </ErfassenGruppe>
-      <Link href="/einstellungen/gewohnheiten" className="settings-link">Gewohnheiten verwalten <Icon name="weiter" size={14} /></Link>
-
-      <ErfassenGruppe titel="Gesundheit">
-        <DayIntakes key={"i" + day} day={day} />
-        {feat.muskeln && <MuscleSection key={"m" + day} day={day} />}
-        <KrankRow />
-      </ErfassenGruppe>
-
       <BlutungBlatt
         open={blatt2 === "blutung"}
         onClose={() => setBlatt2(null)}
@@ -325,6 +311,25 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
         }
         right={
           <>
+      <ErfassenGruppe titel="Tag">
+        <DrinkSection key={"d" + day} day={day} />
+        <TrainingRow key={"t" + day} day={day} />
+        <ErfassenZeile
+          icon="ziel"
+          titel="Gewohnheiten"
+          text={influences.length ? influences.map((k) => habits.find((h) => h.key === k)?.label ?? k).join(", ") : "Nichts eingetragen"}
+          rechts={influences.length ? "weiter" : "leer"}
+          onClick={() => setBlatt2("gewohnheiten")}
+        />
+      </ErfassenGruppe>
+      <Link href="/einstellungen/gewohnheiten" className="settings-link">Gewohnheiten verwalten <Icon name="weiter" size={14} /></Link>
+
+      <ErfassenGruppe titel="Gesundheit">
+        <DayIntakes key={"i" + day} day={day} />
+        {feat.muskeln && <MuscleSection key={"m" + day} day={day} />}
+        <KrankRow />
+      </ErfassenGruppe>
+
       <Link href="/kalender?von=tagebuch" className="card card-link-row">
         <span className="stack">
           <span className="row-strong">Verlauf im Kalender</span>

@@ -1,6 +1,68 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Training: Übersicht und Fokusansicht (18.12., Pakete 2 und 3, keine neue Migration)
+- Übersicht: Heute-Karte, Woche, Zuletzt, dann drei Zeilen (Plan und Vorlagen, Übungen, Auswertung). Reiter-Auswahl, Aktionszeilen und Sportart-Kacheln sind weg; die Kacheln stehen jetzt am Ende der Auswertung (`?t=auswertung`, mit „‹ Training“). Mehrere Einheiten je Tag: Migration `20261215090000_planned_sessions_mehrfach` lag schon im Repo (AUFGABEN.md).
+- Fokusansicht: `.fokus` blendet Leiste, Seitenleiste, Coach-Knopf und Coach-Spalte aus (`globals.css`), Himmel steht auf `/training/fokus` und `/training/kraft` still. Kraft: `LiveEinheit` in `.fokus`, Kopf und Zurück-Link nur ohne laufende Einheit. Bouldern und Ausdauer: neue Seite `/training/fokus` (`FokusEinheit.tsx`: Zeit, Beenden, Anstrengung; Bouldern mit Grad und Ergebnis), legt die Einheit in `planned_sessions` ab (Plan-Einheit erledigt oder neue). Heute-Karte: „Starten“ für beide, „Läuft … Weiter“ bei laufender Einheit.
+- Nicht gebaut: Wischen auf die Einheitsliste, Rückgängig-Streifen, Pausenband über dem Tastenblock (Pausenkarte besteht), Karate-Abhaken in der Fokusansicht. Nicht auf dem iPhone geprüft. Referenzbild Training im Design-Test muss erneuert werden.
+
+## App schlanker, Paket 1 (18.12., keine Migration)
+- Konzept: Projektordner `app-schlank/`. Leiste, Muster-Umleitung, Coach-Reiter und fünf Einstellungsgruppen standen schon. Neu nur: Seitenleiste am Computer ohne „Getränke“ (Heute-Karte und Tagebuch führen hin). Kalender öffnet schon über das Datum auf Heute.
+- Nächster Schritt: Training (Übersicht, Fokusansicht Kraft), nach Freigabe.
+
+
+## Readiness-Kopf Variante B (17.12., keine Migration)
+- Auch Heute: Readiness-Karte zeigt dieselbe Skala (`ReadinessSkala`), Wochenlinie entfällt.
+- Detailseite Readiness: `components/heute/ReadinessKopf.tsx` ersetzt die 28 Säulen durch Zahl, Wort und eine Skala 0–10 mit eigenem Bereich der letzten 30 Tage (15.–85. Prozent, Mitte; ab 7 Werten). Vorlage: Projektdatei `readiness-darstellung/mockup.html`, Variante B. Heute unverändert.
+- Wartet auf: Prüfung auf dem iPhone, Referenzbilder (Design-Test).
+
+## Statt Rosette: Heute als Kacheln, Detailseiten mit Säulen (16.12., Entwurfs-PR, keine Migration)
+- Heute: `HeuteKacheln.tsx` ersetzt Rosette und „Dein Tag“-Rondell (`RingRow` entfällt): Readiness-Karte mit 7-Tage-Linie, Kacheln je Wert (Zyklus, Energie, Schlaf, Belastung, Stress), Intensität als Balken. Der Satz darunter gehört immer zur Readiness.
+- Detailseiten: `WertKopf.tsx` (große Zahl, Wort, 28 Säulen, Tipp wählt den Tag) ersetzt `MiniRosette` in `DetailKopf`, `MesswertKopf` und `HabitDetail`. Belastung: Zahl plus `BelastungKurve.tsx` (Kurve über den Tag mit Zielband, Rechnung in `lib/belastungVerlauf.ts`: Training nach Einheitszeit, Alltag nach Schritten je Stunde, Form geschätzt, Ende = Tageswert).
+- Unverändert: Zyklus-Rosette und Jahresring, Einnahmen-Rosette (Dodo hat dazu nichts gesagt).
+- Wartet auf: Referenzbilder erneuern (Workflow „Design-Test“ › Run workflow › erneuern), Prüfung auf dem iPhone.
+
+## Kalender neu (14.12., Entwurfs-PR #312, beide Rollen in einer Sitzung)
+- Zentraler Kalender (`/kalender`) ist die Vorausschau: `Monatskalender` mit `fest` (keine Chips, keine Legende, nur Zyklus und Training), Zeichen Hinweis (Raute, Amber) und Termin; `CalendarSection` mit `vorschau`: „Als Nächstes“, Hinweise, Verschieben (langes Drücken auf Tag mit geplanter Einheit, dann Tipp auf neuen Tag, kein Ziehen), Termine im Tagesblatt (`TagTermine`). Reine Rechnung in `lib/kalenderHinweise.ts`, Termine in `lib/kalenderTermine.ts`, Migration `20261219090000_kalender_termine`. Konzept: Projektordner `kalender-neu/`.
+- Nicht gebaut: erwartete Periode im Kalender-Abo (PR 289 noch offen), echtes Ziehen. Nicht auf dem iPhone geprüft.
+- Wartet auf: Merge und Migration (AUFGABEN.md).
+
+## Coach mit Gedächtnis (13.12., Entwurfs-PR, beide Rollen in einer Sitzung)
+- `lib/ursachen.ts` (reine Rechnung: Abweichung vom Bereich, Gründe vom Vortag mit Stufe wirkt / zu früh / kein Unterschied, Vergleich innerhalb derselben Zyklusphase, ab 5 Nächten, Test in Standardfehlern), `components/heute/UrsachenKarte.tsx` (Detailseiten Schlaf und Readiness), `components/ui/CoachUrsachen.tsx` (in `AuthGate`, legt Hinweise `ursache` und `reaktion` in `coach_hinweise` ab, Banner zeigt sie; „Stimmt nicht“ und „Ok“ in `CoachBanner`), `lib/coachEintrag.ts` (Ereignis nach Eintrag in Tagebuch und Getränken), `lib/coachGedaechtnis.ts`, Seite `/coach/gedaechtnis` mit `CoachReiter` (Chat · Hinweise · Gedächtnis), „Merk dir: …“ im Chat, Gedächtnis und „Auffällig heute“ in `lib/coachContext.ts`.
+- Nicht gebaut: Menge („2 Gläser“) im Banner (Mengen stehen nicht in den Auswertungsdaten), „dreimal weggewischt → seltener“, Schluss am nächsten Morgen („Nacht war wie erwartet“), Versuche (nur Anzeige). Nicht auf dem iPhone geprüft; Design-Test: dieselben 6 Bildvergleiche scheitern hier auch auf `main` (Schrift in dieser Umgebung), CI entscheidet.
+- Wartet auf: Merge, Migration und Funktion `coach` (siehe AUFGABEN.md).
+
+
+## Coach-Banner (12.12., keine Migration)
+- `components/ui/CoachBanner.tsx` (in `AuthGate`): offene, ungelesene Hinweise aus `coach_hinweise` als Banner (Klassen `.toast .coach-banner`, Position und Glas nur in `.toast`). Ein Banner zur Zeit, Gesundheit zuerst und bleibt bis Tipp („Verstanden“ / „Mehr“), Training/Abend 6 s („Später“ / „Ansehen“), nach oben wischen schließt. Wartet, solange ein Toast läuft (`lib/toastStatus.ts`). Pro Sitzung nur einmal je Hinweis (sessionStorage). Zähler am Coach-Knopf bestand schon.
+- Nicht auf dem iPhone geprüft; Referenzbild für das Banner (`banner.png`) unverändert, neue Messung in `regeln.spec.ts`.
+
+## Designschutz (12.12., PR 306, keine Migration)
+- `docs/DESIGN-REGELN.md`, Playwright in `tests/design/` (Bildvergleich + Messregeln, erfundene Daten), Workflow `design-test.yml` bei jedem PR, Referenzbilder per „Run workflow › erneuern“. Vor Umbauten Regeln lesen.
+
+## Banner (12.12.)
+- Neu `components/ui/Toast.tsx` (Portal in body, Sage-Glas, sitzt oben am Bildschirmrand (Safe Area)). Der alte Banner rutschte in Glas-Karten (backdrop-filter). Alle drei Stellen nutzen ihn (PlusFaecher, DrinkQuick, GetraenkeView).
+
+## Training nachträglich bearbeiten (11.12., PR #300, beide Rollen in einer Sitzung)
+- `Nachbearbeiten.tsx` zum vollen Blatt ausgebaut: Tag und Zeiten, Sätze (ändern, +Satz, löschen), Übungen (hinzufügen, tauschen, entfernen, nach oben/unten, Supersatz), Karate-Zeilen der Vorlage, Anstrengung, Notiz, ganze Einheit löschen. Neu `Nachtragen.tsx` (aus Garmin-Aktivität ohne Log oder leer). `garminAbgleichen` jetzt in `lib/kraftGarmin.ts`.
+- Regeln: nachgetragene Sätze bekommen `done_at` = Ende der Einheit; „Karate geübt“ wird um die Differenz auf dem Tag der Einheit korrigiert (`karateSummen`/`karateDifferenz` in `lib/kraft.ts`); Zeit- oder Tagwechsel prüft Garmin neu (manuell Verbundenes bleibt, sonst „Trennen / Behalten“). Belastung kommt weiter nur aus Garmin.
+- Nicht auf dem iPhone und nicht mit echten Daten geprüft, nur `tsc` und Build. Wartet auf: Migration (`workouts.karate`).
+
+## Training planen im Tagesblatt (7.12., PR, keine Migration)
+- Neues Blatt `components/tag/PlanBlatt.tsx`: Sportart (Favoriten plus Katalog), Datum, Uhrzeit, Dauer, Kraft-Vorlage, Notiz; Anlegen und Bearbeiten, Löschen. Aufruf in `TagTraining.tsx` („+ Training planen“ ab heute, „Bearbeiten“ an geplanten Einheiten). Heute zeigt Uhrzeit und Dauer.
+- Grenze: je Tag und Sportart nur eine geplante Einheit (Unique in `planned_sessions`), mehr nur mit Migration. Nicht auf dem iPhone geprüft.
+## Getränke nützlicher (11.12., Entwurfs-PR, beide Rollen in einer Sitzung)
+- `GetraenkeView`: Schnelltasten nach Gewohnheit (`quickKeys` in `lib/drinks.ts`: „Nochmal …“, dann häufigste der letzten 30 Tage), Zeile „Trainingstag +… · Hitze +…“ unter dem Stand, Koffein-Karte (nur ab 2 Koffein-Getränken oder nach 14 Uhr; mg je Tasse in `settings.data.koffein`, Balken bis 400 mg), Tageskreise antippen öffnet Blatt mit Menge je Getränk, Schnitt 7 Tage, Eintrag antippen öffnet Blatt (Getränk, Menge, Uhrzeit, Löschen). Hitze-Zuschlag in `useDrinks` (nur heute, `useWetter`, `settings.data.hitze`). Einstellungen › Wasser & Getränke: Hitze und Koffein.
+- Nicht auf dem iPhone geprüft, nur `tsc` und Build. Rückgängig-Meldung über den Tasten bewusst nicht angefasst (Sammlung „Kleine Änderungen“).
+
+## Baukasten am Computer: eine Seite (11.12., PR 296, keine Migration)
+- `/training/baukasten` ohne Reiter. Oben `WochenLeiste.tsx` (Tage als Ablage, Einheiten ziehbar, Tag oder Einheit wählen), darunter Bibliothek (Vorlagen oben, ziehbar auf einen Tag), Einheit, rechts `Folgen.tsx`. Ein DndContext in `BaukastenView.tsx`. Daten und Aktionen der Woche in `useWoche.ts` (aus der früheren `WochenAnsicht.tsx`, die entfällt).
+- Layout nach Breite des Inhalts (Container-Abfrage `bk` in `globals.css`): ab 760 px Bibliothek links, ab 1100 px dritte Spalte „Folgen“; darunter Wochenleiste als Reihe zum Wischen.
+- Einheit wählen lädt die verknüpfte Vorlage; „Speichern“ speichert die Vorlage und legt sie am gewählten Tag an, wenn dort noch keine Einheit mit ihr steht. Ungespeicherte Änderungen fragen vor dem Wechsel.
+- Folgen: Dauer, Woche geplant, Körperfigur (`MuskelKarte`, nur wenn die Einheit Kraft hat), Erholungsraster (`lib/wochenRaster.ts`: Last und müde je Muskel und Tag aus Vorlagen und den Krafteinheiten der letzten 14 Tage, ohne Zyklusdaten). Warnung, wenn eine Einheit auf einen noch müden Muskel fällt; der Entwurf im Editor zählt live.
+- Tastatur: Strg+S speichern, Strg+Z zurück, Strg+D duplizieren, Entf löschen, Alt+↑/↓ verschieben, `/` Suche, Esc. Mehrfachauswahl mit Strg/Umschalt+Klick (dann Supersatz, Duplizieren, Entfernen), Rechtsklick-Menü.
+- Wartet auf: Migration „mehrere Einheiten je Tag und Sportart“ (Thread Trainingsseite, PR 294); bis dahin scheitert ein zweites Anlegen derselben Sportart am selben Tag mit Fehlermeldung. Nur Maus im Browser geprüft (Beispieldaten), nicht auf iPad/iPhone; Wochenleiste unter 700 px ist eine Wischreihe.
+
 ## Figuren für alle übrigen Übungen (4.12., PR, keine Migration)
 - Neue Datei `lib/freiFiguren.ts`: 105 Figuren (Start und Ende, Haltungen nur einmal) für Körpergewicht, Kurzhantel, Langhantel, Kettlebell und die Karate-Kraftübungen. Zuordnung Name → Figur in `FREI_BILD` (mit `gerät|Name` für Abweichungen, z. B. Langhantel-Kniebeuge mit Stange im Nacken), eingebunden in `lib/uebungenKatalog.ts`. Gleiche Bewegungen teilen sich eine Figur.
 - Das Gewicht in der Hand wird je Gerät gezeichnet (Kettlebell, Kurzhantel als Punkt, Langhantel als Scheibe), Körpergewicht ohne. Neu in `Pose`: zweiter Arm (`e2`, `a2`, `bell2`) für Vorderansichten.
@@ -220,6 +282,7 @@ Zuletzt aktualisiert: 2026-11-30 · Sitzung: https://claude.ai/code/session_017z
 
 ## Coach-Hinweise auf Heute und in Gesundheit (1.12., PR #208, Wunsch der Nutzerin)
 - `lib/hinweise.ts` (laden, gelesen, „Verstanden“), `components/heute/HinweisKarte.tsx` (Karte unter dem Gruß, wichtigster offen, „+ n weitere“, getippter Hinweis zuerst), `components/gesundheit/HinweisUrsache.tsx` (oben in Überblick: Wert, üblich, Kurve, Empfehlung, Warnhinweis), Punkt am Gesundheit-Symbol (`lib/navBadges.ts`), Coach › Hinweise mit Reiter „Mitteilungen“. Keine Karte für Tagesstart und Getränke.
+- 9.12.: Zähler offener Coach-Hinweise am schwebenden Coach-Knopf (`coach-fab-zahl` in `CoachButton`, Wunsch der Nutzerin nach Mockup `coach-hinweise-praesenter`: Karte A + Zähler aus B). Rest war schon da.
 - Ohne die Tabelle (Migration) bleibt alles leer, nichts bricht. Geprüft: `tsc`, `npm run build`. Nicht im Browser.
 
 ## Einrichtung beim ersten Start (30.11., Wunsch der Nutzerin „Ja so umsetzen“)
@@ -560,3 +623,12 @@ Sammelliste Runde 2 (Punkte 14–21) umgesetzt in PR #83, inklusive Teil A der D
 - Beendete Einheit: „Bearbeiten“ in der Liste (`kraft/Nachbearbeiten.tsx`), speichert sofort, Garmin-Verknüpfung bleibt.
 - Nicht auf dem iPhone geprüft, nur `tsc`, `npm run build`.
 
+
+## Trainingsseite neu (11.12., Entwurfs-PR #294, Konzept im Projektordner trainingsseite-neu/)
+- Training › Übersicht: `HeuteKarte` (geplant: Starten/Erledigt, Verschieben im Planen-Blatt, ⋯ Auslassen/Löschen, Körperfigur `MiniKoerper` aus den Muskeln der verknüpften Vorlage; erledigt mit Garmin-Zeile; leer: Einplanen/Eintragen), Wochenstreifen (Tipp öffnet das Tagesblatt als Blatt, `CalendarSection onTag`), Aktionszeilen, „Zuletzt“ (`AlleAktivitaeten kurz`), Sportarten ohne Zielstände. Verhältnis (`RatioCard`) steht jetzt in der Auswertung.
+- Mehrere Einheiten je Tag und Sportart: Migration `20261215090000_planned_sessions_mehrfach` entfernt `unique (user_id, day, sport, source)`. `zeilenSpeichern` (`lib/trainingsplan.ts`) legt fehlende Zeilen selbst an statt `upsert onConflict`, Sicherung (`lib/backup.ts`) nutzt `id`. Eine Garmin-Aktivität erfüllt höchstens eine geplante Einheit derselben Sportart.
+- Karate: „Erledigt“ abhaken, keine Grundschule öffnen (Entscheidung Nutzerin).
+- Offen: Coach-Satz auf der leeren Heute-Karte, Einheiten per Ziehen auf andere Tage, `TodayPlan` (Heute) kennt Mehrfach-Garmin-Zuordnung noch nicht. Nicht auf dem iPhone geprüft, nur `tsc` und `npm run build`.
+
+## Kombi-Übungen (11.12., Entwurfs-PR, Migration wartet auf Freigabe)
+- Eigene Übung › „Kombi“: Technik der Grundschule + Gerät, Name und Muskeln vorbelegt (`UebungenView`, Fokus → Muskeln). Spalte `exercises.technik` (Migration 20261216090000, ohne sie geht alles andere weiter). `LiveEinheit.kombiZaehlen`: abgehakte Sätze zählen Wiederholungen in `karate_uebung`. Konzept: `kombi-uebungen/` im Projektordner. Nicht auf dem iPhone geprüft.

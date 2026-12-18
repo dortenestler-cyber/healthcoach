@@ -152,10 +152,17 @@ function kalenderZeilen(plan: TrainingPlan, nurWoche?: number): Record<string, u
 
 async function zeilenSpeichern(sb: SupabaseClient, rows: Record<string, unknown>[]): Promise<{ n: number; fehler?: string }> {
   if (!rows.length) return { n: 0 };
-  let { error } = await sb.from("planned_sessions").upsert(rows, { onConflict: "user_id,day,sport,source", ignoreDuplicates: true });
+  // Mehrere Einheiten je Tag und Sportart sind erlaubt: bereits vorhandene Zeilen (Tag, Sportart, Herkunft) bleiben unberührt, nur fehlende kommen dazu
+  const tage = rows.map((r) => r.day as string).sort();
+  const { data: da, error: e0 } = await sb.from("planned_sessions").select("day, sport, source").gte("day", tage[0]).lte("day", tage[tage.length - 1]);
+  if (e0) return { n: 0, fehler: e0.message };
+  const habe = new Set((da ?? []).map((x) => `${x.day}|${x.sport}|${x.source}`));
+  const neu = rows.filter((r) => !habe.has(`${r.day}|${r.sport}|${r.source}`));
+  if (!neu.length) return { n: 0 };
+  let { error } = await sb.from("planned_sessions").insert(neu);
   // Spalte sport_label fehlt noch (Migration nicht gelaufen): ohne eigenen Namen speichern
-  if (error && /sport_label/.test(error.message)) ({ error } = await sb.from("planned_sessions").upsert(rows.map(({ sport_label: _l, ...r }) => r), { onConflict: "user_id,day,sport,source", ignoreDuplicates: true }));
-  return error ? { n: 0, fehler: error.message } : { n: rows.length };
+  if (error && /sport_label/.test(error.message)) ({ error } = await sb.from("planned_sessions").insert(neu.map(({ sport_label: _l, ...r }) => r)));
+  return error ? { n: 0, fehler: error.message } : { n: neu.length };
 }
 
 // Einheiten ab heute als geplante Einheiten in den Kalender (bestehende bleiben unberührt)

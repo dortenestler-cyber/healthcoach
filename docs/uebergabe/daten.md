@@ -1,5 +1,16 @@
 # Übergabe · Daten (DA)
 Belegt: frei
+
+## Coach mit Gedächtnis (13.12., Entwurfs-PR, beide Rollen in einer Sitzung)
+- Migration `20261218090000_coach_gedaechtnis`: Tabelle `coach_gedaechtnis` (Art muster/reaktion/versuch/von_dir, Status aktiv/ruhend/abgelehnt, `ruhe_bis`, RLS), Spalte `coach_hinweise.reaktion` (ok/stimmt_nicht/spaeter). Ohne Migration bleibt die App heil (Gedächtnis leer, Reaktion ohne Wirkung).
+- Funktion `coach`: ein Absatz im Systemtext zu „Auffällig heute“ und „Gedächtnis“; der Inhalt kommt aus `lib/coachContext.ts` (Browser). `deno check` nicht gelaufen (Deno fehlt). Wartet auf: Merge, Läufe Migrationen und Funktionen.
+
+
+## Karate-Block der Einheit (11.12., PR #300)
+- Migration `20261217090000_workouts_karate`: `workouts.karate jsonb` (Liste `{ref, name, reps}`), gefüllt beim Beenden einer Live-Einheit (Fallback ohne Spalte). Wartet auf: Merge und Lauf der Migrationen.
+
+## Getränke mittags (11.12., Entwurfs-PR)
+- Migration `20261215120000_getraenke_mittags` (`drink_mid_push`, `drink_mid_sent_on`). `push` › `due`: ab 13 Uhr bis 15 Uhr Ortszeit einmal am Tag prüfen, unter der Hälfte des Ziels eine Mitteilung (`push/trinken.ts`, ohne Hitze-Zuschlag, den kennt nur die App). Schalter in Mitteilungen. Wartet auf: Migration und Funktion ausrollen; `deno check` und echte Mitteilung ungeprüft.
 Zuletzt aktualisiert: 2026-12-02 · Sitzung: https://claude.ai/code/session_017zWr1UokKQcrMm9FtYMWK1
 
 ## Apple Health per Kurzbefehl (6.12., Entwurfs-PR)

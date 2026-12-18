@@ -14,6 +14,8 @@ import { ALL_SYMPTOMS } from "@/lib/catalog";
 import { cardioPerDay, musclePerDay, series, tiredCheck, ZUSTAND_NAMEN, type ClimbRow, type KbSet, type ZeitPunkt } from "@/lib/belastungZeit";
 import { sleepScore } from "@/lib/schlaf";
 import { erholungsHinweis } from "@/lib/erholungPlan";
+import { coachZeilen, loadGedaechtnis } from "@/lib/coachGedaechtnis";
+import { erklaere, WERT_KEYS, WERTE } from "@/lib/ursachen";
 
 // Kompakte Zusammenfassung für den Coach: Kennzahlen und Hinweise, keine Rohdaten
 export async function buildCoachContext(): Promise<string> {
@@ -113,6 +115,18 @@ export async function buildCoachContext(): Promise<string> {
   const sd = (settings.data as { data?: { examDate?: string; karate?: { ziel?: number } } } | null)?.data;
   const ziel = sd?.karate?.ziel ?? 5;
   if (ziel >= 1) lines.push(`Nächste Karate-Prüfung ${ziel}. Kyu: ${sd?.examDate ?? "Datum noch offen"}.`);
+
+  // Ursachen von heute: was am Vortag war, wenn ein Wert vom Bereich abweicht (feste Rechnung der App)
+  for (const w of WERT_KEYS) {
+    const e = erklaere(data, day, w);
+    if (!e) continue;
+    const teile = e.gruende.map((g) => `${g.label}${g.art === "zyklus" ? ` (${g.detail})` : g.stufe === "wirkt" ? ` (wirkt bei ihr: ${g.schlecht} von ${g.nMit} Nächten schlechter)` : g.stufe === "zu_frueh" ? " (noch zu wenige Nächte)" : " (kein Unterschied)"}`);
+    lines.push(`Auffällig heute: ${WERTE[w].label} ${Math.round(e.abweichung.value)} liegt ${WERTE[w].hoeherBesser ? "unter" : "über"} dem eigenen Bereich ${Math.round(e.abweichung.lo)}–${Math.round(e.abweichung.hi)}. Gestern: ${teile.join(", ") || "nichts Auffälliges eingetragen"}.`);
+  }
+
+  // Gedächtnis: was sich der Coach über sie gemerkt hat
+  const gz = coachZeilen(await loadGedaechtnis());
+  if (gz.length) lines.push("Gedächtnis (bestätigt oder aus ihren Daten, nicht widersprechen):", ...gz.map((z) => `- ${z}`));
 
   for (const pat of patterns(data).filter((x) => x.ready)) lines.push(`Muster „${pat.title}“: ${pat.text}`);
   return lines.join("\n");

@@ -11,6 +11,6 @@ export default function Himmel() {
   const pfad = usePathname();
   const animiert = pfad === "/";
   // Beim Loggen im Studio: ruhiger dunkler Hintergrund ohne Wetterszene, gut lesbar
-  if (pfad.startsWith("/training/kraft")) return null;
+  if (pfad.startsWith("/training/kraft") || pfad.startsWith("/training/fokus")) return null;
   return <WetterHintergrund key={animiert ? "an" : "still"} wetter={wetter} animiert={animiert} />;
 }

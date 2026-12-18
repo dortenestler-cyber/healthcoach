@@ -76,7 +76,7 @@ export default function KalenderView() {
         </section>
       )}
       <section className="card">
-        <h2>Trainings im Kalender</h2>
+        <h2>Training und Periode im Kalender</h2>
         {!tokens.length && <p>Noch keine Adresse.</p>}
         {tokens.map((t) => (
           <div key={t.id} className="card-row list-line">

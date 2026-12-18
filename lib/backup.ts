@@ -21,7 +21,7 @@ export const TABLES: { name: string; label: string; key: string }[] = [
   { name: "injuries", label: "Verletzungen", key: "id" },
   { name: "injury_pain", label: "Schmerz bei Verletzungen", key: "injury_id,day" },
   { name: "body_measurements", label: "Körper", key: "user_id,day" },
-  { name: "planned_sessions", label: "Trainingsplan", key: "user_id,day,sport,source" },
+  { name: "planned_sessions", label: "Trainingsplan", key: "id" },
   { name: "kb_plans", label: "Kettlebell-Pläne", key: "id" },
   { name: "kb_plan_items", label: "Kettlebell-Übungen im Plan", key: "id" },
   { name: "kb_sets", label: "Kettlebell-Sätze", key: "id" },

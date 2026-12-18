@@ -9,7 +9,13 @@ import Icon from "@/components/ui/Icon";
 import { UebungsMini, UebungsPaar, type Beschr } from "@/components/training/kraft/UebungsBild";
 import { anzeigeName, geraetText, sucheTreffer, useBibliothek, type Uebung } from "@/lib/uebungen";
 import { supabase } from "@/lib/supabase";
-import { GERAETE, MUSKELN } from "@/lib/uebungenKatalog";
+import { GERAET_LABEL as GERAET_TEXT, GERAETE, MUSKELN } from "@/lib/uebungenKatalog";
+import { TECHNIKEN, technik as technikFinden, type Fokus } from "@/lib/karate/grundschule";
+
+type Eingabe = { name: string; geraet: string; muskeln: string[]; notiz: string; technik: string | null };
+// Muskeln, die eine Technik vor allem fordert (Fokus der Grundschule)
+const FOKUS_MUSKELN: Record<Fokus, string[]> = { arm: ["schultern", "brust", "trizeps"], arm2: ["schultern", "brust", "trizeps"], beine: ["quads", "gesaess"], bein2: ["quads", "gesaess"], rumpf: ["rumpf"] };
+const technikMuskeln = (key: string | null) => [...new Set((key ? technikFinden(key)?.fokus ?? [] : []).flatMap((f) => FOKUS_MUSKELN[f]))];
 
 const beschr = (u: Uebung): Beschr => ({ name: u.name, bild: u.bild, muskeln: u.muskeln, geraet: u.geraet });
 const SEITE = 60;
@@ -29,7 +35,7 @@ export default function UebungenView() {
     () =>
       liste
         .filter((u) => (aus ? true : !u.ausgeblendet))
-        .filter((u) => (filter === "alle" ? true : filter === "favoriten" ? u.favorit : filter === "eigen" ? u.eigen : filter === "karate" ? !!u.karate : u.geraet === filter))
+        .filter((u) => (filter === "alle" ? true : filter === "favoriten" ? u.favorit : filter === "eigen" ? u.eigen : filter === "karate" ? !!u.karate || !!u.technik : u.geraet === filter))
         .filter((u) => !muskel || u.muskeln.includes(muskel))
         .filter((u) => sucheTreffer(u, q))
         .sort((a, b) => Number(b.favorit) - Number(a.favorit) || a.name.localeCompare(b.name, "de")),
@@ -66,7 +72,7 @@ export default function UebungenView() {
             <UebungsMini b={beschr(u)} onClick={() => setOffen(u.key)} />
             <button type="button" className="uebung-text" onClick={() => setOffen(u.key)}>
               <span className="row-strong">{anzeigeName(u, liste)}{u.ausgeblendet ? " (ausgeblendet)" : ""}</span>
-              <span className="meta">{geraetText(u)}{filter === "karate" && u.karate ? ` · ${u.karate}` : ""} · {u.muskeln.map((m) => MUSKELN[m] ?? m).join(", ") || "ohne Muskelgruppe"}</span>
+              <span className="meta">{u.technik ? "Kombi · " : ""}{geraetText(u)}{filter === "karate" && u.karate ? ` · ${u.karate}` : ""} · {u.muskeln.map((m) => MUSKELN[m] ?? m).join(", ") || "ohne Muskelgruppe"}</span>
             </button>
             <button type="button" className={u.favorit ? "uebung-stern an" : "uebung-stern"} aria-pressed={u.favorit} aria-label={`${u.name} als Favorit`} onClick={() => aendern(u, { favorit: !u.favorit })}>
               <Icon name="stern" size={20} />
@@ -98,7 +104,7 @@ export default function UebungenView() {
         u={bearbeiten}
         onClose={() => setBearbeiten(null)}
         onSave={async (e) => {
-          if (bearbeiten && bearbeiten !== "neu") await aendern(bearbeiten, { name: e.name, geraet: e.geraet, muskeln: e.muskeln, notiz: e.notiz });
+          if (bearbeiten && bearbeiten !== "neu") await aendern(bearbeiten, { name: e.name, geraet: e.geraet, muskeln: e.muskeln, notiz: e.notiz, technik: e.technik });
           else await anlegen(e);
           setBearbeiten(null);
         }}
@@ -108,22 +114,46 @@ export default function UebungenView() {
   );
 }
 
-function EigeneUebung({ u, onClose, onSave, onDelete }: { u: Uebung | "neu" | null; onClose: () => void; onSave: (e: { name: string; geraet: string; muskeln: string[]; notiz: string }) => void; onDelete?: () => void }) {
+function EigeneUebung({ u, onClose, onSave, onDelete }: { u: Uebung | "neu" | null; onClose: () => void; onSave: (e: Eingabe) => void; onDelete?: () => void }) {
   const start = u && u !== "neu" ? u : null;
   // Zustand bei jedem Öffnen neu: key am Blatt
   return <EigeneInhalt key={start?.key ?? (u ? "neu" : "zu")} start={start} offen={!!u} onClose={onClose} onSave={onSave} onDelete={onDelete} />;
 }
 
-function EigeneInhalt({ start, offen, onClose, onSave, onDelete }: { start: Uebung | null; offen: boolean; onClose: () => void; onSave: (e: { name: string; geraet: string; muskeln: string[]; notiz: string }) => void; onDelete?: () => void }) {
+function EigeneInhalt({ start, offen, onClose, onSave, onDelete }: { start: Uebung | null; offen: boolean; onClose: () => void; onSave: (e: Eingabe) => void; onDelete?: () => void }) {
   const [name, setName] = useState(start?.name ?? "");
   const [geraet, setGeraet] = useState(start?.geraet ?? "kettlebell");
   const [muskeln, setMuskeln] = useState<string[]>(start?.muskeln ?? []);
   const [notiz, setNotiz] = useState(start?.notiz ?? "");
+  const [kombi, setKombi] = useState(!!start?.technik);
+  const [tk, setTk] = useState<string | null>(start?.technik ?? null);
+  const [nameVonHand, setNameVonHand] = useState(!!start);
+  const techName = (k: string | null) => (k ? technikFinden(k)?.name ?? "" : "");
+  const vorschlag = (k: string | null, g: string) => (k ? `${techName(k)} ${g === "kabel" ? "am Kabel" : g === "kettlebell" ? "mit Kettlebell" : g === "sonstiges" ? "mit Band" : `(${GERAET_TEXT[g] ?? g})`}` : "");
+  const technikWaehlen = (k: string | null) => {
+    setTk(k);
+    if (k) setMuskeln((m) => [...new Set([...m, ...technikMuskeln(k)])]);
+    if (!nameVonHand) setName(vorschlag(k, geraet));
+  };
+  const geraetWaehlen = (g: string) => {
+    setGeraet(g);
+    if (kombi && tk && !nameVonHand) setName(vorschlag(tk, g));
+  };
   return (
-    <EditSheet title={start ? "Übung bearbeiten" : "Eigene Übung"} open={offen} onClose={onClose} onSave={() => onSave({ name, geraet, muskeln, notiz })} canSave={name.trim().length > 0} saveLabel={start ? "Speichern" : "Hinzufügen"} onDelete={onDelete} deleteQuestion="Diese Übung löschen?">
-      <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" aria-label="Name der Übung" />
+    <EditSheet title={start ? "Übung bearbeiten" : "Eigene Übung"} open={offen} onClose={onClose} onSave={() => onSave({ name, geraet, muskeln, notiz, technik: kombi ? tk : null })} canSave={name.trim().length > 0 && (!kombi || !!tk)} saveLabel={start ? "Speichern" : "Hinzufügen"} onDelete={onDelete} deleteQuestion="Diese Übung löschen?">
+      <ChipWahl label="Art" optionen={[{ key: "einzeln", label: "Einzeln" }, { key: "kombi", label: "Kombi" }]} gewaehlt={[kombi ? "kombi" : "einzeln"]} onChange={(g) => { const k = g[0] === "kombi"; setKombi(k); if (!k) setTk(null); }} />
+      {kombi && (
+        <>
+          <span className="eyebrow">Technik (Grundschule)</span>
+          <select className="input" value={tk ?? ""} onChange={(e) => technikWaehlen(e.target.value || null)} aria-label="Technik">
+            <option value="">Technik wählen</option>
+            {TECHNIKEN.filter((t) => t.gruppe !== "Stände").map((t) => <option key={t.key} value={t.key}>{t.name} · {t.de.split(" · ")[0]}</option>)}
+          </select>
+        </>
+      )}
+      <input className="input" value={name} onChange={(e) => { setName(e.target.value); setNameVonHand(true); }} placeholder="Name" aria-label="Name der Übung" />
       <span className="eyebrow">Gerät</span>
-      <ChipWahl label="Gerät" optionen={[...GERAETE.map((g) => ({ key: g.key, label: g.label })), { key: "sonstiges", label: "Sonstiges" }]} gewaehlt={[geraet]} onChange={(g) => g[0] && setGeraet(g[0])} />
+      <ChipWahl label="Gerät" optionen={[...GERAETE.map((g) => ({ key: g.key, label: g.label })), { key: "sonstiges", label: "Sonstiges" }]} gewaehlt={[geraet]} onChange={(g) => g[0] && geraetWaehlen(g[0])} />
       <span className="eyebrow">Muskelgruppen</span>
       <ChipWahl mehrfach label="Muskelgruppen" optionen={Object.entries(MUSKELN).map(([k, l]) => ({ key: k, label: l }))} gewaehlt={muskeln} onChange={setMuskeln} />
       <textarea className="input" rows={2} value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="Notiz (optional)" aria-label="Notiz" />

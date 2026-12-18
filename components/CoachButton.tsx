@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCoachPrefs } from "@/lib/prefs";
+import { useOpenHinweise } from "@/lib/hinweise";
 import { coachPanel, useCoachPanel, useTablet, useWide } from "@/lib/layout";
 
 // Schwebender Knopf, auf jeder Seite sichtbar.
@@ -17,6 +18,8 @@ export default function CoachButton() {
   const tablet = useTablet();
   const panel = useCoachPanel();
   const hidden = useHideOnScrollDown(!open);
+  // Zähler: noch nicht angesehene Coach-Hinweise
+  const offen = useOpenHinweise().list.filter((h) => !h.gelesen_am).length;
 
   const onClick = () => {
     // Ab 768 px öffnet der Knopf die Coach-Spalte bzw. das Fenster statt einer eigenen Seite
@@ -36,6 +39,8 @@ export default function CoachButton() {
 
   // Coach aus: Knopf nur noch auf der Coach-Seite selbst (zum Schließen)
   if (!on && !open) return null;
+  // Plan bauen am Handy: Der Knopf läge über den Zeilenknöpfen (Duplizieren, Entfernen)
+  if (!tablet && !open && pathname.startsWith("/training/baukasten")) return null;
   if (tablet && !open && ((wide && panel.docked) || (!wide && panel.overlay))) return null;
 
   return (
@@ -45,12 +50,13 @@ export default function CoachButton() {
       data-open={open}
       data-hidden={hidden}
       tabIndex={hidden ? -1 : undefined}
-      aria-label={open ? "Coach schließen" : "Coach öffnen"}
+      aria-label={open ? "Coach schließen" : offen ? `Coach öffnen, ${offen} offene Hinweise` : "Coach öffnen"}
       onClick={onClick}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d={open ? "M6 6l12 12M18 6L6 18" : "M4 5h16v11H9l-5 4zM7 10.5h2.5l1.5-2.5 2 5 1.5-2.5H17"} />
       </svg>
+      {!open && offen > 0 && <span className="coach-fab-zahl">{offen > 9 ? "9+" : offen}</span>}
     </button>
   );
 }

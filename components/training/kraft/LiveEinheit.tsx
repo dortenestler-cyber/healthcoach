@@ -13,12 +13,13 @@ import {
   type RekordSatz, type SatzTyp, type Vorschlag, type Workout,
 } from "@/lib/kraft";
 import { karateWert, type Eintrag } from "@/lib/baukasten";
+import Schrittwahl from "@/components/ui/Schrittwahl";
 import EditSheet from "@/components/ui/EditSheet";
 import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 import Anordnen from "@/components/training/kraft/Anordnen";
 import Tastenblock, { type Feld } from "@/components/training/kraft/Tastenblock";
-import { useBibliothek, type Uebung as BibUebung } from "@/lib/uebungen";
+import { anzeigeName, useBibliothek, type Uebung as BibUebung } from "@/lib/uebungen";
 import UebungsAuswahl from "@/components/training/kraft/UebungsAuswahl";
 import MuskelKarte from "@/components/training/kraft/MuskelKarte";
 import { geraetVon, muskelName, stufe, stundenText, wirksameSaetze, zeilenAus, erholung as muskelErholung } from "@/lib/muskeln";
@@ -89,7 +90,8 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   const { freischalten, piep } = useTon();
   const [hist, setHist] = useState<Record<string, RekordSatz[]>>({});
   const [schrittWahl, setSchrittWahl] = useState<Record<string, number>>({});
-  const [karate, setKarate] = useState<Pick<Eintrag, "name" | "art" | "modus" | "sets" | "reps" | "ref">[]>([]);
+  const [karate, setKarate] = useState<Pick<Eintrag, "name" | "art" | "modus" | "sets" | "reps" | "ref" | "kg">[]>([]);
+  const [karateOffen, setKarateOffen] = useState<number | null>(null);
   const [karateOk, setKarateOk] = useState<number[]>(() => { try { return JSON.parse(localStorage.getItem(`kraft-karate-${workout.id}`) ?? "[]"); } catch { return []; } });
   const halten = useRef<{ t: ReturnType<typeof setTimeout> | null; x: number; y: number; lang: boolean }>({ t: null, x: 0, y: 0, lang: false });
   const [erholung, setErholung] = useState<string | null>(null);
@@ -220,10 +222,21 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     if (!sb || !workout.template_id) return;
     (async () => {
       const { data: t } = await sb.from("workout_templates").select("items").eq("id", workout.template_id!).maybeSingle();
-      const items = ((t as { items?: { exercise: string; kind?: string; art?: Eintrag["art"]; modus?: Eintrag["modus"]; sets?: number; reps?: number; ref?: string }[] } | null)?.items ?? []).filter((it) => it.kind === "karate");
-      setKarate(items.map((it) => ({ name: it.exercise, art: it.art, modus: it.modus, sets: it.sets ?? 1, reps: it.reps ?? 10, ref: it.ref })));
+      const items = ((t as { items?: { exercise: string; kind?: string; art?: Eintrag["art"]; modus?: Eintrag["modus"]; sets?: number; reps?: number; kg?: number; ref?: string }[] } | null)?.items ?? []).filter((it) => it.kind === "karate");
+      let eigen: Record<string, { sets?: number; reps?: number; kg?: number }> = {};
+      try { eigen = JSON.parse(localStorage.getItem(`kraft-karate-werte-${workout.id}`) ?? "{}"); } catch { /* leer */ }
+      setKarate(items.map((it, i) => ({ name: it.exercise, art: it.art, modus: it.modus, sets: it.sets ?? 1, reps: it.reps ?? 10, kg: it.kg ?? 0, ref: it.ref, ...eigen[i] })));
     })();
-  }, [sb, workout.template_id]);
+  }, [sb, workout.template_id, workout.id]);
+
+  // Sätze, Wiederholungen und Widerstand eines Karate-Eintrags für heute anpassen (die Vorlage bleibt unverändert)
+  const karateAendern = (i: number, p: Partial<Pick<Eintrag, "sets" | "reps" | "kg">>) => {
+    const neu = karate.map((k, j) => (j === i ? { ...k, ...p } : k));
+    setKarate(neu);
+    const eigen: Record<number, unknown> = {};
+    neu.forEach((k, j) => { eigen[j] = { sets: k.sets, reps: k.reps, kg: k.kg }; });
+    lsSet(`kraft-karate-werte-${workout.id}`, JSON.stringify(eigen));
+  };
 
   // Abhaken zählt bei Techniken aus der Grundschule die Wiederholungen des Tages mit (nur Üben, nicht Belastung)
   const karateAbhaken = async (i: number) => {
@@ -238,6 +251,16 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     const { data } = await sb.from("karate_uebung").select("reps").eq("item_key", k.ref).eq("day", tag).maybeSingle();
     const reps = Math.max(0, ((data as { reps: number } | null)?.reps ?? 0) + delta);
     await sb.from("karate_uebung").upsert({ item_key: k.ref, day: tag, reps }, { onConflict: "user_id,item_key,day" });
+  };
+
+  // Kombi-Übung (Technik + Gerät): die Wiederholungen zählen auch als „Karate geübt“ in der Grundschule
+  const kombiZaehlen = async (name: string, delta: number) => {
+    const b = bib.find((x) => x.technik && (x.name === name || anzeigeName(x, bib) === name));
+    if (!sb || !b?.technik || !delta) return;
+    const tag = isoDay();
+    const { data } = await sb.from("karate_uebung").select("reps").eq("item_key", b.technik).eq("day", tag).maybeSingle();
+    const reps = Math.max(0, ((data as { reps: number } | null)?.reps ?? 0) + delta);
+    await sb.from("karate_uebung").upsert({ item_key: b.technik, day: tag, reps }, { onConflict: "user_id,item_key,day" });
   };
 
   const hinzufuegen = async (u: { name: string; kb?: boolean; pair?: boolean; sets?: number; reps?: number; kg?: number }) => {
@@ -286,9 +309,11 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
       stornierePausenPush();
       if (s.id && sb) await sb.from("workout_sets").delete().eq("id", s.id);
       setzeSatz(sIdx, { done: false, id: undefined });
+      void kombiZaehlen(aktiv.name, -s.reps);
       return;
     }
     const gespeichert = await speichereSatz(aktiv, idx, sIdx, s);
+    void kombiZaehlen(aktiv.name, s.reps);
     setzeSatz(sIdx, { done: true, id: gespeichert.id });
     setEdit(null);
     // Supersatz: erst die nächste Übung der Runde, die Pause beginnt nach der letzten
@@ -398,7 +423,11 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
   const beenden = async () => {
     if (!sb) return;
     stornierePausenPush();
-    const { error } = await sb.from("workouts").update({ ended_at: new Date().toISOString(), effort: anstrengung, note: notiz.trim() || null }).eq("id", workout.id);
+    // Abgehakte Karate-Einträge der Vorlage mitspeichern, damit sie nachträglich korrigierbar sind
+    const erledigtK = karate.map((k, i) => ({ k, i })).filter(({ k, i }) => karateOk.includes(i) && k.ref && k.art === "technik" && k.modus === "wdh").map(({ k }) => ({ ref: k.ref as string, name: k.name, reps: k.reps * Math.max(1, k.sets) }));
+    const basis = { ended_at: new Date().toISOString(), effort: anstrengung, note: notiz.trim() || null };
+    let { error } = await sb.from("workouts").update(erledigtK.length ? { ...basis, karate: erledigtK } : basis).eq("id", workout.id);
+    if (error && erledigtK.length && error.message.includes("karate")) ({ error } = await sb.from("workouts").update(basis).eq("id", workout.id));
     if (error) return setFehler("Einheit konnte nicht gespeichert werden: " + error.message);
     onEnde();
   };
@@ -620,11 +649,26 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
             <span className="meta">{karateOk.length} von {karate.length}</span>
           </div>
           {karate.map((k, i) => (
-            <button key={i} type="button" className="kraft-karate-zeile" aria-pressed={karateOk.includes(i)} onClick={() => karateAbhaken(i)}>
-              <span className={karateOk.includes(i) ? "kraft-haken an" : "kraft-haken"} aria-hidden="true"><Icon name="haken" size={18} /></span>
-              <span><b>{k.name}</b><small>{k.art === "kata" ? "Kata" : k.art === "partner" ? "Partnerübung" : "Technik"}</small></span>
-              <span className="meta">{karateWert(k)}</span>
-            </button>
+            <div key={i}>
+              <div className="kraft-karate-zeile" role="group">
+                <button type="button" className="kraft-karate-haken" aria-pressed={karateOk.includes(i)} aria-label={`${k.name} abhaken`} onClick={() => karateAbhaken(i)}>
+                  <span className={karateOk.includes(i) ? "kraft-haken an" : "kraft-haken"} aria-hidden="true"><Icon name="haken" size={18} /></span>
+                </button>
+                <button type="button" className="kraft-karate-name" aria-pressed={karateOk.includes(i)} onClick={() => karateAbhaken(i)}>
+                  <b>{k.name}</b><small>{k.art === "kata" ? "Kata" : k.art === "partner" ? "Partnerübung" : "Technik"}</small>
+                </button>
+                <button type="button" className="kraft-karate-wert meta" aria-expanded={karateOffen === i} aria-label={`${k.name} anpassen`} onClick={() => setKarateOffen(karateOffen === i ? null : i)}>
+                  {karateWert(k)}{k.kg > 0 ? ` · ${k.kg} kg` : ""}
+                </button>
+              </div>
+              {karateOffen === i && (
+                <div className="kraft-karate-anpassen">
+                  {k.modus !== "durchgang" && <Schrittwahl label="Sätze" value={k.sets} step={1} min={1} max={12} einheit="" nachkomma={0} onChange={(v) => karateAendern(i, { sets: v })} />}
+                  <Schrittwahl label={k.modus === "zeit" ? "Zeit" : k.modus === "durchgang" ? "Durchgänge" : "Wiederholungen"} value={k.reps} step={k.modus === "zeit" ? 30 : k.modus === "durchgang" ? 1 : 5} min={1} max={k.modus === "zeit" ? 3600 : 100} einheit={k.modus === "zeit" ? "s" : ""} nachkomma={0} onChange={(v) => karateAendern(i, { reps: v })} />
+                  <Schrittwahl label="Widerstand" value={k.kg} step={0.5} min={0} max={50} einheit="kg" nachkomma={1} onChange={(v) => karateAendern(i, { kg: v })} />
+                </div>
+              )}
+            </div>
           ))}
         </section>
       )}

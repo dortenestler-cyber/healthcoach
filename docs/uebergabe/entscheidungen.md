@@ -117,3 +117,10 @@ Was schon in `CLAUDE.md` oder einem Konzept steht, gehört nicht hierher.
 
 2026-12-04 · OF/DA · Nutzerin: Karate-Grundschule (Techniken mit Figur, Üben mit Zählen) · DKV Shotokan, Ziel 5. Kyu, Startliste reicht, Üben ohne Wochenziel · Konzept `docs/konzept-karate-grundschule.md`
 2026-12-04 · OF · Nutzerin: Krafttraining-Logging nach Konzept krafttraining-logging-neu umsetzen; Tastenblock bleibt, Aufwärmsätze nur auf Knopfdruck, Muskelbelastung nach dem Training und in Training › Insights mit Erholungszeit (keine Prozent), kein Hinweis in Heute; Krafttraining-Seiten mit dunklem Hintergrund statt Wetterszene · im Chat freigegeben
+2026-12-11 · OF/DA · Nutzerin: Trainingsseite neu: Auswertung bleibt Reiter, mehrere Einheiten je Tag und Sportart (Migration), Karate nur abhaken, echte Körperfigur auf der Heute-Karte · Konzept `trainingsseite-neu/`
+2026-12-11 · OF · Nutzerin: Baukasten am Computer als eine Seite ohne Reiter: Wochenleiste immer sichtbar, Körperfigur nur bei Kraft, Erholung ohne Zyklusdaten, Tastatur und Mehrfachauswahl gleich dabei (PR #296) · Konzept im Projektordner baukasten-desktop/
+
+2026-12-11 · OF/DA · Nutzerin: Trainings nachträglich bearbeiten, gleich der volle Umfang (Sätze, Übungen, Zeiten, Karate, Garmin neu prüfen, nachtragen, Einheit löschen); Karate-Block der Vorlage per Migration in `workouts` · Konzept Projektordner `training-nachbearbeiten/`
+2026-12-13 · OF/DA · Nutzerin: Coach mit Gedächtnis und Ursachen-Erkennung, alles bauen (Warum-Karte, Morgen-Banner immer bei Grund, Reaktion beim Eintragen bei allen Arten nur mit eigenem Muster, Gedächtnis mit „Merk dir“ im Chat); Muster ab 5 Nächten, Zyklus wird mitgerechnet · Konzept `docs/konzept-coach-gedaechtnis.md`
+
+2026-12-14 · OF/DA · Nutzerin: Kalender wird Vorausschau (feste Zeichen statt Chips, Als Nächstes, Hinweise, eigene Termine mit Migration, Periode im Abo, Periodenhinweis nur aus eigenen Daten, Rückblick nur im Tagesblatt) · Konzept `kalender-neu/`

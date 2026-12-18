@@ -17,7 +17,9 @@ export type Workout = {
   note: string | null;
   garmin_activity_id: number | null;
   link_state: LinkState;
+  karate?: KarateErledigt[] | null; // abgehakte Karate-Einträge der Vorlage (Migration 20261217090000)
 };
+export type KarateErledigt = { ref: string; name: string; reps: number };
 
 export type WSet = {
   grp?: number | null;
@@ -134,7 +136,7 @@ export const localNaive = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
 const TOLERANZ_MIN = 15;
-const istKraft = (a: GarminAct) => {
+export const istKraft = (a: GarminAct) => {
   if (a.sport_override === "ignorieren") return false;
   const k = a.type_key ?? "";
   return sportOfGarmin(k) === "kettlebell" || /cardio|fitness|training|gym/.test(k) || a.sport_override === "kettlebell";
@@ -277,3 +279,19 @@ export const gruppeVon = (liste: MitGruppe[], i: number): number[] => {
   const g = liste[i]?.gruppe ?? null;
   return g === null ? [i] : liste.map((x, j) => (x.gruppe === g ? j : -1)).filter((j) => j >= 0);
 };
+
+// ---- Karate geübt: Tagessumme je Technik (karate_uebung) ----
+// Kombi-Übungen zählen die Wiederholungen aller Sätze mit; Karate-Einträge der Vorlage kommen aus workouts.karate.
+export type TechnikSatz = { exercise: string; reps: number };
+export function karateSummen(saetze: TechnikSatz[], technikVon: (name: string) => string | null, erledigt: KarateErledigt[] = []): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const s of saetze) { const t = technikVon(s.exercise); if (t) m.set(t, (m.get(t) ?? 0) + s.reps); }
+  for (const k of erledigt) if (k.ref) m.set(k.ref, (m.get(k.ref) ?? 0) + k.reps);
+  return m;
+}
+// Unterschied vorher → nachher je Technik (nur ≠ 0)
+export function karateDifferenz(vorher: Map<string, number>, nachher: Map<string, number>): Map<string, number> {
+  const d = new Map<string, number>();
+  for (const k of new Set([...vorher.keys(), ...nachher.keys()])) { const x = (nachher.get(k) ?? 0) - (vorher.get(k) ?? 0); if (x) d.set(k, x); }
+  return d;
+}

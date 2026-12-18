@@ -5,6 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { buildCoachContext } from "@/lib/coachContext";
 import Link from "next/link";
 import PageHead from "@/components/PageHead";
+import CoachReiter from "@/components/CoachReiter";
+import { merkDir } from "@/lib/coachGedaechtnis";
 import { getCoachPrefs, useCoachPrefs } from "@/lib/prefs";
 import { daysAgo, isoDay } from "@/lib/dates";
 import Icon from "@/components/ui/Icon";
@@ -207,6 +209,13 @@ export default function CoachView({ panel, onClose }: { panel?: boolean; onClose
     setText("");
     setPrefilled(false);
     setError("");
+    // „Merk dir: …“ geht direkt ins Gedächtnis, ohne Anfrage an die KI
+    const merk = /^merk dir[:,]?\s+(.{3,})$/is.exec(question);
+    if (merk) {
+      const ok = await merkDir(merk[1]);
+      setMsgs((m) => [...m, { role: "user", content: question }, { role: "assistant", content: ok ? `Gemerkt: ${merk[1].trim()}` : "Das Gedächtnis ist noch nicht eingerichtet (Migration fehlt)." }]);
+      return;
+    }
     setMsgs((m) => [...m, { role: "user", content: question }]);
     setBusy(true);
     // Zusammenfassung älter als 2 Minuten (Coach-Spalte bleibt lange offen, Garmin synchronisiert): neu bauen
@@ -262,6 +271,7 @@ export default function CoachView({ panel, onClose }: { panel?: boolean; onClose
     <div className="coach-panel-head">
       <span className="coach-panel-title"><CoachMark /> Coach</span>
       <Link href="/coach/hinweise" className="link-small">Hinweise</Link>
+      <Link href="/coach/gedaechtnis" className="link-small">Gedächtnis</Link>
       {onClose && (
         <button type="button" className="btn btn-soft btn-44" onClick={onClose} aria-label="Coach einklappen">
           Einklappen <Icon name="weiter" size={14} />
@@ -271,7 +281,7 @@ export default function CoachView({ panel, onClose }: { panel?: boolean; onClose
   ) : (
     <>
       <PageHead title="Coach" />
-      <Link href="/coach/hinweise" className="settings-link">Alle Hinweise des Coachs ansehen <Icon name="weiter" size={14} /></Link>
+      <CoachReiter aktiv="/coach" />
     </>
   );
 

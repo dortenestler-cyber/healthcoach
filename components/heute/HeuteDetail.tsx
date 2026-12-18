@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DayBars } from "@/components/charts";
 import DetailKopf, { DetailTag } from "@/components/heute/DetailKopf";
+import ReadinessKopf from "@/components/heute/ReadinessKopf";
 import DaySentence from "@/components/heute/DaySentence";
 import FactorList from "@/components/heute/FactorList";
 import ExplainCard from "@/components/ui/ExplainCard";
 import DayCurveCard from "@/components/heute/DayCurveCard";
 import LoadCard from "@/components/heute/LoadCard";
 import SleepCard from "@/components/heute/SleepCard";
+import UrsachenKarte from "@/components/heute/UrsachenKarte";
 import EnergyCard from "@/components/heute/EnergyCard";
 import { countInRange, positionIn } from "@/lib/baseline";
 import { energyDay } from "@/lib/energie";
@@ -80,7 +82,7 @@ export default function HeuteDetail({ k, day: dayParam }: { k: DetailKey; day?: 
 
       {data && k === "schlaf" && <SleepDetail day={day} data={data} />}
 
-      {data && rule && k === "belastung" && <LoadCard day={day} data={data} target={rule.target} hero />}
+      {data && rule && k === "belastung" && <LoadCard day={day} data={data} target={rule.target} hero nowMinute={nowMinute} />}
       {data && rule && k === "belastung" && <DayCurveCard kind="steps" day={day} data={data} />}
 
       {data && k === "stress" && <StressDetail day={day} data={data} />}
@@ -118,7 +120,7 @@ function ReadinessDetail({ day, data, rule, showGarmin }: { day: string; data: D
 
   return (
     <>
-      <DetailKopf k="readiness" day={day} data={data} tone="recovery" value={missing ? 0 : value / 10} center={missing ? "–" : de1(value)} caption={label} label={missing ? "Readiness: Daten fehlen" : `Readiness ${de1(value)} von 10, ${label}`} />
+      <ReadinessKopf day={day} data={data} value={value} missing={missing} caption={label} />
       <ExplainCard plain tone="recovery" question={missing ? undefined : `Warum ist meine Readiness heute ${de1(value)} von 10 („${label}“)?`}>
         {reason ?? (count.total ? `${count.inRange} von ${count.total} Faktoren in deinem Bereich.` : "Deine Bereiche entstehen ab 14 Tagen Daten.")}
       </ExplainCard>
@@ -130,6 +132,8 @@ function ReadinessDetail({ day, data, rule, showGarmin }: { day: string; data: D
           </div>
         ))}
       </div>
+
+      <UrsachenKarte data={data} day={day} werte={["hrv", "ruhepuls"]} />
 
       <section className="card detail-card">
         <FactorList rows={factors} legend={LEGEND_30} />
@@ -203,6 +207,8 @@ function SleepDetail({ day, data }: { day: string; data: Data }) {
           <p>In mehreren Nächten fiel der Sauerstoff im Schlaf unter 88 %. Lass das ärztlich abklären.</p>
         </section>
       )}
+
+      <UrsachenKarte data={data} day={day} werte={["schlaf"]} />
 
       <section className="card">
         <span className="eyebrow">Schlafbedarf heute Nacht</span>

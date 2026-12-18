@@ -79,7 +79,9 @@ export default function TodayPlan({ children }: { children?: ReactNode }) {
             <div className="card-row">
               <span className="row-strong">
                 <i className="dot" style={{ background: SPORTS[s.sport].color }} />
-                {SPORTS[s.sport].label}
+                {s.sport_label || SPORTS[s.sport].label}
+                {!done && s.time ? " · " + s.time : ""}
+                {!done && s.duration_min ? " · " + s.duration_min + " min" : ""}
               </span>
               <span className={done ? "badge badge-ok" : eff && eff.kind !== "angepasst" ? "badge badge-warn" : "badge badge-training"}>
                 {done ? "erledigt" : eff?.kind === "pause" ? "Pause" : eff?.kind === "gesperrt" ? "pausiert" : "geplant"}

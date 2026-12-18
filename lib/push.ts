@@ -55,7 +55,7 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
 }
 
 // checkin_reminder heißt in der App „Tagesstart“ (Migration 20261130100000_tagesstart_training)
-export type Reminder = { checkin_reminder: boolean; remind_at: string; training_push?: boolean; show_values?: boolean; evening_push?: boolean; evening_at?: string; drink_push?: boolean; sauna_push?: boolean; pause_push?: boolean; warn_push?: boolean; periode_push?: boolean };
+export type Reminder = { checkin_reminder: boolean; remind_at: string; training_push?: boolean; show_values?: boolean; evening_push?: boolean; evening_at?: string; drink_push?: boolean; drink_mid_push?: boolean; sauna_push?: boolean; pause_push?: boolean; warn_push?: boolean; periode_push?: boolean };
 
 export async function loadReminder(sub: PushSubscription): Promise<Reminder | null> {
   const { data } = (await supabase()?.from("push_subscriptions").select("*").eq("endpoint", sub.endpoint).maybeSingle()) ?? {};

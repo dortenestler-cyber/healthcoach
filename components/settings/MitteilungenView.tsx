@@ -45,7 +45,7 @@ export default function MitteilungenView() {
     setRem(s ? await loadReminder(s) : null);
     setBusy(false);
   };
-  const flip = (k: "checkin_reminder" | "training_push" | "show_values" | "evening_push" | "drink_push" | "sauna_push" | "pause_push" | "warn_push" | "periode_push") => {
+  const flip = (k: "checkin_reminder" | "training_push" | "show_values" | "evening_push" | "drink_push" | "drink_mid_push" | "sauna_push" | "pause_push" | "warn_push" | "periode_push") => {
     if (!sub) return;
     const next = !(rem?.[k] ?? true);
     run(() => setReminder(sub, { [k]: next }));
@@ -110,7 +110,8 @@ export default function MitteilungenView() {
             <Toggle label="Pausenende" on={rem?.pause_push ?? true} disabled={busy} onChange={() => flip("pause_push")} />
           </Group>
           <Group title="Erinnerungen">
-            <Toggle label="Trinken" on={rem?.drink_push ?? true} disabled={busy} onChange={() => flip("drink_push")} />
+            <Toggle label="Trinken nach 3 Stunden Pause" on={rem?.drink_push ?? true} disabled={busy} onChange={() => flip("drink_push")} />
+            <Toggle label="Trinken mittags hinter dem Ziel" on={rem?.drink_mid_push ?? true} disabled={busy} onChange={() => flip("drink_mid_push")} />
             <Toggle label="Sauna" on={rem?.sauna_push ?? true} disabled={busy} onChange={() => flip("sauna_push")} />
           </Group>
           <Group title="Hinweise">

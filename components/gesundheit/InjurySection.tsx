@@ -72,6 +72,15 @@ export default function InjurySection() {
 
   const pickSpot = async (spot: string) => {
     const existing = activeList.find((r) => r.spot === spot);
+    if (existing && existing.id === selected) {
+      // Nochmal tippen = abwählen: ein leerer Eintrag (aus Versehen) wird entfernt, sonst öffnet das Bearbeiten.
+      const leer = !existing.kind && !existing.cause && !pains.some((p) => p.injury_id === existing.id);
+      if (leer) {
+        await run(sb.from("injuries").delete().eq("id", existing.id));
+        setSelected(null);
+      } else openEdit(existing);
+      return;
+    }
     if (existing) {
       setSelected(existing.id);
       return;
@@ -144,7 +153,7 @@ export default function InjurySection() {
           punkte={Object.keys(SPOTS).map((k) => ({ key: k, aktiv: activeList.some((r) => r.spot === k), gewaehlt: current?.spot === k, onClick: () => pickSpot(k) }))}
           start={current?.spot === "ruecken" ? "hinten" : undefined}
         />
-        <ChipWahl label="Stelle" optionen={spotOpt()} gewaehlt={current ? [current.spot] : []} onChange={(g) => g[0] && pickSpot(g[0])} />
+        <ChipWahl label="Stelle" optionen={spotOpt()} gewaehlt={current ? [current.spot] : []} onChange={(g) => (g[0] ? pickSpot(g[0]) : current && pickSpot(current.spot))} />
       </section>
       )}
 
@@ -153,9 +162,9 @@ export default function InjurySection() {
           <section className="card">
             <DayPick label="Seit wann?" value={current.started_on} onChange={(d) => update({ started_on: d })} />
             <span className="label">Art</span>
-            <ChipWahl label="Art" optionen={opt(INJURY_KINDS)} gewaehlt={current.kind ? [current.kind] : []} onChange={(g) => g[0] && update({ kind: g[0] })} />
+            <ChipWahl label="Art" optionen={opt(INJURY_KINDS)} gewaehlt={current.kind ? [current.kind] : []} onChange={(g) => update({ kind: g[0] ?? null })} />
             <span className="label">Wobei passiert?</span>
-            <ChipWahl label="Wobei passiert?" optionen={opt(INJURY_CAUSES)} gewaehlt={current.cause ? [current.cause] : []} onChange={(g) => g[0] && update({ cause: g[0] })} />
+            <ChipWahl label="Wobei passiert?" optionen={opt(INJURY_CAUSES)} gewaehlt={current.cause ? [current.cause] : []} onChange={(g) => update({ cause: g[0] ?? null })} />
             <div className="card-row">
               <span className="row-label">Schmerz heute</span>
               <div className="stepper">

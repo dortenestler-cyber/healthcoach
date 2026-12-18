@@ -65,7 +65,8 @@ function wann(day: string, heute: string): string {
   return `${WT[mittag(day).getDay()]} ${kurz(day)}`;
 }
 
-export default function AlleAktivitaeten() {
+export default function AlleAktivitaeten({ kurz: nurKurz = false }: { kurz?: boolean }) {
+  const [alle, setAlle] = useState(!nurKurz);
   const [zeilen, setZeilen] = useState<Zeile[] | null>(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useAnsicht<Sport[]>("training.aktivitaeten", []);
@@ -152,6 +153,33 @@ export default function AlleAktivitaeten() {
     setFilter([...next]);
     setAnzahl(SCHRITT);
   };
+
+  const heute0 = isoDay();
+  // Kurzfassung: die letzten drei Einheiten, „Alle“ öffnet die volle Liste
+  if (!alle) {
+    const letzte = (zeilen ?? []).slice(0, 3);
+    if (!letzte.length) return null;
+    return (
+      <section id="aktivitaeten" className="card alle-akt" aria-label="Zuletzt">
+        <div className="card-row">
+          <h2>Zuletzt</h2>
+          <button type="button" className="link-small" onClick={() => setAlle(true)}>Alle <Icon name="weiter" size={14} /></button>
+        </div>
+        {letzte.map((z) => {
+          const teile = [wann(z.day, heute0)];
+          if (z.dauerH) teile.push(hm(z.dauerH));
+          const inhalt = (
+            <>
+              <span className="today-act-icon is-training" aria-hidden="true"><SportIcon sport={z.sport} size={20} /></span>
+              <span className="today-act-text"><span className="today-act-title">{z.titel}</span><span className="today-act-sub">{teile.join(" · ")}</span></span>
+              {z.href && <span className="today-act-chev" aria-hidden="true"><Icon name="weiter" size={18} /></span>}
+            </>
+          );
+          return z.href ? <Link key={z.key} href={z.href} className="today-act">{inhalt}</Link> : <div key={z.key} className="today-act">{inhalt}</div>;
+        })}
+      </section>
+    );
+  }
 
   return (
     <section id="aktivitaeten" className="card alle-akt" aria-label="Alle Aktivitäten">

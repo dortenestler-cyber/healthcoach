@@ -29,6 +29,7 @@ Zwei Claude-Instanzen arbeiten parallel, Regeln in `docs/konzept-zwei-instanzen.
 - Die App heißt „Health Coach“.
 
 ## Design
+- Feste Designentscheidungen: `docs/DESIGN-REGELN.md` vor jedem Umbau lesen. Vor jedem Push `npm run test:design` laufen lassen (mit den Umgebungswerten aus `.github/workflows/design-test.yml`); der Check „Design-Test“ im Pull Request muss grün sein. Gewollte Änderung am Aussehen: Referenzbilder erneuern und nennen.
 - Die App ist immer dunkel, auf dem iPhone und im Browser. Es gibt kein helles Design. Angelehnt an Whoop und Bevel: dunkelgraue Karten `#15181D` auf `#0B0D10`, Kachel in Karte `#1C2026`, Flächen `#262B33`, Text `#F2F4F7`, gedämpft `#9AA3AE`. Radius 24 (Kacheln 18), große Zahlen, Schrift Inter mit Ziffern in gleicher Breite. Farbsystem „Nacht“: `docs/farb-und-designkonzept.md`.
 - Ringe für Schlaf, Readiness, Belastung, Energie und Stress gehören zum Stil, dezent mit schmalem Strich. Ein Ring steht nie ohne Zahl und Wort.
 - Sechs Farbfamilien mit fester Bedeutung. Innerhalb einer Familie gilt: mehr ist heller (Stress, Pulszonen, Readiness-Stufen).

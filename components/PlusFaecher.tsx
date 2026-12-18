@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/components/ui/Icon";
+import Toast from "@/components/ui/Toast";
 import { AKTIONEN, useSchnellaktionen, type Aktion } from "@/lib/schnellaktionen";
 import { oeffneBlatt } from "@/lib/useBlatt";
 import { useDrinks } from "@/lib/useDrinks";
@@ -94,10 +95,7 @@ export default function PlusFaecher() {
         <Icon name="plus" size={26} />
       </button>
       {toast && (
-        <div className="toast" role="status">
-          <span>{toast.text}</span>
-          <button type="button" className="btn btn-link" onClick={() => { drinks.remove(toast.id); setToast(null); }}>Rückgängig</button>
-        </div>
+        <Toast text={toast.text} onUndo={() => { drinks.remove(toast.id); setToast(null); }} />
       )}
     </div>
   );
