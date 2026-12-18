@@ -11,6 +11,7 @@ import { fmtAmount } from "@/lib/drinks";
 import { useDrinkBadge } from "@/lib/useDrinks";
 import { syncState } from "@/components/heute/DayHead";
 import { syncGarmin } from "@/lib/garmin";
+import { useTheme } from "@/lib/theme";
 import { announceNewData, REFRESH_EVENT } from "@/lib/refresh";
 
 // Seitenleiste ab 768 px (Konzept Web-App): App-Symbol, Navigation, unten Einstellungen, Garmin-Stand und Abmelden.
@@ -20,7 +21,8 @@ export default function SideNav() {
   const health = useHealthBadge();
   const water = useDrinkBadge();
   // Getränke sind kein eigener Eingang mehr: Heute-Karte und Tagebuch führen hin (wie auf dem iPhone)
-  const tabs = useTabs().filter((t) => t.href !== "/getraenke");
+  const tabs = useTabs().filter((t) => t.href !== "/getraenke" && t.href !== "/tagebuch");
+  const { theme, toggle } = useTheme();
   const [lastSync, setLastSync] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
@@ -99,10 +101,16 @@ export default function SideNav() {
         );
       })}
       <div className="sidenav-grow" />
+      <Link href="/tagebuch" className="sidenav-item" aria-current={pathname.startsWith("/tagebuch") ? "page" : undefined} title="Eintragen">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span className="sidenav-label">Eintragen</span>
+      </Link>
       <Link href="/einstellungen" className="sidenav-item" aria-current={settingsActive ? "page" : undefined} title="Einstellungen">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
         </svg>
         <span className="sidenav-label">Einstellungen</span>
       </Link>
@@ -113,6 +121,12 @@ export default function SideNav() {
           {!busy && <span className="sidenav-refresh-word"> · Aktualisieren</span>}
         </span>
         <span className="sr-only">{sync.text}. Aktualisieren</span>
+      </button>
+      <button type="button" className="sidenav-item" onClick={toggle} title={theme === "light" ? "Dunkle Ansicht" : "Helle Ansicht"}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {theme === "light" ? <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /> : <path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18" />}
+        </svg>
+        <span className="sidenav-label">{theme === "light" ? "Dunkle Ansicht" : "Helle Ansicht"}</span>
       </button>
       <button type="button" className="sidenav-item sidenav-out" onClick={signOut} title="Abmelden">
         <svg viewBox="0 0 24 24" aria-hidden="true">
