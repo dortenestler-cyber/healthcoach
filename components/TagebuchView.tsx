@@ -330,7 +330,7 @@ export default function TagebuchView({ initial, abschluss }: { initial?: string;
         <KrankRow />
       </ErfassenGruppe>
 
-      <Link href="/kalender?von=tagebuch" className="card card-link-row">
+      <Link href="/?kalender=1&von=tagebuch" className="card card-link-row">
         <span className="stack">
           <span className="row-strong">Verlauf im Kalender</span>
         </span>

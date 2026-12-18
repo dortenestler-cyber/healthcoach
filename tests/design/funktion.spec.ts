@@ -40,7 +40,7 @@ test("Training einplanen und wieder löschen", async ({ page }) => {
 test("Kalender: Termin anlegen", async ({ page }) => {
   const db = new Db();
   await vorbereiten(page, db);
-  await page.goto("/kalender");
+  await page.goto("/?kalender=1&von=heute");
   await page.getByRole("button", { name: /^12\. Dezember/ }).waitFor();
 
   // Termin am gewählten Tag

@@ -1,6 +1,10 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Kalender in Heute (18.12., Paket 1 (a), keine Migration)
+- Der Kalender hat keine eigene Seite mehr: `/?kalender=1&von=…&tag=…` zeigt `KalenderView` anstelle von Heute (`app/page.tsx`), Tab „Heute“ bleibt aktiv. Alle Einstiege (Datum, Kalender-Symbol, Training, Zyklus, Tagebuch) zeigen dorthin; `/kalender` leitet nur um.
+- Nicht auf dem iPhone geprüft.
+
 ## Training: Übersicht und Fokusansicht (18.12., Pakete 2 und 3, keine neue Migration)
 - Übersicht: Heute-Karte, Woche, Zuletzt, dann drei Zeilen (Plan und Vorlagen, Übungen, Auswertung). Reiter-Auswahl, Aktionszeilen und Sportart-Kacheln sind weg; die Kacheln stehen jetzt am Ende der Auswertung (`?t=auswertung`, mit „‹ Training“). Mehrere Einheiten je Tag: Migration `20261215090000_planned_sessions_mehrfach` lag schon im Repo (AUFGABEN.md).
 - Fokusansicht: `.fokus` blendet Leiste, Seitenleiste, Coach-Knopf und Coach-Spalte aus (`globals.css`), Himmel steht auf `/training/fokus` und `/training/kraft` still. Kraft: `LiveEinheit` in `.fokus`, Kopf und Zurück-Link nur ohne laufende Einheit. Bouldern und Ausdauer: neue Seite `/training/fokus` (`FokusEinheit.tsx`: Zeit, Beenden, Anstrengung; Bouldern mit Grad und Ergebnis), legt die Einheit in `planned_sessions` ab (Plan-Einheit erledigt oder neue). Heute-Karte: „Starten“ für beide, „Läuft … Weiter“ bei laufender Einheit.

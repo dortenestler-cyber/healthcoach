@@ -149,7 +149,7 @@ export default function PeriodBackfill({ onChanged }: { onChanged: () => void })
     <section className="card" id="perioden">
       <h2>{editing ? `Periode ab ${fmt(editing.start)} ändern` : "Vergangene Perioden nachtragen"}</h2>
       {!editing && (
-        <Link href="/kalender?von=zyklus" className="settings-link">
+        <Link href="/?kalender=1&von=zyklus" className="settings-link">
           Schneller im Kalender: lange auf den ersten Tag drücken, letzten Tag tippen <Icon name="weiter" size={14} />
         </Link>
       )}
