@@ -3933,7 +3933,16 @@ button.plan-zelle { cursor: pointer; }
 .muskel-zeile:first-of-type { border-top: 0; }
 .muskel-zeile .kraft-balken { margin-top: 0; height: 8px; }
 .muskel-zeile .meta { text-align: right; }
-.kraft-undo { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; }
+.kraft-undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; }
+.kraft-stapel { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); z-index: 30; display: grid; gap: 8px; max-width: 608px; margin: 0 auto; }
+.kraft-stapel-pad { position: static; margin: 0 0 10px; max-width: none; }
+.kraft-pausenband { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border-radius: 16px; background: var(--card-inner, var(--fill)); border: 1px solid var(--line-soft); }
+.kraft-pausenband .pill { min-width: 52px; min-height: 44px; }
+.kraft-pausenband-mitte { display: grid; gap: 4px; }
+.kraft-pausenband-mitte .kraft-timer { font-size: 20px; line-height: 1; }
+.kraft-pausenband-mitte .kraft-balken { margin-top: 0; height: 4px; }
+.kraft-wisch { touch-action: pan-y; }
+.kraft-titel { all: unset; cursor: pointer; font: inherit; color: inherit; }
 .kraft-vor { margin: -2px 0 2px 32px; font-size: 12px; }
 .kraft-satz { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .kraft-rekord { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; margin: -2px 0 2px 32px; padding: 2px 9px; border-radius: 999px; background: var(--training-bg); color: var(--training-fg); font-size: var(--fs-small); font-weight: 600; }

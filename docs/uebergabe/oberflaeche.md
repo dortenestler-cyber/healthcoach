@@ -4,6 +4,10 @@ Belegt: frei
 ## Kalender in Heute (18.12., Paket 1 (a), keine Migration)
 - Der Kalender hat keine eigene Seite mehr: `/?kalender=1&von=…&tag=…` zeigt `KalenderView` anstelle von Heute (`app/page.tsx`), Tab „Heute“ bleibt aktiv. Alle Einstiege (Datum, Kalender-Symbol, Training, Zyklus, Tagebuch) zeigen dorthin; `/kalender` leitet nur um.
 - Nicht auf dem iPhone geprüft.
+## Fokusansicht Kraft: Reste (18.12., keine Migration)
+- `LiveEinheit.tsx`: Wischen (links/rechts, > 70 px) auf der Übung oder Tipp auf den Titel öffnet die Einheitsliste (`Anordnen`). Rückgängig-Streifen jetzt auch nach „Satz abgehakt“ (5 s, nimmt Satz und Pause zurück). Pausenkarte ersetzt durch schmales Pausenband mit −15/+15 über dem Tastenblock (`oben` in `Tastenblock.tsx`), ohne Block fest unten (`.kraft-stapel`).
+- Migration `20261215090000_planned_sessions_mehrfach`: lief am 11.12. im Workflow „Supabase-Migrationen ausführen“ (Lauf zu PR 294), erfolgreich. Zweite Einheit je Sportart und Tag ist damit möglich.
+- Nicht gebaut: Übung tauschen in der Liste, Karate-Abhaken in der Fokusansicht. Nicht auf dem iPhone geprüft. Referenzbild Training im Design-Test muss erneuert werden.
 
 ## Training: Übersicht und Fokusansicht (18.12., Pakete 2 und 3, keine neue Migration)
 - Übersicht: Heute-Karte, Woche, Zuletzt, dann drei Zeilen (Plan und Vorlagen, Übungen, Auswertung). Reiter-Auswahl, Aktionszeilen und Sportart-Kacheln sind weg; die Kacheln stehen jetzt am Ende der Auswertung (`?t=auswertung`, mit „‹ Training“). Mehrere Einheiten je Tag: Migration `20261215090000_planned_sessions_mehrfach` lag schon im Repo (AUFGABEN.md).
