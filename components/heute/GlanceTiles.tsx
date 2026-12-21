@@ -15,7 +15,7 @@ const ICON = {
 // „Auf einen Blick“ (nach Sonar): Kacheln mit Symbol, Name, Zahl und einem Wort zur Einordnung.
 // HRV und Ruhepuls gegen deinen Bereich, Schlafbedarf für heute Nacht. Der Zyklus steht als Ring in der Ringreihe.
 // Liegt ein Wert seit Tagen außerhalb, steht das Wort in Amber, ab 5 Tagen Ruhepuls der Hinweis auf ärztliche Abklärung.
-export default function GlanceTiles({ day, data, showGarmin }: { day: string; data: Data; showGarmin: boolean }) {
+export default function GlanceTiles({ day, data, showGarmin, kompakt = false }: { day: string; data: Data; showGarmin: boolean; kompakt?: boolean }) {
   const tiles: Tile[] = [];
   const rows = showGarmin ? vitalRows(day, data).filter((r) => r.key === "hrv" || r.key === "ruhepuls") : [];
   const streaks = showGarmin ? offStreaks(day, data) : [];
@@ -29,7 +29,7 @@ export default function GlanceTiles({ day, data, showGarmin }: { day: string; da
   }
 
   const need = sleepNeed(day, data.daily, data.acts);
-  tiles.push({ key: "schlafbedarf", label: "Schlafbedarf", value: hm(need.hours), word: "heute Nacht", href: `/wert/schlaf?tag=${day}`, icon: ICON.mond });
+  if (!kompakt) tiles.push({ key: "schlafbedarf", label: "Schlafbedarf", value: hm(need.hours), word: "heute Nacht", href: `/wert/schlaf?tag=${day}`, icon: ICON.mond });
 
   const count = countInRange(rows.map((r) => ({ value: r.value, range: r.base.active })));
   const longHigh = streaks.some((s) => s.key === "ruhepuls" && s.days >= 5);

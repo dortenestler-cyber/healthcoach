@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRefresh, useToday } from "@/lib/refresh";
 import { supabase } from "@/lib/supabase";
 import DayHead from "@/components/heute/DayHead";
+import ZyklusStart from "@/components/zyklus/ZyklusStart";
 import HeuteKacheln from "@/components/heute/HeuteKacheln";
 import DaySentence from "@/components/heute/DaySentence";
 import Tagesempfehlung from "@/components/heute/Tagesempfehlung";
@@ -75,16 +76,18 @@ export default function HeuteView() {
   const nowMinute = isToday ? now.getHours() * 60 + now.getMinutes() : 24 * 60 - 1;
 
   // Auf dem iPhone untereinander wie bisher, am Computer links „Auf einen Blick“ und Aktivitäten, rechts „Heute steht an“
-  const glance = data && rule ? <GlanceTiles day={day} data={data} showGarmin={feat.garmin} /> : null;
+  const zStart = feat.zyklus; // Zyklus ist die Startseite: weniger Ringe und Kacheln
+  const glance = data && rule ? <GlanceTiles day={day} data={data} showGarmin={feat.garmin} kompakt={zStart} /> : null;
   const agenda = isToday ? <TodayAgenda day={day} data={data} rule={rule} showPlan={feat.tagesplan} /> : null;
   const question = isToday && data && feat.garmin ? <ActivityQuestion acts={data.acts} onSaved={loadData} /> : null;
-  const recent = data && feat.garmin ? <RecentActivities day={day} data={data} /> : null;
+  const recent = data && feat.garmin && !zStart ? <RecentActivities day={day} data={data} /> : null;
 
   return (
     <PullToRefresh onRefresh={refresh} busy={gsync.busy}>
       <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} />
       {!data && !error && <section className="card kachel-platzhalter" aria-busy="true" aria-label="Dein Tag lädt" />}
-      {data && rule && <HeuteKacheln day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} />}
+      {data && rule && zStart && <ZyklusStart day={day} data={data} rule={rule} />}
+      {data && rule && <HeuteKacheln nur={zStart ? ["readiness", "schlaf", "belastung", "energie"] : undefined} day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} />}
       {error && <p className="alert" role="alert">{error}</p>}
       {gsync.error && <p className="alert" role="alert">{gsync.error}</p>}
       {isToday && !gsync.error && gsync.morningFailed && gsync.morning && (

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PhasenBand from "@/components/zyklus/PhasenBand";
 
 export type HeadTone = "heute" | "zyklus" | "training" | "gesundheit";
 
@@ -38,6 +39,7 @@ export default function PageHead({ title, sub, gear = true, tone, kalender }: { 
           </div>
         )}
       </div>
+      {(tone === "training" || tone === "gesundheit") && <PhasenBand />}
     </header>
   );
 }
