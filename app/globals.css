@@ -4288,3 +4288,4 @@ body:has(.fokus) .tabbar, body:has(.fokus) .coach-fab, body:has(.fokus) .sidenav
 .phasenband i { width: 8px; height: 8px; border-radius: 50%; background: var(--cycle); }
 .cyc4-symptom { fill: var(--warn); }
 .zyklus-start-sym { color: var(--warn); }
+.phasenband-tipp { margin: var(--sp-2) 0 0; color: var(--cycle-fg); font-size: 13px; }

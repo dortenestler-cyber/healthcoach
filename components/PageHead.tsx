@@ -39,7 +39,7 @@ export default function PageHead({ title, sub, gear = true, tone, kalender }: { 
           </div>
         )}
       </div>
-      {(tone === "training" || tone === "gesundheit") && <PhasenBand />}
+      {(tone === "training" || tone === "gesundheit") && <PhasenBand vorschlag={tone === "training"} />}
     </header>
   );
 }
