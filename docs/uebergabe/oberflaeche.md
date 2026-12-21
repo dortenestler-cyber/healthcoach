@@ -3,7 +3,7 @@ Belegt: frei
 
 ## Zyklus als Start (21.12., keine Migration)
 - Mit eingeschaltetem Zyklus ist die Startseite der Zyklus: Reiter „Heute“ heißt „Zyklus“ (`useTabs` in `TabBar.tsx`), der eigene Zyklus-Reiter entfällt, `/zyklus` bleibt als Detail („Zyklus im Detail ›“) und zählt zum selben Reiter (`startAktiv`). `ZyklusStart.tsx`: Ring, Satz zur Phase, nächste Periode. Darunter vier Kacheln (Readiness, Schlaf, Belastung, Energie), „Auf einen Blick“ nur HRV und Ruhepuls, keine Letzten Aktivitäten. `PhasenBand.tsx` im `PageHead` von Training und Gesundheit. Mockup: Projektordner `zyklus-fokus/`.
-- Nicht gebaut: Vergleich der Werte mit denselben Zyklustagen früherer Zyklen, Trainingsvorschlag mit Phase im Band, Perimenopause-Symptome im Ring. Nicht auf dem iPhone geprüft; Referenzbilder (Design-Test) müssen erneuert werden.
+- Nicht gebaut: Vergleich der Werte mit denselben Zyklustagen früherer Zyklen, Trainingsvorschlag mit Phase im Band, Perimenopause-Symptome im Ring. Nicht auf dem iPhone geprüft; Referenzbilder (Design-Test) sind erneuert (21.12., Workflow-Lauf zu PR 323).
 
 ## Kalender in Heute (18.12., Paket 1 (a), keine Migration)
 - Der Kalender hat keine eigene Seite mehr: `/?kalender=1&von=…&tag=…` zeigt `KalenderView` anstelle von Heute (`app/page.tsx`), Tab „Heute“ bleibt aktiv. Alle Einstiege (Datum, Kalender-Symbol, Training, Zyklus, Tagebuch) zeigen dorthin; `/kalender` leitet nur um.
