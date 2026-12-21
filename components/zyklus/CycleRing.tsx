@@ -39,7 +39,7 @@ const plus = (iso: string, n: number) => {
 
 // Zyklus-Ring: vier Phasenbögen mit Lücken, heute als Punkt, Zyklustag groß in der Mitte. Nie ohne Zahl und Wort.
 // Überfahren oder Antippen eines Bogens zeigt in der Mitte die Phase mit Datum (Sammelliste Punkt 3).
-export default function CycleRing({ cycleDay, length, phase, size = 240, start, today, ovDay }: { cycleDay: number | null; length: number; phase: Phase4 | null; size?: number; start?: string | null; today?: string; ovDay?: number | null }) {
+export default function CycleRing({ cycleDay, length, phase, size = 240, start, today, ovDay, markiert = [] }: { cycleDay: number | null; length: number; phase: Phase4 | null; size?: number; start?: string | null; today?: string; ovDay?: number | null; markiert?: number[] }) {
   const [sel, setSel] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
   const r = 100;
@@ -111,6 +111,10 @@ export default function CycleRing({ cycleDay, length, phase, size = 240, start, 
               );
             })}
         </g>
+        {markiert.map((t) => {
+          const w = ((t - 0.5) / length) * 2 * Math.PI - Math.PI / 2;
+          return <circle key={"sym" + t} cx={130 + (r + 20) * Math.cos(w)} cy={130 + (r + 20) * Math.sin(w)} r={2.6} className="cyc4-symptom" />;
+        })}
         {dot !== null && (
           <g>
             <circle cx={130 + r * Math.cos(angle)} cy={130 + r * Math.sin(angle)} r={15} className="cyc4-dot-ring" />

@@ -4286,3 +4286,5 @@ body:has(.fokus) .tabbar, body:has(.fokus) .coach-fab, body:has(.fokus) .sidenav
 .zyklus-start-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 600; text-decoration: none; }
 .phasenband { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; margin-top: var(--sp-2); border-radius: var(--radius-pill); background: var(--cycle-bg); border: 1px solid var(--cycle); color: var(--cycle-fg); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; text-decoration: none; }
 .phasenband i { width: 8px; height: 8px; border-radius: 50%; background: var(--cycle); }
+.cyc4-symptom { fill: var(--warn); }
+.zyklus-start-sym { color: var(--warn); }
