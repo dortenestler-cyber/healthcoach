@@ -4288,4 +4288,28 @@ body:has(.fokus) .tabbar, body:has(.fokus) .coach-fab, body:has(.fokus) .sidenav
 .phasenband i { width: 8px; height: 8px; border-radius: 50%; background: var(--cycle); }
 .cyc4-symptom { fill: var(--warn); }
 .zyklus-start-sym { color: var(--warn); }
-.phasenband-tipp { margin: var(--sp-2) 0 0; color: var(--cycle-fg); font-size: 13px; }
+.cyc4-track { stroke: var(--fill); }
+.cycle-ring-start .cyc4-dot-ring { fill: none; stroke: none; }
+.cycle-ring-start .cyc4-dot { fill: var(--text); }
+.cycle-ring-start .cycle-ring-tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.cycle-ring-start .cycle-ring-zahl { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cycle-ring-start .cycle-ring-wort { font-size: 14px; font-weight: 600; }
+.ring-in-readiness { stroke: var(--recovery); }
+.ring-in-schlaf { stroke: var(--sleep); }
+.ring-in-belastung { stroke: var(--training); }
+.ring-in-energie { stroke: var(--energy); }
+.werte-reihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); margin: var(--sp-3) 0; }
+.werte-kachel { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 72px; justify-content: center; padding: 10px 4px; border-radius: var(--radius-tile); background: var(--card-2); text-decoration: none; color: var(--text); }
+.werte-kachel b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.werte-kachel small { font-size: 12px; color: var(--muted); }
+.werte-kachel[data-ton="recovery"] b { color: var(--recovery); }
+.werte-kachel[data-ton="training"] b { color: var(--training); }
+.werte-kachel[data-ton="energy"] b { color: var(--energy); }
+.zeilen-karte .zeile { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-top: 1px solid var(--line-soft); color: var(--text); text-decoration: none; gap: var(--sp-2); }
+.zeilen-karte .zeile:first-child { border-top: 0; }
+.zeilen-karte .zeile b { font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.pille-zyklus { font-size: 12px; font-weight: 600; border-radius: var(--radius-pill); padding: 3px 10px; background: var(--cycle-bg); color: var(--cycle-fg); }
+.train-vorschlag-kopf, .kicker-zyklus { color: var(--cycle-fg); }
+.symptom-balken { position: relative; height: 8px; border-radius: 4px; background: var(--fill); margin: var(--sp-2) 0; }
+.symptom-balken i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--warn); }
+.phasenband { display: flex; width: 100%; margin: 0 0 var(--sp-3); }

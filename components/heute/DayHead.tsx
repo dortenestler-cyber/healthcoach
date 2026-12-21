@@ -20,7 +20,7 @@ export function syncState(lastSync: number, failed: boolean, now: number): { lev
   return { level: "veraltet", text: stand + ", älter als 1 Stunde" };
 }
 
-export default function DayHead({ day, today, lastSync, failed = false, onDay, onRefresh, busy = false }: { day: string; today: string; lastSync: number; failed?: boolean; onDay: (d: string) => void; onRefresh?: () => void; busy?: boolean }) {
+export default function DayHead({ day, today, lastSync, failed = false, onDay, onRefresh, busy = false, tone = "heute" }: { day: string; today: string; lastSync: number; failed?: boolean; onDay: (d: string) => void; onRefresh?: () => void; busy?: boolean; tone?: "heute" | "zyklus" }) {
   const [now, setNow] = useState(() => Date.now());
   const tablet = useTablet();
   // Am Computer: ← → wechselt den Tag (nicht in Eingabefeldern)
@@ -45,7 +45,7 @@ export default function DayHead({ day, today, lastSync, failed = false, onDay, o
 
   return (
     <header className={"page-head day-head"}>
-      <div className="page-glow" data-tone="heute" aria-hidden="true" />
+      <div className="page-glow" data-tone={tone} aria-hidden="true" />
       <div className="page-head-row">
         <div className="page-head-text">
           <h1 className="sr-only">{title}</h1>

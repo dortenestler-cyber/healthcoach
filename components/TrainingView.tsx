@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRefresh } from "@/lib/refresh";
 import { useCallback, useEffect, useState } from "react";
 import TwoCol from "@/components/ui/TwoCol";
+import TrainingPhase from "@/components/zyklus/TrainingPhase";
 import PageHead from "@/components/PageHead";
 import { useFeatures } from "@/lib/prefs";
 import TargetSection from "@/components/training/TargetSection";
@@ -103,6 +104,7 @@ export default function TrainingView({ initial }: { initial: string }) {
       {error && <p className="alert" role="alert">{error}</p>}
       {tab === "uebersicht" && (
         <>
+          <TrainingPhase data={data} />
           <HeuteKarte onEintragen={() => setTag(isoDay())} />
           <CalendarSection data={data} kompakt woche onTag={setTag} />
           <AlleAktivitaeten kurz />

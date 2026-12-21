@@ -1,7 +1,7 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
-## Zyklus als Start (21.12., keine Migration)
+## Zyklus als Start (21.12., keine Migration, Referenzbilder erneuert; 22.12. nach Mockup überarbeitet: Ring mit inneren Bögen, Werte-Reihe, Phasen-Kasten, Liste HRV/Ruhepuls/nächste Periode, Training mit Vorschlag und Belastung der Woche gegen Phase, Gesundheit mit Symptom-Balken. Heute-Karten Getränke und „Heute steht an“ entfallen mit Zyklus, Getränke über /getraenke)
 - Mit eingeschaltetem Zyklus ist die Startseite der Zyklus: Reiter „Heute“ heißt „Zyklus“ (`useTabs` in `TabBar.tsx`), der eigene Zyklus-Reiter entfällt, `/zyklus` bleibt als Detail („Zyklus im Detail ›“) und zählt zum selben Reiter (`startAktiv`). `ZyklusStart.tsx`: Ring, Satz zur Phase, nächste Periode. Darunter vier Kacheln (Readiness, Schlaf, Belastung, Energie), „Auf einen Blick“ nur HRV und Ruhepuls, keine Letzten Aktivitäten. `PhasenBand.tsx` im `PageHead` von Training und Gesundheit. Mockup: Projektordner `zyklus-fokus/`.
 - Zweiter Schritt (21.12.): HRV und Ruhepuls auf der Startseite zeigen „höher/niedriger als/wie sonst an Tag n“ (`lib/zyklusVergleich.ts`, ab 2 früheren Zyklen); Punkte am Ring für Tage mit häufigen Symptomen (Stärke ab 2 in der Hälfte der Zyklen, ab 2 Zyklen, nur mit Hitzewallungen-Funktion). Training: unter dem Band steht der Phasenvorschlag aus `PHASES` (Art, Anstrengung). Nicht auf dem iPhone geprüft.
 

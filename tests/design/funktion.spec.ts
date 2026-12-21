@@ -7,7 +7,7 @@ import { Db } from "./db";
 test("Getränk eintragen und rückgängig machen", async ({ page }) => {
   const db = new Db();
   await vorbereiten(page, db);
-  await page.goto("/");
+  await page.goto("/getraenke");
   await page.locator(".tabbar").waitFor();
 
   await page.getByRole("button", { name: /250 ml\s*Glas/ }).click();

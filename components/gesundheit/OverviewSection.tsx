@@ -41,7 +41,7 @@ const mal = (n: number) => (n === 1 ? "1 Tag" : `${n} Tage`);
 // Gesundheit › Überblick: Coach-Hinweis, Einnahmen heute (Mini-Rosette), Zeitstrahl über alle Themen, Körperkarte und Krankheit nur
 // wenn gerade etwas ist, was dir guttut als Zeilen, Dein Monat, Muster und die Wege zu den Unterseiten.
 // Muster mit Zyklusbezug stehen auf der Seite Zyklus.
-export default function OverviewSection() {
+export default function OverviewSection({ kompakt = false }: { kompakt?: boolean }) {
   const feat = useFeatures();
   const [data, setData] = useState<Data | null>(() => peekInsightData());
   const [extra, setExtra] = useState<MusterExtra | null>(null);
@@ -196,7 +196,7 @@ export default function OverviewSection() {
     <>
       {error && <p className="alert" role="alert">{error}</p>}
 
-      {spuren.length > 0 && (
+      {!kompakt && spuren.length > 0 && (
         <>
           <h2 className="gz-titel">Dein Körper über die Zeit</h2>
           <SpanSwitch value={span} onChange={(z) => { setSpan(z); setWahl(null); }} options={SPANNEN} />
@@ -215,7 +215,7 @@ export default function OverviewSection() {
         </>
       )}
 
-      {illness && (
+      {!kompakt && illness && (
         <section className="card">
           <div className="settings-card">
             <Row label={ILLNESSES.find((x) => x.key === illness.kind)?.label ?? illness.label} note={`Krank seit ${kurzTag(illness.started_on)}`} href="/gesundheit?t=krankverl" />
@@ -223,9 +223,9 @@ export default function OverviewSection() {
         </section>
       )}
 
-      <KoerperKarte stellen={stellen} />
+      {!kompakt && <KoerperKarte stellen={stellen} />}
 
-      {abschnitte.zeile}
+      {!kompakt && abschnitte.zeile}
 
       {abschnitte.zeigt("guttut") && (ready.length > 0 || waiting.length > 0) && (
       <section className="card">
@@ -260,13 +260,13 @@ export default function OverviewSection() {
       </section>
       )}
 
-      {abschnitte.zeigt("monat") && data && (() => {
+      {!kompakt && abschnitte.zeigt("monat") && data && (() => {
         // Dein Monat (Konzept Bündeln, Baustein 6): nur was sich deutlich verändert hat, je ein Satz mit Link
         const dm = deinMonat(data, today, (k) => habits.find((h) => h.key === k)?.label ?? k);
         return <DeinMonatKarte today={today} monat={dm.monat} vormonat={dm.vormonat} zeilen={dm.zeilen} />;
       })()}
 
-      {abschnitte.zeigt("muster") && (more.length > 0 || signsShown) && (
+      {!kompakt && abschnitte.zeigt("muster") && (more.length > 0 || signsShown) && (
         <section className="card">
           <span className="eyebrow">Weitere Muster</span>
           {signsShown && (

@@ -30,6 +30,7 @@ export function PhaseIcon({ phase, size = 18 }: { phase: Phase4; size?: number }
   return <svg {...common}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>;
 }
 
+const PHASEWORT: Record<Phase4, string> = { menstruation: "Menstruation", follikel: "Follikelphase", eisprung: "Eisprung", luteal: "Lutealphase" };
 const fmtDay = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "short" });
 const plus = (iso: string, n: number) => {
   const d = new Date(iso + "T12:00:00");
@@ -39,7 +40,7 @@ const plus = (iso: string, n: number) => {
 
 // Zyklus-Ring: vier Phasenbögen mit Lücken, heute als Punkt, Zyklustag groß in der Mitte. Nie ohne Zahl und Wort.
 // Überfahren oder Antippen eines Bogens zeigt in der Mitte die Phase mit Datum (Sammelliste Punkt 3).
-export default function CycleRing({ cycleDay, length, phase, size = 240, start, today, ovDay, markiert = [] }: { cycleDay: number | null; length: number; phase: Phase4 | null; size?: number; start?: string | null; today?: string; ovDay?: number | null; markiert?: number[] }) {
+export default function CycleRing({ cycleDay, length, phase, size = 240, start, today, ovDay, markiert = [], innen, gross = false }: { cycleDay: number | null; length: number; phase: Phase4 | null; size?: number; start?: string | null; today?: string; ovDay?: number | null; markiert?: number[]; innen?: { wert: number; klasse: string }[]; gross?: boolean }) {
   const [sel, setSel] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
   const r = 100;
@@ -63,9 +64,10 @@ export default function CycleRing({ cycleDay, length, phase, size = 240, start, 
   const label = cycleDay === null ? "Zyklustag unbekannt" : `Zyklustag ${cycleDay} von etwa ${length}${phase ? ", " + PHASE4_LABEL[phase] + " (geschätzt)" : ""}`;
 
   return (
-    <div className="cycle-ring" style={{ width: size, height: size }}>
+    <div className={"cycle-ring" + (gross ? " cycle-ring-start" : "")} style={{ width: size, height: size }}>
       <svg className="cb" width={size} height={size} viewBox="0 0 260 260" role="img" aria-label={label}>
         <g transform="rotate(-90 130 130)" fill="none">
+          {gross && <circle cx={130} cy={130} r={r} strokeWidth={SW} className="cyc4-track" />}
           {arcs.map((a, i) => {
             const len = Math.max(0.5, (a.to - a.from + 1) * per - SW - GAP);
             const off = (a.from - 1) * per + (SW + GAP) / 2;
@@ -111,6 +113,16 @@ export default function CycleRing({ cycleDay, length, phase, size = 240, start, 
               );
             })}
         </g>
+        {innen && (
+          <g transform="rotate(-90 130 130)" fill="none">
+            {innen.map((a, i) => {
+              const ri = 80 - i * 11;
+              const u = 2 * Math.PI * ri;
+              const w = Math.max(0.02, Math.min(1, a.wert));
+              return <circle key={i} cx={130} cy={130} r={ri} strokeWidth={5} strokeLinecap="round" className={a.klasse} style={{ strokeDasharray: `${u * w} ${u}` }} />;
+            })}
+          </g>
+        )}
         {markiert.map((t) => {
           const w = ((t - 0.5) / length) * 2 * Math.PI - Math.PI / 2;
           return <circle key={"sym" + t} cx={130 + (r + 20) * Math.cos(w)} cy={130 + (r + 20) * Math.sin(w)} r={2.6} className="cyc4-symptom" />;
@@ -131,9 +143,17 @@ export default function CycleRing({ cycleDay, length, phase, size = 240, start, 
         </button>
       ) : (
         <div className="cycle-ring-center">
+          {gross ? (
+            <>
+              <span className="cycle-ring-tag">Tag</span>
+              <span className="cycle-ring-zahl">{cycleDay === null ? "–" : cycleDay}</span>
+              {phase && <span className={`cycle-ring-wort cyc4-text-${phase}`}>{PHASEWORT[phase]}</span>}
+            </>
+          ) : (<>
           {phase && <span className={`cyc4-text-${phase}`}><PhaseIcon phase={phase} size={24} /></span>}
           <span className="cycle-ring-day">{cycleDay === null ? "–" : `Tag ${cycleDay}`}</span>
           <span className="meta">von etwa {length}</span>
+          </>)}
         </div>
       )}
     </div>
