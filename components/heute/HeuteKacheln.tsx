@@ -37,8 +37,9 @@ function Linie({ werte, breite = W, hoehe = H }: { werte: (number | null)[]; bre
   );
 }
 
-export default function HeuteKacheln({ day, data, rule, nowMinute, showLoad, showGarmin, showCycle }: { day: string; data: Data; rule: DayRule; nowMinute: number; showLoad: boolean; showGarmin: boolean; showCycle: boolean }) {
-  const items = ringItems(day, data, rule, nowMinute, { showLoad, showGarmin, showCycle });
+export default function HeuteKacheln({ day, data, rule, nowMinute, showLoad, showGarmin, showCycle, nur }: { day: string; data: Data; rule: DayRule; nowMinute: number; showLoad: boolean; showGarmin: boolean; showCycle: boolean; nur?: string[] }) {
+  const alle = ringItems(day, data, rule, nowMinute, { showLoad, showGarmin, showCycle });
+  const items = nur ? alle.filter((i) => nur.includes(i.key)) : alle;
   const main = items.find((i) => i.key === "readiness");
   const intens = items.find((i) => i.key === "intensitaet");
   const rest = items.filter((i) => i.key !== "readiness" && i.key !== "intensitaet");

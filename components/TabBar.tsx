@@ -17,10 +17,16 @@ export const tabs = [
 ];
 
 // Zyklus nur, wenn er eingerichtet ist (Funktionen)
+// Mit Zyklus ist die Startseite der Zyklus: der Reiter „Heute“ heißt dann „Zyklus“, der eigene Reiter entfällt.
 export function useTabs() {
   const feat = useFeatures();
-  return tabs.filter((t) => t.href !== "/zyklus" || feat.zyklus);
+  const zyklus = tabs.find((t) => t.href === "/zyklus")!;
+  if (!feat.zyklus) return tabs.filter((t) => t.href !== "/zyklus");
+  return tabs.filter((t) => t.href !== "/zyklus").map((t) => (t.href === "/" ? { ...t, label: zyklus.label, icon: zyklus.icon } : t));
 }
+
+// Start und Zyklus-Seiten gehören zum selben Reiter
+export const startAktiv = (pathname: string) => pathname === "/" || pathname.startsWith("/zyklus") || pathname.startsWith("/heute");
 
 export default function TabBar() {
   const pathname = usePathname();
@@ -31,7 +37,7 @@ export default function TabBar() {
     <nav className="tabbar" aria-label="Hauptnavigation">
       <div className="tabbar-inner">
         {shown.map((t, idx) => {
-          const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
+          const active = t.href === "/" ? startAktiv(pathname) : pathname.startsWith(t.href);
           return (
             <Fragment key={t.href}>
             {idx === mitte && <PlusFaecher />}

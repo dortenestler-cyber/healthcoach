@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { clearPin } from "@/lib/pin";
-import { useTabs } from "@/components/TabBar";
+import { startAktiv, useTabs } from "@/components/TabBar";
 import { useHealthBadge } from "@/lib/navBadges";
 import { fmtAmount } from "@/lib/drinks";
 import { useDrinkBadge } from "@/lib/useDrinks";
@@ -76,7 +76,7 @@ export default function SideNav() {
         <span className="sidenav-label">Health Coach</span>
       </Link>
       {tabs.map((t) => {
-        const active = t.href === "/" ? pathname === "/" || pathname.startsWith("/heute") : pathname.startsWith(t.href);
+        const active = t.href === "/" ? startAktiv(pathname) : pathname.startsWith(t.href);
         return (
           <Link key={t.href} href={t.href} className="sidenav-item" aria-current={active ? "page" : undefined} title={t.label}>
             <span className="nav-icon">
