@@ -13,6 +13,7 @@ export default function PageHead({ title, sub, gear = true, tone, kalender }: { 
   return (
     <header className="page-head">
       {tone && <div className="page-glow" data-tone={tone} aria-hidden="true" />}
+      {(tone === "training" || tone === "gesundheit") && <PhasenBand />}
       <div className="page-head-row">
         <div className="page-head-text">
           {sub && <span className="page-sub">{sub}</span>}
@@ -39,7 +40,6 @@ export default function PageHead({ title, sub, gear = true, tone, kalender }: { 
           </div>
         )}
       </div>
-      {(tone === "training" || tone === "gesundheit") && <PhasenBand vorschlag={tone === "training"} />}
     </header>
   );
 }

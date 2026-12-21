@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRefresh, useToday } from "@/lib/refresh";
 import { supabase } from "@/lib/supabase";
 import DayHead from "@/components/heute/DayHead";
-import ZyklusStart from "@/components/zyklus/ZyklusStart";
+import { ZyklusRing, ZyklusListe } from "@/components/zyklus/ZyklusStart";
+import { PHASES } from "@/lib/cycle";
 import HeuteKacheln from "@/components/heute/HeuteKacheln";
 import DaySentence from "@/components/heute/DaySentence";
 import Tagesempfehlung from "@/components/heute/Tagesempfehlung";
@@ -77,17 +78,17 @@ export default function HeuteView() {
 
   // Auf dem iPhone untereinander wie bisher, am Computer links „Auf einen Blick“ und Aktivitäten, rechts „Heute steht an“
   const zStart = feat.zyklus; // Zyklus ist die Startseite: weniger Ringe und Kacheln
-  const glance = data && rule ? <GlanceTiles day={day} data={data} showGarmin={feat.garmin} kompakt={zStart} zyklusTag={zStart && rule ? rule.cycle.cycleDay : null} /> : null;
+  const glance = data && rule ? <GlanceTiles day={day} data={data} showGarmin={feat.garmin} /> : null;
   const agenda = isToday ? <TodayAgenda day={day} data={data} rule={rule} showPlan={feat.tagesplan} /> : null;
   const question = isToday && data && feat.garmin ? <ActivityQuestion acts={data.acts} onSaved={loadData} /> : null;
-  const recent = data && feat.garmin && !zStart ? <RecentActivities day={day} data={data} /> : null;
+  const recent = data && feat.garmin ? <RecentActivities day={day} data={data} /> : null;
 
   return (
     <PullToRefresh onRefresh={refresh} busy={gsync.busy}>
-      <DayHead day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} />
+      <DayHead tone={feat.zyklus ? "zyklus" : "heute"} day={day} today={today} lastSync={gsync.lastSync} failed={!!gsync.error || gsync.morningFailed} onDay={setDay} onRefresh={refresh} busy={gsync.busy} />
       {!data && !error && <section className="card kachel-platzhalter" aria-busy="true" aria-label="Dein Tag lädt" />}
-      {data && rule && zStart && <ZyklusStart day={day} data={data} rule={rule} />}
-      {data && rule && <HeuteKacheln nur={zStart ? ["readiness", "schlaf", "belastung", "energie"] : undefined} day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} />}
+      {data && rule && zStart && <ZyklusRing day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} />}
+      {data && rule && !zStart && <HeuteKacheln day={day} data={data} rule={rule} nowMinute={nowMinute} showLoad={feat.tagesziel} showGarmin={feat.garmin} showCycle={feat.zyklus} />}
       {error && <p className="alert" role="alert">{error}</p>}
       {gsync.error && <p className="alert" role="alert">{gsync.error}</p>}
       {isToday && !gsync.error && gsync.morningFailed && gsync.morning && (
@@ -97,18 +98,23 @@ export default function HeuteView() {
       )}
 
       {/* Karten erst zeigen, wenn die Kacheln bereit sind, sonst springt das Layout */}
-      {isToday && (data || error) && <HeuteDrinkCard day={day} />}
+      {isToday && !zStart && (data || error) && <HeuteDrinkCard day={day} />}
       {isToday && (data || error) && <HinweisKarte />}
 
 
       {data && rule && (() => {
         const satz = <DaySentence focus={focus} day={day} data={data} rule={rule} nowMinute={nowMinute} isToday={isToday} showLoad={feat.tagesziel} />;
         // Heute schreibt der Coach die Empfehlung; bei Warnzeichen und an anderen Tagen bleibt der Satz nach festen Regeln
-        return isToday && rule.level !== "warnzeichen" ? <Tagesempfehlung tag={day} ersatz={satz} /> : satz;
+        return isToday && rule.level !== "warnzeichen" ? <Tagesempfehlung tag={day} ersatz={satz} kicker={zStart && rule.cycle.phase ? `Heute in ${PHASES[rule.cycle.phase].inPhase}` : undefined} /> : satz;
       })()}
       {isToday && data && <SignHintCard data={data} today={day} onSaved={loadData} />}
 
-      {twoCols ? (
+      {zStart && data && rule && <ZyklusListe day={day} data={data} rule={rule} showGarmin={feat.garmin} />}
+      {zStart ? (
+        <>
+          {question}
+        </>
+      ) : twoCols ? (
         <TwoCol
           left={
             <>

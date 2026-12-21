@@ -15,13 +15,13 @@ Form, genau so:
 - Danach 2 bis 3 Zeilen, jede beginnt mit „- “: eine konkrete Anpassung für heute, zum Beispiel Training (Sportart, Härte, bei Verletzung der Ersatz), Belastungsziel, Pausen, Abend und Schlaf; an Karate-Tagen, was ich üben soll. Hinter jede Anpassung in Klammern den Wert, auf dem sie beruht.
 Nur was zu meinen Daten von heute passt. Keine Einleitung, keine allgemeinen Ratschläge, keine Hinweise auf die App.`;
 
-export default function Tagesempfehlung({ tag, ersatz }: { tag: string; ersatz: ReactNode }) {
+export default function Tagesempfehlung({ tag, ersatz, kicker = "Für heute" }: { tag: string; ersatz: ReactNode; kicker?: string }) {
   const { text, laedt, fehler, coachAn, neu } = useBriefing("tag", tag, frage(tag));
   if (!coachAn || (fehler && !text)) return <>{ersatz}</>;
   return (
     <section className="explain coach-brief" data-tone="recovery" aria-label="Für heute" aria-busy={laedt}>
       <div className="coach-brief-kopf">
-        <span className="eyebrow">Für heute</span>
+        <span className="eyebrow">{kicker}</span>
         <button type="button" className="icon-btn" aria-label="Empfehlung neu schreiben" disabled={laedt} onClick={neu}>↻</button>
       </div>
       {text ? <CoachText text={text} /> : <p className="meta">{laedt ? "Coach schreibt …" : ""}</p>}

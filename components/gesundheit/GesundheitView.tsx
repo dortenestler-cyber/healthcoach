@@ -11,6 +11,7 @@ import IllnessSection from "@/components/gesundheit/IllnessSection";
 import InjurySection from "@/components/gesundheit/InjurySection";
 import BodySection from "@/components/gesundheit/BodySection";
 import HinweisUrsache from "@/components/gesundheit/HinweisUrsache";
+import SymptomKarte from "@/components/zyklus/SymptomKarte";
 import OverviewSection from "@/components/gesundheit/OverviewSection";
 import KrankUebersicht from "@/components/gesundheit/KrankUebersicht";
 import KoerperUebersicht from "@/components/gesundheit/KoerperUebersicht";
@@ -46,7 +47,8 @@ export default function GesundheitView({ initial }: { initial: string }) {
       )}
       <PageHead title={shown === "ueberblick" ? "Gesundheit" : tabs.find(([k]) => k === shown)![1]} tone="gesundheit" kalender="gesundheit" />
       {shown === "ueberblick" && <HinweisUrsache />}
-      {shown === "ueberblick" && <OverviewSection />}
+      {shown === "ueberblick" && feat.zyklus && <SymptomKarte />}
+      {shown === "ueberblick" && <OverviewSection kompakt={feat.zyklus} />}
       {shown === "med" && <MedsSection />}
       {shown === "krankverl" && <KrankUebersicht />}
       {shown === "krankverl" && (
