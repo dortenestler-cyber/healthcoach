@@ -2,9 +2,11 @@ import Link from "next/link";
 import { countInRange, positionIn } from "@/lib/baseline";
 import { bereichSeit, bereichWort } from "@/lib/einordnung";
 import type { Data } from "@/lib/insights";
+import { gleicherZyklustag } from "@/lib/zyklusVergleich";
+import type { MetricKey } from "@/lib/garmin";
 import { hm, offStreaks, sleepNeed, vitalRows } from "@/lib/today";
 
-type Tile = { key: string; label: string; value: string; unit?: string; word: string; alert?: boolean; href: string; icon: string };
+type Tile = { key: string; label: string; value: string; unit?: string; word: string; zt?: string; alert?: boolean; href: string; icon: string };
 
 const ICON = {
   hrv: "M3 12h4l2-5 3 10 2-5h7",
@@ -15,7 +17,7 @@ const ICON = {
 // „Auf einen Blick“ (nach Sonar): Kacheln mit Symbol, Name, Zahl und einem Wort zur Einordnung.
 // HRV und Ruhepuls gegen deinen Bereich, Schlafbedarf für heute Nacht. Der Zyklus steht als Ring in der Ringreihe.
 // Liegt ein Wert seit Tagen außerhalb, steht das Wort in Amber, ab 5 Tagen Ruhepuls der Hinweis auf ärztliche Abklärung.
-export default function GlanceTiles({ day, data, showGarmin, kompakt = false }: { day: string; data: Data; showGarmin: boolean; kompakt?: boolean }) {
+export default function GlanceTiles({ day, data, showGarmin, kompakt = false, zyklusTag = null }: { day: string; data: Data; showGarmin: boolean; kompakt?: boolean; zyklusTag?: number | null }) {
   const tiles: Tile[] = [];
   const rows = showGarmin ? vitalRows(day, data).filter((r) => r.key === "hrv" || r.key === "ruhepuls") : [];
   const streaks = showGarmin ? offStreaks(day, data) : [];
@@ -25,7 +27,16 @@ export default function GlanceTiles({ day, data, showGarmin, kompakt = false }: 
     const pos = r.value !== null && r.base.active ? positionIn(r.value, r.base.active) : null;
     const word = st ? bereichSeit(st.side, st.days) : pos === null ? (r.value === null ? "kein Wert" : "Bereich ab 14 Tagen") : bereichWort(pos);
     const [num, ...unit] = r.value === null ? ["–"] : r.fmt(r.value).split(" ");
-    tiles.push({ key: r.key, label: r.key === "hrv" ? "HRV" : "Ruhepuls", value: num, unit: unit.join(" "), word, alert: !!st, href: r.href ?? `/wert/${r.key}`, icon: r.key === "hrv" ? ICON.hrv : ICON.puls });
+    // Derselbe Zyklustag früher: höher, niedriger oder wie sonst (Abstand gemessen an der Breite deines Bereichs)
+    let zt: string | undefined;
+    const vgl = zyklusTag !== null && r.value !== null ? gleicherZyklustag(r.key as MetricKey, day, zyklusTag, data) : null;
+    if (vgl && r.value !== null) {
+      const breite = r.base.active ? r.base.active.hi - r.base.active.lo : 0;
+      const d = r.value - vgl.mean;
+      const w = breite > 0 && Math.abs(d) < breite * 0.25 ? "wie" : d > 0 ? "höher als" : "niedriger als";
+      zt = `${w} sonst an Tag ${zyklusTag} (${r.fmt(vgl.mean)})`;
+    }
+    tiles.push({ zt, key: r.key, label: r.key === "hrv" ? "HRV" : "Ruhepuls", value: num, unit: unit.join(" "), word, alert: !!st, href: r.href ?? `/wert/${r.key}`, icon: r.key === "hrv" ? ICON.hrv : ICON.puls });
   }
 
   const need = sleepNeed(day, data.daily, data.acts);
@@ -59,6 +70,7 @@ export default function GlanceTiles({ day, data, showGarmin, kompakt = false }: 
                 {t.unit ? <small> {t.unit}</small> : null}
               </span>
               <span className={"today-tile-word" + (t.alert ? " is-alert" : "")}>{t.word}</span>
+              {t.zt && <span className="today-tile-word">{t.zt}</span>}
             </span>
           </Link>
         ))}

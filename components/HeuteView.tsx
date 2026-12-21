@@ -77,7 +77,7 @@ export default function HeuteView() {
 
   // Auf dem iPhone untereinander wie bisher, am Computer links „Auf einen Blick“ und Aktivitäten, rechts „Heute steht an“
   const zStart = feat.zyklus; // Zyklus ist die Startseite: weniger Ringe und Kacheln
-  const glance = data && rule ? <GlanceTiles day={day} data={data} showGarmin={feat.garmin} kompakt={zStart} /> : null;
+  const glance = data && rule ? <GlanceTiles day={day} data={data} showGarmin={feat.garmin} kompakt={zStart} zyklusTag={zStart && rule ? rule.cycle.cycleDay : null} /> : null;
   const agenda = isToday ? <TodayAgenda day={day} data={data} rule={rule} showPlan={feat.tagesplan} /> : null;
   const question = isToday && data && feat.garmin ? <ActivityQuestion acts={data.acts} onSaved={loadData} /> : null;
   const recent = data && feat.garmin && !zStart ? <RecentActivities day={day} data={data} /> : null;
