@@ -70,5 +70,8 @@ export function berechneWirkungen(data: Data, habits: Habit[], ziel: Ziel, from:
   push("regel", "Regel", "tropfen", eintraege.filter((d) => d.bleeding > 0).map((d) => d.day), eintraege.filter((d) => d.bleeding === 0).map((d) => d.day), 0);
   push("eisprung", "Eisprung", "zyklus", eintraege.filter((d) => (d.ovulation?.length ?? 0) > 0).map((d) => d.day), eintraege.filter((d) => !(d.ovulation?.length ?? 0)).map((d) => d.day), 0);
 
+  const beantwortet = data.diary.filter((d) => d.day >= from && d.day <= heute);
+  push("pms", "Prämenstruelle Symptome", "pms", beantwortet.filter((d) => habitAnswer(d, "pms", true) === true).map((d) => d.day), beantwortet.filter((d) => habitAnswer(d, "pms", true) === false).map((d) => d.day), 0);
+
   return out.sort((a, b) => b.prozent - a.prozent);
 }

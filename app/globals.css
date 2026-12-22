@@ -4395,13 +4395,13 @@ body:has(.fokus) .tabbar, body:has(.fokus) .coach-fab, body:has(.fokus) .sidenav
 .jr-kopieren:disabled { opacity: 0.4; cursor: default; }
 
 /* Einblicke nach Bevel: Kopfbild, Reiter, Auswirkung in Prozent */
-.eb-kopf { position: relative; overflow: hidden; margin: 0 calc(-1 * var(--sp-4)) var(--sp-4); padding: var(--sp-3) var(--sp-4) var(--sp-5); min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.eb-kopf { position: relative; overflow: hidden; margin: -32px -20px var(--sp-4); padding: 44px 20px var(--sp-6); min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .eb-bild { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .eb-kopf::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to bottom, transparent 30%, var(--bg, #1d2431) 100%); }
 .eb-kopf > :not(.eb-bild) { position: relative; z-index: 2; }
 .eb-text p { margin: var(--sp-2) 0 0; color: var(--text-2); }
 .eb-ueber { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: var(--fs-call); font-weight: 600; }
-.eb-reiter { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin: 0 0 var(--sp-5); }
+.eb-reiter { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin: 0 0 var(--sp-6); }
 .eb-reiter button { min-height: 52px; border: 0; border-radius: var(--radius-pill); background: var(--card); color: var(--muted); font: inherit; font-size: var(--fs-call); font-weight: 600; cursor: pointer; }
 .eb-reiter button[aria-pressed="true"] { background: var(--fill); color: var(--text); }
 .eb-achse { display: flex; justify-content: space-between; align-items: center; margin: 0 0 var(--sp-3); color: var(--muted); font-size: var(--fs-small); }
@@ -4422,6 +4422,6 @@ body:has(.fokus) .tabbar, body:has(.fokus) .coach-fab, body:has(.fokus) .sidenav
 .eb-links i { background: var(--cycle-fg); }
 .eb-rechts i { background: var(--recovery-fg); }
 .eb-punkt { width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
-.eb-vertrauen { margin: var(--sp-6) 0; padding-top: var(--sp-5); border-top: 1px solid var(--line-soft); }
+.eb-vertrauen { margin: var(--sp-6) 0 120px; padding-top: var(--sp-6); border-top: 1px solid var(--line-soft); }
 .eb-vertrauen h2 { margin: 0; font-size: var(--fs-title); font-weight: 600; }
 .eb-vertrauen p { margin: var(--sp-2) 0 0; color: var(--muted); }
