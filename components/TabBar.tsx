@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment } from "react";
 import { useHealthBadge } from "@/lib/navBadges";
 import PlusFaecher from "@/components/PlusFaecher";
 import { useFeatures } from "@/lib/prefs";
@@ -30,18 +29,15 @@ export const startAktiv = (pathname: string) => pathname === "/" || pathname.sta
 
 export default function TabBar() {
   const pathname = usePathname();
-  const shown = useTabs().filter((t) => t.href !== "/tagebuch" && t.href !== "/getraenke");
-  const mitte = shown.findIndex((t) => t.href === "/training") + 1;
+  const shown = useTabs().filter((t) => t.href !== "/getraenke");
   const health = useHealthBadge();
   return (
     <nav className="tabbar" aria-label="Hauptnavigation">
       <div className="tabbar-inner">
-        {shown.map((t, idx) => {
+        {shown.map((t) => {
           const active = t.href === "/" ? startAktiv(pathname) : pathname.startsWith(t.href);
           return (
-            <Fragment key={t.href}>
-            {idx === mitte && <PlusFaecher />}
-            <Link href={t.href} className="tab" aria-current={active ? "page" : undefined}>
+            <Link key={t.href} href={t.href} className="tab" aria-current={active ? "page" : undefined}>
               <span className="nav-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d={t.icon} />
@@ -55,10 +51,10 @@ export default function TabBar() {
               <span>{t.label}</span>
               {t.href === "/gesundheit" && health > 0 && <span className="sr-only">, {health} neu</span>}
             </Link>
-            </Fragment>
           );
         })}
       </div>
+      <PlusFaecher />
     </nav>
   );
 }

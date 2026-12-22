@@ -56,6 +56,7 @@ export default function CoachButton() {
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d={open ? "M6 6l12 12M18 6L6 18" : "M4 5h16v11H9l-5 4zM7 10.5h2.5l1.5-2.5 2 5 1.5-2.5H17"} />
       </svg>
+      <span className="coach-fab-text">{open ? "Coach schließen" : "Frag den Coach etwas"}</span>
       {!open && offen > 0 && <span className="coach-fab-zahl">{offen > 9 ? "9+" : offen}</span>}
     </button>
   );

@@ -6,7 +6,7 @@ import { vorbereiten } from "./mock";
 const SEITEN = ["/", "/tagebuch", "/training", "/zyklus", "/gesundheit"];
 
 for (const pfad of SEITEN) {
-  test(`Coach-Knopf unten rechts über der Tab-Leiste ${pfad}`, async ({ page }) => {
+  test(`Coach-Zeile über der Tab-Leiste ${pfad}`, async ({ page }) => {
     await vorbereiten(page);
     await page.goto(pfad);
     const knopf = page.locator(".coach-fab");
@@ -16,9 +16,10 @@ for (const pfad of SEITEN) {
     const k = (await knopf.boundingBox())!;
     const l = (await leiste.boundingBox())!;
     const breite = page.viewportSize()!.width;
-    // rechts, 18 px Rand
-    expect(Math.round(breite - (k.x + k.width))).toBe(18);
-    expect(k.width).toBe(56);
+    // Zeile über der Leiste, 20 px Rand links und rechts
+    expect(Math.round(k.x)).toBe(20);
+    expect(Math.round(breite - (k.x + k.width))).toBe(20);
+    expect(k.height).toBe(52);
     // über der Tab-Leiste, nicht darauf
     expect(k.y + k.height).toBeLessThanOrEqual(l.y);
     expect(l.y - (k.y + k.height)).toBeLessThanOrEqual(40);
@@ -71,12 +72,12 @@ test("Coach-Banner: oben, mittig, Sage-Glas wie der Toast, Coach-Knopf bleibt", 
   expect(nachher).toEqual(vorher);
 });
 
-test("Tab-Leiste: Zyklus, Training, + in der Mitte, Gesundheit", async ({ page }) => {
+test("Tab-Leiste: Zyklus, Tagebuch, Training, Gesundheit, + daneben", async ({ page }) => {
   await vorbereiten(page);
   await page.goto("/");
   await page.locator(".tabbar").waitFor();
   const namen = (await page.locator(".tabbar .tab").allInnerTexts()).map((t) => t.trim());
-  expect(namen).toEqual(["Zyklus", "Training", "Gesundheit"]);
+  expect(namen).toEqual(["Zyklus", "Tagebuch", "Training", "Gesundheit"]);
 });
 
 test("Ruhiger Hintergrund steht auf allen Seiten", async ({ page }) => {

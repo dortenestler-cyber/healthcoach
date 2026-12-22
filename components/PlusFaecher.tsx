@@ -11,7 +11,7 @@ import { useDrinks } from "@/lib/useDrinks";
 // ＋ in der Mitte der Leiste (Paket D, Pitch „Erfassen ist eine Handlung“): öffnet einen Halbmond aus kleinen Kreisen über dem Knopf.
 // Höchstens fünf Schnellaktionen, von dir gewählt (Einstellungen › Schnellaktionen), der letzte Kreis ist „Alles erfassen“.
 // Nur Symbole; der Name steht darüber, solange ein Kreis berührt oder fokussiert ist. Ein Tipp führt die Aktion aus.
-const R = 116; // Radius des Halbmonds in px
+const R = 124; // Radius des Halbmonds in px
 const KREIS = 52;
 
 export default function PlusFaecher() {
@@ -68,7 +68,7 @@ export default function PlusFaecher() {
         <div className="plus-faecher" role="menu" aria-label="Eintragen">
           <div className="plus-name" aria-live="polite">{aktiv ?? "Eintragen"}</div>
           {liste.map((a, i) => {
-            const winkel = ((165 - (n > 1 ? (i * 150) / (n - 1) : 75)) * Math.PI) / 180;
+            const winkel = ((178 - (n > 1 ? (i * 84) / (n - 1) : 42)) * Math.PI) / 180;
             const x = Math.round(R * Math.cos(winkel));
             const y = Math.round(-R * Math.sin(winkel));
             return (
