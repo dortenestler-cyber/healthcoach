@@ -11,6 +11,7 @@ import { daysAgo } from "@/lib/dates";
 import {
   ANSTRENGUNG, REKORD_TEXT, SATZ_TYPEN, KB_STUFEN, fmtKg, gewichtText, gruppeVon, gruppenLabels, istKettlebell, rekordArt, schritteFuer, vorschlag, volumen,
   type RekordSatz, type SatzTyp, type Vorschlag, type Workout,
+  gruppeBereinigen,
 } from "@/lib/kraft";
 import { karateWert, type Eintrag } from "@/lib/baukasten";
 import Schrittwahl from "@/components/ui/Schrittwahl";
@@ -450,6 +451,41 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
     }
   };
 
+  // Übung aus der Einheit nehmen: gespeicherte Sätze löschen, Supersätze und Positionen nachziehen
+  const uebungEntfernen = async (i: number) => {
+    const weg = uebungen[i];
+    if (!weg || uebungen.length < 2) return;
+    if (weg.sets.some((x) => x.done)) stornierePausenPush();
+    const doneReps = weg.sets.filter((x) => x.done).reduce((a, x) => a + x.reps, 0);
+    if (doneReps) void kombiZaehlen(weg.name, -doneReps);
+    if (sb) await sb.from("workout_sets").delete().eq("workout_id", workout.id).eq("exercise", weg.name);
+    const neu = gruppeBereinigen(uebungen.filter((_, j) => j !== i));
+    const aktivName = aktiv?.name === weg.name ? undefined : aktiv?.name;
+    setUebungen(neu);
+    setIdx(Math.max(0, aktivName ? neu.findIndex((u) => u.name === aktivName) : Math.min(i, neu.length - 1)));
+    if (!sb) return;
+    for (let k = 0; k < neu.length; k++) {
+      if (!neu[k].sets.some((x) => x.id)) continue;
+      const { error } = await sb.from("workout_sets").update({ pos: k, grp: neu[k].gruppe }).eq("workout_id", workout.id).eq("exercise", neu[k].name);
+      if (error) await sb.from("workout_sets").update({ pos: k }).eq("workout_id", workout.id).eq("exercise", neu[k].name);
+    }
+  };
+
+  // Übung tauschen: Platz, Supersatz und Anzahl Sätze bleiben, Gewicht und Wiederholungen kommen von der neuen Übung (abgehakte Sätze bleiben, wie sie sind)
+  const uebungTauschen = async (i: number, wahl: BibUebung | string) => {
+    const alt = uebungen[i];
+    if (!alt) return;
+    const u = typeof wahl === "string" ? { name: wahl, kb: false, pair: false, sets: 3, reps: 10, kg: 0 } : waehle(wahl);
+    if (uebungen.some((x, j) => j !== i && x.name === u.name)) return;
+    const frisch = await uebungLaden(u.name, u.kb, u.pair, alt.sets.length, u.reps, u.kg);
+    const hatErledigt = alt.sets.some((x) => x.done);
+    const neu: Uebung = hatErledigt
+      ? { ...alt, name: u.name, kb: u.kb, letzte: frisch.letzte, vorschlag: frisch.vorschlag }
+      : { ...frisch, gruppe: alt.gruppe, sets: frisch.sets.length === alt.sets.length ? frisch.sets : Array.from({ length: alt.sets.length }, (_, k) => frisch.sets[k] ?? frisch.sets[frisch.sets.length - 1]) };
+    if (hatErledigt && sb) await sb.from("workout_sets").update({ exercise: u.name }).eq("workout_id", workout.id).eq("exercise", alt.name);
+    setUebungen((all) => all.map((x, j) => (j === i ? neu : x)));
+  };
+
   const beenden = async () => {
     if (!sb) return;
     stornierePausenPush();
@@ -721,7 +757,7 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
         <button type="button" className="btn btn-link" onClick={verwerfen}>Verwerfen</button>
       </div>
 
-      <Anordnen open={anordnen} titel="Übungen anordnen" liste={uebungen} onChange={ordnungAnwenden} onClose={() => setAnordnen(false)} />
+      <Anordnen open={anordnen} titel="Übungen anordnen" liste={uebungen} onChange={ordnungAnwenden} onClose={() => setAnordnen(false)} onEntfernen={uebungen.length > 1 ? uebungEntfernen : undefined} onTausche={uebungTauschen} />
 
       <EditSheet title={typBlatt !== null ? `Satz ${typBlatt + 1}` : "Satz"} open={typBlatt !== null} onClose={() => setTypBlatt(null)} instant>
         {SATZ_TYPEN.map((t) => (
@@ -760,4 +796,4 @@ export default function LiveEinheit({ workout, onEnde }: { workout: Workout; onE
 
 const STANDARD_KG: Record<string, number> = { kettlebell: 12, kurzhantel: 10, langhantel: 20, maschine: 20, kabel: 10, koerper: 0 };
 
-const waehle = (u: BibUebung) => ({ name: u.name, kb: u.geraet === "kettlebell", pair: false, sets: 3, reps: /swing/i.test(u.name) ? 15 : 10, kg: STANDARD_KG[u.geraet] ?? 0 });
+export const waehle = (u: BibUebung) => ({ name: u.name, kb: u.geraet === "kettlebell", pair: false, sets: 3, reps: /swing/i.test(u.name) ? 15 : 10, kg: STANDARD_KG[u.geraet] ?? 0 });

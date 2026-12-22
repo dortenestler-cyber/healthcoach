@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PageHead from "@/components/PageHead";
 import EditSheet from "@/components/ui/EditSheet";
 import Icon from "@/components/ui/Icon";
-import LiveEinheit from "@/components/training/kraft/LiveEinheit";
+import LiveEinheit, { waehle } from "@/components/training/kraft/LiveEinheit";
 import Nachbearbeiten from "@/components/training/kraft/Nachbearbeiten";
 import Nachtragen from "@/components/training/kraft/Nachtragen";
 import Anordnen from "@/components/training/kraft/Anordnen";
@@ -225,6 +225,12 @@ export default function KraftView() {
           liste={bearb.items.map((it) => ({ ...it, name: it.exercise, gruppe: it.group ?? null }))}
           onChange={(neu) => vorlageSpeichern(gruppeBereinigen(neu).map(({ name: _n, gruppe, ...rest }) => ({ ...rest, group: gruppe })) as VItem[])}
           onClose={() => setBearb(null)}
+          onEntfernen={bearb.items.length > 1 ? (i) => vorlageSpeichern(gruppeBereinigen(bearb.items.filter((_, j) => j !== i).map((it) => ({ ...it, gruppe: it.group ?? null }))).map(({ gruppe, ...rest }) => ({ ...rest, group: gruppe })) as VItem[]) : undefined}
+          onTausche={(i, wahl) => {
+            const u = typeof wahl === "string" ? { name: wahl, kb: false, pair: false, sets: 3, reps: 10, kg: 0 } : waehle(wahl);
+            if (bearb.items.some((x, j) => j !== i && x.exercise === u.name)) return;
+            vorlageSpeichern(bearb.items.map((it, j) => (j !== i ? it : { ...it, exercise: u.name, kg: u.kg, pair: u.pair, reps: u.reps })));
+          }}
         />
       )}
 
