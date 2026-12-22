@@ -1,6 +1,12 @@
 # Übergabe · Daten (DA)
 Belegt: frei
 
+## Journal: „Nein“ speichern (22.12., Entwurfs-PR [DA], Konzept journal-bevel Paket 1)
+- Migration `20261222090000_journal_habit_answers`: NEUE Spalte `diary_entries.habit_answers jsonb` (Standard `{}`; true Ja, false ausdrückliches Nein, fehlt = nicht beantwortet). `influences` bleibt die Ja-Liste.
+- `lib/insights.ts` `habitAnswer`, `lib/habitStats.ts` `splitDays(diary, key, from, strict)`: „ohne“ = ausdrückliches Nein. Alte Tage ohne Antworten zählen weiter als „ohne“ (Übergang), mit `strict` nicht. Gleiche Regel in der Schlaf-Auswertung in `insights.ts`.
+- Offen für [OF] Paket 2: Journal-Seite schreibt `habit_answers` und `influences` zusammen; Schalter „strenge Auswertung“ in Einstellungen. Weitere Stellen mit eigener Mit/Ohne-Rechnung (`zyklusSeite.ts`, `stimmung.ts`, `ursachen.ts`, `muster.ts`) nutzen noch `influences`.
+- Wartet auf: Merge (Freigabe), Lauf Migrationen.
+
 ## Coach mit Gedächtnis (13.12., Entwurfs-PR, beide Rollen in einer Sitzung)
 - Migration `20261218090000_coach_gedaechtnis`: Tabelle `coach_gedaechtnis` (Art muster/reaktion/versuch/von_dir, Status aktiv/ruhend/abgelehnt, `ruhe_bis`, RLS), Spalte `coach_hinweise.reaktion` (ok/stimmt_nicht/spaeter). Ohne Migration bleibt die App heil (Gedächtnis leer, Reaktion ohne Wirkung).
 - Funktion `coach`: ein Absatz im Systemtext zu „Auffällig heute“ und „Gedächtnis“; der Inhalt kommt aus `lib/coachContext.ts` (Browser). `deno check` nicht gelaufen (Deno fehlt). Wartet auf: Merge, Läufe Migrationen und Funktionen.
