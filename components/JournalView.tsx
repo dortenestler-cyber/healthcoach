@@ -231,7 +231,9 @@ export default function JournalView({ initial, abschluss }: { initial?: string; 
   // Fragen als Dreifach-Schalter: eingeblendete Gewohnheiten (und schon beantwortete), dazu Krank und, nur in der Phase, prämenstruelle Symptome
   const zeigePms = feat.zyklus && (ct?.phase === "luteal-spaet" || antworten.pms !== undefined);
   const gewohnheiten = habits.filter((h) => !ZAHL_GEWOHNHEITEN.includes(h.key) && (h.on || antworten[h.key] !== undefined));
-  const fragen = [...gewohnheiten.map((h) => h.key), "krank", ...(zeigePms ? ["pms"] : []), "alkohol"];
+  // Für die Wochenleiste zählen nur die Schalter (Alkohol und die übrigen Zeilen nicht)
+  const schalterFragen = [...gewohnheiten.map((h) => h.key), "krank"];
+  const fragenFuer = (d: string, a: Antworten) => (feat.zyklus && (a.pms !== undefined || (zDiary && cycleToday(d, zDiary).phase === "luteal-spaet")) ? [...schalterFragen, "pms"] : schalterFragen);
   const schalter = (key: string, label: string, icon?: IconName, ton?: "erholung" | "zyklus" | "training" | "warnung" | "wasser" | "neutral") => {
     const aus = autoSet.includes(key) && antworten[key] === true;
     return <Dreifach key={key} label={label} icon={icon ?? HABIT_ICON[key] ?? "ziel"} ton={ton ?? HABIT_TON[key] ?? "neutral"} wert={antworten[key]} hinweis={aus ? "aus Garmin" : undefined} onChange={(v) => antworte(key, v)} />;
@@ -245,8 +247,7 @@ export default function JournalView({ initial, abschluss }: { initial?: string; 
     const e = d === day ? { habit_answers: antworten, influences, bleeding, symptoms } : history.find((x) => x.day === d);
     if (!e) return "leer" as const;
     const a = antwortenAus(e.habit_answers, e.influences);
-    if (d === day && alkoholAntwort !== undefined) a.alkohol = alkoholAntwort;
-    return tagesStand(a, fragen, Object.keys(e.symptoms ?? {}).length > 0 || (e.bleeding ?? 0) > 0);
+    return tagesStand(a, fragenFuer(d, a));
   };
 
   const dayDate = new Date(day + "T12:00:00");
