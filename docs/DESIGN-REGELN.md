@@ -4,8 +4,8 @@ Diese Entscheidungen hat die Nutzerin getroffen. Jeder Umbau liest diese Datei v
 
 ## Fest verdrahtet (geprüft von `tests/design/`)
 - **Banner** (`components/ui/Toast.tsx`, Klasse `.toast`): alle Meldungen oben, unter der Statusleiste (Safe Area), mittig, in Sage-Glas. Direkt im `body` (Portal), nie in einer Karte: Glas-Karten verschieben `position: fixed`.
-- **Coach-Knopf** (`.coach-fab`): unten rechts, 56 px, 18 px vom rechten Rand, über der Tab-Leiste. Die Position steht nur an dieser einen Stelle in `app/globals.css`. Gemeinsame Positions-Stile nie ersetzen oder umbenennen, ohne `npm run test:design` zu laufen.
-- **Tab-Leiste** (`.tabbar`): unten, Zyklus (Start) · Training · + · Gesundheit.
+- **Coach-Zeile** (`.coach-fab`, am iPhone, wie Bevel): Glas-Zeile „Frag den Coach etwas“, 52 px hoch, 20 px Rand links und rechts, direkt über der Tab-Leiste. Ab 768 px bleibt es der runde Knopf unten rechts. Die Position steht nur an dieser einen Stelle in `app/globals.css`. Gemeinsame Positions-Stile nie ersetzen oder umbenennen, ohne `npm run test:design` zu laufen.
+- **Tab-Leiste** (`.tabbar`): unten, freie Glas-Pille mit Zyklus (Start) · Tagebuch · Training · Gesundheit, das runde + als eigener Knopf rechts daneben.
 - **Hintergrund** (`Ruhe`, `.ruhe-bg`): ruhiger, dunkler Verlauf hinter allen Seiten, ohne Wetterszene und ohne Animation.
 - **Liquid Glass** auf allen Seiten (`--glass-*`).
 
