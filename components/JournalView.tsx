@@ -296,6 +296,21 @@ export default function JournalView({ initial, abschluss }: { initial?: string; 
     feat.muskeln ? <MuscleSection key={"m" + day} day={day} /> : null,
   ]);
 
+  // Nur die Ja/Nein-Antworten von gestern, schon beantwortete Fragen bleiben unverändert
+  const gesternTag = shift(day, -1);
+  const gestern = (() => {
+    const e = history.find((x) => x.day === gesternTag);
+    if (!e) return null;
+    const a = antwortenAus(e.habit_answers, e.influences);
+    for (const k of ["krank", ...ZAHL_GEWOHNHEITEN]) delete a[k];
+    return Object.keys(a).length ? a : null;
+  })();
+  const kopiereGestern = () => {
+    if (!gestern) return;
+    setAntworten({ ...gestern, ...antworten });
+    changed();
+  };
+
   const heute = day === today;
   return (
     <>
@@ -325,6 +340,10 @@ export default function JournalView({ initial, abschluss }: { initial?: string; 
         left={<>{day === today && <YesterdaySymptoms day={day} onChanged={load} />}{morgens}{tagsueber}</>}
         right={<>{abends}{koerper}</>}
       />
+
+      <button type="button" className="jr-kopieren" disabled={!gestern} onClick={kopiereGestern}>
+        Einträge von gestern kopieren
+      </button>
 
       <AlkoholBlatt open={blatt2 === "alkohol"} onClose={() => setBlatt2(null)} wert={alkoholZahl} onChange={setzeAlkohol} />
       <BlutungBlatt
