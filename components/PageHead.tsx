@@ -20,7 +20,7 @@ export default function PageHead({ title, sub, gear = true, tone, kalender }: { 
           <h1 className="page-title">{title}</h1>
         </div>
         {(kalender || gear) && (
-          <div className="page-head-actions">
+          <div className="page-head-actions" data-n={(kalender ? 1 : 0) + (gear ? 1 : 0)}>
         {kalender && (
           <Link href={`/?kalender=1&von=${kalender}`} className="gear-btn" aria-label="Kalender öffnen">
             <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
