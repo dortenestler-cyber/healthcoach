@@ -1,5 +1,11 @@
 # Übergabe · Oberfläche (OF)
-Belegt: Journal-Seite und Einblicke (22.12., Sitzung 017zWr1Xd7wSWBaE86BZjrqa)
+Belegt: frei
+
+## Journal ersetzt das Tagebuch (22.12., Pakete 2 und 3, keine Migration)
+- Konzept: Projektordner `journal-bevel/`. Route bleibt `/tagebuch` (Links, Mitteilungen, Uhr), Tab und Seitenleiste heißen „Journal“. `components/JournalView.tsx` ersetzt `TagebuchView`; Wochenleiste, Dreifach-Schalter, Alkohol-Blatt in `components/journal/`, Hilfen in `lib/journal.ts`.
+- Speichert `habit_answers` (Ja/Nein) und `influences` (nur Ja) zusammen. Gruppen: Morgens (Check-in, Gewicht, Medikamente), Tagsüber (Alkohol als Zahl, Getränke, Training, Gewohnheiten), Abends (Abschluss, Sauna), Körper (Periode, Krank, Prämenstruelle Symptome nur in der späten Lutealphase, Eisprung-Zeichen nur im Eisprung-Fenster, Symptome, Anzeichen, Hitzewallungen, Muskelkrämpfe). „Krank“ und „Prämenstruelle Symptome“ stehen nur in `habit_answers`.
+- Einblicke: `/tagebuch/einblicke` (`EinblickeView`), je Gewohnheit Mit/Ohne gegen Schlafwert oder HRV der Nacht danach, 90 Tage, ab 5 Tagen je Seite.
+- Nicht gebaut: Gruppe je Gewohnheit wählbar (feste Zuordnung, eigene unter Tagsüber), Schalter „strenge Auswertung“, `zyklusSeite.ts`, `stimmung.ts`, `ursachen.ts`, `muster.ts` rechnen noch mit `influences`. Nicht auf dem iPhone geprüft. Referenzbilder der fünf Seiten erneuert (Tab „Journal“, Journal-Seite).
 
 ## Zyklus als Start (21.12., keine Migration, Referenzbilder erneuert; 22.12. nach Mockup überarbeitet: Ring mit inneren Bögen, Werte-Reihe, Phasen-Kasten, Liste HRV/Ruhepuls/nächste Periode, Training mit Vorschlag und Belastung der Woche gegen Phase, Gesundheit mit Symptom-Balken. Heute-Karten Getränke und „Heute steht an“ entfallen mit Zyklus, Getränke über /getraenke)
 - Mit eingeschaltetem Zyklus ist die Startseite der Zyklus: Reiter „Heute“ heißt „Zyklus“ (`useTabs` in `TabBar.tsx`), der eigene Zyklus-Reiter entfällt, `/zyklus` bleibt als Detail („Zyklus im Detail ›“) und zählt zum selben Reiter (`startAktiv`). `ZyklusStart.tsx`: Ring, Satz zur Phase, nächste Periode. Darunter vier Kacheln (Readiness, Schlaf, Belastung, Energie), „Auf einen Blick“ nur HRV und Ruhepuls, keine Letzten Aktivitäten. `PhasenBand.tsx` im `PageHead` von Training und Gesundheit. Mockup: Projektordner `zyklus-fokus/`.

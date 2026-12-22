@@ -14,7 +14,7 @@ const empty: Checkin = { energy: null, sleep: null, mood: null };
 
 // Check-in eines Tages (Paket B): eine Zeile unter „Morgens“, Tipp öffnet das Blatt mit drei Segment-Fragen.
 // Jede Antwort speichert sofort, auch unvollständig. Heute zusätzlich die Frage, ob die Symptome von gestern noch da sind.
-export default function CheckinCard({ day, isToday, onSymptoms }: { day: string; isToday: boolean; onSymptoms?: () => void }) {
+export default function CheckinCard({ day, isToday, onSymptoms, ohneGruppe }: { day: string; isToday: boolean; onSymptoms?: () => void; ohneGruppe?: boolean }) {
   const [checkin, setCheckin] = useState<Checkin>(empty);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
@@ -52,10 +52,14 @@ export default function CheckinCard({ day, isToday, onSymptoms }: { day: string;
 
   return (
     <>
-      <ErfassenGruppe titel="Morgens">
+      {ohneGruppe ? (
         <ErfassenZeile icon="sun" ton="erholung" titel="Check-in" text={summary} rechts={complete ? "erledigt" : answered.length ? "weiter" : "leer"} onClick={() => setOpen(true)} />
-      </ErfassenGruppe>
-      {isToday && <YesterdaySymptoms day={day} onChanged={onSymptoms} />}
+      ) : (
+        <ErfassenGruppe titel="Morgens">
+          <ErfassenZeile icon="sun" ton="erholung" titel="Check-in" text={summary} rechts={complete ? "erledigt" : answered.length ? "weiter" : "leer"} onClick={() => setOpen(true)} />
+        </ErfassenGruppe>
+      )}
+      {isToday && !ohneGruppe && <YesterdaySymptoms day={day} onChanged={onSymptoms} />}
       <EditSheet title={isToday ? "Morgen-Check-in" : "Check-in"} open={open} onClose={() => setOpen(false)} instant error={error}>
         {CHECKIN_QUESTIONS.map((q) => (
           <SegmentWahl key={q.key} label={q.label} levels={CHECKIN_LEVELS} value={checkin[q.key]} onChange={(v) => set(q.key, v)} />

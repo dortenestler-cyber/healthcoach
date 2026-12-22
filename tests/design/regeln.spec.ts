@@ -72,12 +72,12 @@ test("Coach-Banner: oben, mittig, Sage-Glas wie der Toast, Coach-Knopf bleibt", 
   expect(nachher).toEqual(vorher);
 });
 
-test("Tab-Leiste: Zyklus, Tagebuch, Training, Gesundheit, + daneben", async ({ page }) => {
+test("Tab-Leiste: Zyklus, Journal, Training, Gesundheit, + daneben", async ({ page }) => {
   await vorbereiten(page);
   await page.goto("/");
   await page.locator(".tabbar").waitFor();
   const namen = (await page.locator(".tabbar .tab").allInnerTexts()).map((t) => t.trim());
-  expect(namen).toEqual(["Zyklus", "Tagebuch", "Training", "Gesundheit"]);
+  expect(namen).toEqual(["Zyklus", "Journal", "Training", "Gesundheit"]);
 });
 
 test("Ruhiger Hintergrund steht auf allen Seiten", async ({ page }) => {
