@@ -10,7 +10,17 @@ import { baselineFor, RANGE_PHASE_NAMES, type Baseline, type Range } from "@/lib
 import { sleepScore } from "@/lib/schlaf";
 import { sleepScores } from "@/lib/schlaf";
 
-export type Diary = { day: string; bleeding: number; symptoms: Record<string, number>; influences: string[]; fromGarmin?: boolean; garminOnly?: boolean; ovulation?: string[]; symptoms_checked?: boolean };
+export type Diary = { day: string; bleeding: number; symptoms: Record<string, number>; influences: string[]; fromGarmin?: boolean; garminOnly?: boolean; ovulation?: string[]; symptoms_checked?: boolean; habit_answers?: Record<string, boolean> | null };
+
+// Antwort auf eine Gewohnheit an einem Tag: true = Ja, false = ausdrückliches Nein, null = nicht beantwortet.
+// Tage ohne habit_answers (vor „Nein speichern“) behalten ihr altes Verhalten: Ja aus influences, sonst Nein, solange der Tag einen eigenen Eintrag hat.
+export function habitAnswer(d: Diary, key: string, strict = false): boolean | null {
+  if (d.influences?.includes(key) || d.habit_answers?.[key] === true) return true;
+  if (d.habit_answers?.[key] === false) return false;
+  if (strict || d.garminOnly) return null;
+  const answered = d.habit_answers && Object.keys(d.habit_answers).length > 0;
+  return answered ? null : false;
+}
 // fromGarmin: Blutung an diesem Tag stammt aus Garmin · garminOnly: kein eigener Tagebucheintrag an diesem Tag
 // (Periode aus Garmin oder nur Sport/Stress von garmin-sync, Spalte manual = false)
 export type Checkin = { day: string; energy: number | null; sleep: number | null; mood: number | null; energy_evening?: number | null; mood_evening?: number | null };
@@ -525,8 +535,8 @@ export function patterns(data: Data): Pattern[] {
   const labels: Record<string, string> = Object.fromEntries(INFLUENCES.map((f) => [f.key, f.label]));
   const rows: { label: string; with: number; without: number; n: number }[] = [];
   for (const k of infl) {
-    const withD = data.diary.filter((d) => d.influences?.includes(k)).map((d) => d.day);
-    const withoutD = data.diary.filter((d) => !d.garminOnly && !d.influences?.includes(k)).map((d) => d.day);
+    const withD = data.diary.filter((d) => habitAnswer(d, k) === true).map((d) => d.day);
+    const withoutD = data.diary.filter((d) => habitAnswer(d, k) === false).map((d) => d.day);
     const sleep = (days: string[]) => days.map((d) => ss.get(addDays(d, 1)) ?? null).filter((v): v is number => v !== null);
     const a = mean(sleep(withD));
     const b = mean(sleep(withoutD));

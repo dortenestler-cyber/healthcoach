@@ -4,7 +4,7 @@
 
 import { cycleToday, groupOf, type PhaseGroup } from "@/lib/cycle";
 import type { Daily } from "@/lib/garmin";
-import type { Data, Diary } from "@/lib/insights";
+import { habitAnswer, type Data, type Diary } from "@/lib/insights";
 import { sleepScores } from "@/lib/schlaf";
 
 export const MIN_NIGHTS = 5;
@@ -16,13 +16,14 @@ const addDays = (iso: string, n: number) => {
 };
 const mean = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
 
-// Tage mit und ohne Gewohnheit. „Ohne“ sind nur Tage mit eigenem Tagebuch-Eintrag, damit fehlende Einträge nicht als „nein“ zählen
-// (Tage nur aus Garmin, garminOnly, zählen nicht als „ohne“).
-export function splitDays(diary: Diary[], key: string, from?: string): { withD: string[]; withoutD: string[] } {
+// Tage mit und ohne Gewohnheit. „Ohne“ sind Tage mit ausdrücklichem Nein. Tage vor dem Speichern von „Nein“ (ohne habit_answers)
+// zählen als „ohne“, wenn sie einen eigenen Eintrag haben; mit strict nur das ausdrückliche Nein. Garmin-Tage ohne Eintrag zählen nie.
+export function splitDays(diary: Diary[], key: string, from?: string, strict = false): { withD: string[]; withoutD: string[] } {
   const rows = from ? diary.filter((d) => d.day >= from) : diary;
-  const withD = rows.filter((d) => d.influences?.includes(key)).map((d) => d.day);
-  const set = new Set(withD);
-  return { withD, withoutD: rows.filter((d) => !d.garminOnly).map((d) => d.day).filter((d) => !set.has(d)) };
+  return {
+    withD: rows.filter((d) => habitAnswer(d, key, strict) === true).map((d) => d.day),
+    withoutD: rows.filter((d) => habitAnswer(d, key, strict) === false).map((d) => d.day),
+  };
 }
 
 export type Compare = { with: number | null; without: number | null; nWith: number; nWithout: number; diff: number | null };
