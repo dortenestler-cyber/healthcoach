@@ -3881,6 +3881,7 @@ button.plan-zelle { cursor: pointer; }
 .kraft-reihe-karte.in-gruppe { border-color: var(--training); }
 .kraft-reihe-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kraft-reihe-knoepfe { display: flex; gap: 4px; }
+.kraft-reihe-aktionen { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 2px 4px 0; }
 .kraft-reihe-kette { display: flex; justify-content: center; position: relative; padding: 6px 0; }
 .kraft-reihe-kette.an::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--training); }
 .kraft-reihe-kette.an .pill { position: relative; background: var(--training-bg); color: var(--text); }
