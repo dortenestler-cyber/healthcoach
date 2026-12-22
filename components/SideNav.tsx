@@ -101,11 +101,11 @@ export default function SideNav() {
         );
       })}
       <div className="sidenav-grow" />
-      <Link href="/tagebuch" className="sidenav-item" aria-current={pathname.startsWith("/tagebuch") ? "page" : undefined} title="Eintragen">
+      <Link href="/tagebuch" className="sidenav-item" aria-current={pathname.startsWith("/tagebuch") ? "page" : undefined} title="Journal">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>
-        <span className="sidenav-label">Eintragen</span>
+        <span className="sidenav-label">Journal</span>
       </Link>
       <Link href="/einstellungen" className="sidenav-item" aria-current={settingsActive ? "page" : undefined} title="Einstellungen">
         <svg viewBox="0 0 24 24" aria-hidden="true">
