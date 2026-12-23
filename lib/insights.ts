@@ -44,10 +44,6 @@ const addDays = (iso: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 const mean = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
-const sd = (v: number[]) => {
-  const m = mean(v);
-  return m === null || v.length < 2 ? null : Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length);
-};
 
 // ---------- Belastung
 
@@ -315,7 +311,6 @@ export function computeTarget(day: string, data: Data): Target {
   const factors: Factor[] = [];
   const hist = data.daily.filter((r) => r.day < day && r.day >= addDays(day, -30));
   const today = data.daily.find((r) => r.day === day) ?? null;
-  const num = (f: (r: Daily) => number | null) => hist.map(f).filter((v): v is number => v !== null);
 
   const push = (f: Factor | null) => f && factors.push(f);
   const base = (f: (r: Daily) => number | null, cycleSensitive: boolean) => baselineFor(data.daily.map((r) => ({ day: r.day, value: f(r) })), day, { diary: data.diary, sick: data.sick }, cycleSensitive);

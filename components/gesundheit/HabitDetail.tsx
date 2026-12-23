@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DivergingBars, LineBand } from "@/components/charts";
+import { DivergingBars } from "@/components/charts";
 import DetailTitel from "@/components/heute/DetailTitel";
 import WertKopf from "@/components/ui/WertKopf";
-import ExplainCard from "@/components/ui/ExplainCard";
 import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay } from "@/lib/dates";
-import { cycleToday, groupOf } from "@/lib/cycle";
 import { DEFAULT_HABITS, labelOf, loadHabitDetails, loadHabits, WANN_LABEL, type Habit, type HabitDetails } from "@/lib/habits";
 import { flashesNextDay, frequency, hrvByPhase, MIN_NIGHTS, nightAfter, type NightRow } from "@/lib/habitStats";
 import { MIN_DAYS as MOOD_MIN, MIN_DIFF, moodByHabit } from "@/lib/stimmung";
@@ -73,7 +71,6 @@ export default function HabitDetail({ habitKey }: { habitKey: string }) {
       ? `In keiner Phase hängt „${label}“ bisher deutlich mit deiner Stimmung am nächsten Tag zusammen.`
       : `In der ${PHASE_LABEL[moodTop.group]} ist deine Stimmung am Tag nach „${label}“ ${(moodTop.diff as number) > 0 ? "höher" : "niedriger"} als sonst.`;
   const fl = data && feat.perimenopause && flashes.length ? flashesNextDay(data.diary, habitKey, flashes, from) : null;
-  const temp = rows.find((r) => r.key === "temp");
   const month = MONTHS[Number(today.slice(5, 7)) - 1];
   const prevMonth = MONTHS[(Number(today.slice(5, 7)) + 10) % 12];
 

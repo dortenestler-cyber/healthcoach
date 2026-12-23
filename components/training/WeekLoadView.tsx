@@ -1,7 +1,7 @@
 import { DayBars, ValueHeader, ZoneScale } from "@/components/charts";
 import type { Data } from "@/lib/insights";
 import { weekLoad } from "@/lib/trainingLoad";
-import { SPORTS, sportOf, type Sport } from "@/lib/training";
+import { SPORTS, sportOf } from "@/lib/training";
 import SportIcon from "@/components/ui/SportIcon";
 
 const WD = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."];

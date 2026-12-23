@@ -2,7 +2,7 @@
 // Reine Berechnungen ohne Netzwerk. Phasen sind geschätzt, alles sind Zusammenhänge aus den eigenen Daten, keine Diagnosen.
 
 import { INFLUENCES } from "@/lib/catalog";
-import { cycleToday, groupOf, phaseFor, PHASES, type Phase, type PhaseGroup } from "@/lib/cycle";
+import { cycleToday, groupOf, phaseFor, type Phase, type PhaseGroup } from "@/lib/cycle";
 import { METRICS, type MetricKey } from "@/lib/garmin";
 import { HARD_DAY_PCT, loadPercent, periodStarts, type Data } from "@/lib/insights";
 
@@ -22,18 +22,6 @@ export const CYCLE_METRICS: MetricKey[] = ["hrv", "ruhepuls", "schlaf", "bb"];
 
 export type Arc = { group: PhaseGroup; from: number; to: number }; // Zyklustage, einschließlich
 
-// Phasenbögen für eine Zykluslänge, zusammengefasst zu Menstruation, Follikel (mit Eisprung) und Luteal
-export function ringArcs(length: number): Arc[] {
-  const out: Arc[] = [];
-  for (let d = 1; d <= length; d++) {
-    const g = groupOf(phaseFor(d, length)) as PhaseGroup;
-    const last = out[out.length - 1];
-    if (last && last.group === g) last.to = d;
-    else out.push({ group: g, from: d, to: d });
-  }
-  return out;
-}
-
 // ---------- Heute in deinem Zyklus
 
 export type PhaseRow = { key: MetricKey; label: string; phase: number | null; all: number | null; n: number; fmt: (v: number) => string; higherIsBetter: boolean };
@@ -49,8 +37,6 @@ export function phaseProfile(day: string, data: Data, phase: Phase): PhaseRow[] 
     return { key: k, label: m.label, phase: p.length >= MIN_DAYS ? mean(p) : null, all: a.length >= MIN_DAYS ? mean(a) : null, n: p.length, fmt: m.fmt, higherIsBetter: m.higherIsBetter };
   });
 }
-
-export const phaseText = (p: Phase) => PHASES[p];
 
 // ---------- Werte nach Zyklustag
 

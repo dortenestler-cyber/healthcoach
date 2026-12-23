@@ -56,8 +56,6 @@ export default function ClimbSection() {
   const tops = (g: string) => climbs.filter((c) => c.grade === g && c.result !== "versuch").length;
   const all = (g: string) => climbs.filter((c) => c.grade === g).length;
   const maxTops = Math.max(1, ...GRADES.map(tops));
-  const goalTops = tops(GOAL_GRADE) + GRADES.slice(GRADES.indexOf(GOAL_GRADE) + 1).reduce((a, g) => a + tops(g), 0);
-  const below = GRADES[GRADES.indexOf(GOAL_GRADE) - 1];
 
   const z = boulderZiel(climbs);
   return (

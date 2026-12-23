@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import PageHead from "@/components/PageHead";
 import ChipWahl from "@/components/ui/ChipWahl";
 import { supabase } from "@/lib/supabase";
-import { isoDay } from "@/lib/dates";
 import { useCoachPrefs } from "@/lib/prefs";
 import type { Illness, Injury } from "@/lib/health";
 import { announceNewData } from "@/lib/refresh";
@@ -184,7 +183,6 @@ export default function PlanView() {
 
   const zeige = entwurf ?? plan;
   const entlastet = zeige ? [...entlastungsWochen(zeige)] : [];
-  const heute = isoDay();
 
   return (
     <>

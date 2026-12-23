@@ -14,7 +14,7 @@ import LoadCard from "@/components/heute/LoadCard";
 import SleepCard from "@/components/heute/SleepCard";
 import UrsachenKarte from "@/components/heute/UrsachenKarte";
 import EnergyCard from "@/components/heute/EnergyCard";
-import { countInRange, positionIn } from "@/lib/baseline";
+import { countInRange } from "@/lib/baseline";
 import { energyDay } from "@/lib/energie";
 import { duration, stressDay, stressSentence } from "@/lib/stress";
 import { dayRule, estWord, PHASES, STAGE_ORDER, STAGES, windowText, type DayRule } from "@/lib/cycle";
@@ -26,7 +26,7 @@ import type { Data } from "@/lib/insights";
 import { loadInsightData } from "@/lib/insightData";
 import { useFeatures } from "@/lib/prefs";
 import { DETAILS, type DetailKey } from "@/lib/heuteDetails";
-import { hm, loadByDay, metricRow, readinessFactors, readinessWhy, sleepNeed, vitalRows } from "@/lib/today";
+import { hm, loadByDay, readinessFactors, readinessWhy, sleepNeed, vitalRows } from "@/lib/today";
 import { sleepRows, sleepScore, sleepSentence, sleepWord, spo2Warning } from "@/lib/schlaf";
 
 

@@ -24,10 +24,6 @@ export function artAusCode(code: number): WetterArt {
   return "regen"; // 51–67, 80–82
 }
 
-export const WETTER_TEXT: Record<WetterArt, string> = {
-  klar: "Klar", wolkig: "Wolkig", bedeckt: "Bedeckt", nebel: "Nebel", regen: "Regen", schnee: "Schnee", gewitter: "Gewitter",
-};
-
 function lies(): Wetter | null {
   if (zwischen) return zwischen;
   try {

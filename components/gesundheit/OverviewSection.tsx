@@ -20,7 +20,7 @@ import { loadInsightData, peekInsightData, loadMusterExtra } from "@/lib/insight
 import { patterns, type Data } from "@/lib/insights";
 import { groupsFor } from "@/lib/intakes";
 import { signAnalysis } from "@/lib/anzeichen";
-import { MIN_EVENT_DAYS, type MusterExtra } from "@/lib/muster";
+import { type MusterExtra } from "@/lib/muster";
 import { phaseBand, PHASES } from "@/lib/cycle";
 import { ZusammenhangListe } from "@/components/ui/Zusammenhang";
 import { deinMonat } from "@/lib/deinMonat";

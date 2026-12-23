@@ -59,7 +59,6 @@ export default function HabitCard({ today, data }: { today: string; data: Data }
   const pct = Math.min(100, Math.round((thisWeek / goal) * 100));
   const r = 23;
   const c = 2 * Math.PI * r;
-  const weeksWithData = weeks.filter((wk) => wk.some((d) => d <= today && trained.has(d))).length;
 
   return (
     <section className="card">

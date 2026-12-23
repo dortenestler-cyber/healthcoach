@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { computeTarget, periodStarts, type Data } from "@/lib/insights";
-import { PHASES, readinessFrom, type DayRule } from "@/lib/cycle";
+import { readinessFrom, type DayRule } from "@/lib/cycle";
 import Icon from "@/components/ui/Icon";
 import type { RingItem } from "@/components/heute/ringItems";
 

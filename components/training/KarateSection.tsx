@@ -155,10 +155,7 @@ export default function KarateSection() {
   const eigenStand = zaehl(eigene.map((i) => i.status));
   const sitzt = gruppen.reduce((a, g) => a + g.sitzt, 0) + eigenStand.sitzt;
   const total = gruppen.reduce((a, g) => a + g.total, 0) + eigenStand.total;
-  const pct = total ? Math.round((sitzt / total) * 100) : 0;
   const repStand = zaehl(rep.map((p) => stand(p, progress)));
-  const r = 23;
-  const c = 2 * Math.PI * r;
 
   const weeksLeft = pr.datum ? Math.ceil((fromIso(pr.datum).getTime() - fromIso(today).getTime()) / (7 * 864e5)) : null;
   const trainings = weeks.reduce((a, b) => a + b, 0);
