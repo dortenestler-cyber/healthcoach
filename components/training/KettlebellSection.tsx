@@ -7,7 +7,7 @@ import { stats } from "@/lib/garmin";
 import { weekStart } from "@/lib/health";
 import { kbZiel } from "@/lib/ziele";
 import Zielkarte from "@/components/training/Zielkarte";
-import { fromIso, KB_TEMPLATE, kgText, planWeek, targetKg, type KbItem, type KbPlan, type KbSet } from "@/lib/training";
+import { fromIso, KB_TEMPLATE, kgText, targetKg, type KbItem, type KbPlan, type KbSet } from "@/lib/training";
 import ChipWahl from "@/components/ui/ChipWahl";
 import Icon from "@/components/ui/Icon";
 import { UebungsBlatt, UebungsMini, useUebungsBlatt } from "@/components/training/kraft/UebungsBild";
@@ -97,10 +97,8 @@ export default function KettlebellSection() {
     );
   }
 
-  const week = planWeek(plan);
   const planSets = sets.filter((s) => s.plan_id === plan.id);
   const sessionDays = Array.from(new Set(planSets.map((s) => s.day))).sort();
-  const total = plan.weeks * plan.per_week;
   const lastDay = sessionDays[sessionDays.length - 1];
   const doneToday = lastDay === isoDay();
 

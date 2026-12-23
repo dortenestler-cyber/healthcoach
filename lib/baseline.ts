@@ -172,11 +172,6 @@ export function positionText(p: Position): string {
   return bereichWort(p);
 }
 
-// Name des Bereichs, an dem heute gemessen wird, z. B. „Bereich Lutealphase“ oder „Dein Bereich“
-export function activeName(b: Pick<Baseline, "phase" | "phaseKey">): string {
-  return b.phase && b.phaseKey ? `Bereich ${RANGE_PHASE_NAMES[b.phaseKey]}` : "Dein Bereich";
-}
-
 // Zählt, wie viele Werte heute im eigenen stabilen Bereich liegen („4 von 5 Werten in deinem Bereich“)
 export function countInRange(items: { value: number | null; range: Range | null }[]): { inRange: number; total: number } {
   const rated = items.filter((i) => i.value !== null && i.range !== null && i.range.stable);

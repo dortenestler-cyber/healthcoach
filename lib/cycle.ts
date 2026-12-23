@@ -277,29 +277,6 @@ export function phaseBand(days: string[], diary: Diary[]): (Phase | null)[] {
   return days.map((d) => cycleToday(d, diary).phase);
 }
 
-// Ein Satz zur HRV heute im Vergleich zu derselben Phase (oder den letzten 30 Tagen)
-export function hrvInsight(day: string, data: Data): string {
-  const today = data.daily.find((r) => r.day === day)?.hrv_last_night ?? null;
-  if (today === null) return "Für heute gibt es noch keinen HRV-Wert.";
-  const phase = cycleToday(day, data.diary).phase;
-  let ref: number[] = [];
-  let where = "der letzten 30 Tage";
-  if (phase) {
-    const same = data.daily.filter((r) => r.day < day && r.hrv_last_night !== null && cycleToday(r.day, data.diary).phase === phase).map((r) => r.hrv_last_night as number);
-    if (same.length >= 5) {
-      ref = same;
-      where = PHASES[phase].inPhase;
-    }
-  }
-  if (!ref.length) ref = data.daily.filter((r) => r.day < day && r.day >= addDays(day, -30) && r.hrv_last_night !== null).map((r) => r.hrv_last_night as number);
-  const m = mean(ref);
-  const d = sd(ref);
-  if (m === null || d === null || ref.length < 5) return `Deine HRV heute: ${Math.round(today)} ms. Für einen Vergleich fehlen noch ein paar Tage.`;
-  const z = d > 0 ? (today - m) / d : 0;
-  if (Math.abs(z) < 0.75) return `Deine HRV liegt im üblichen Bereich ${where}.`;
-  return `Deine HRV liegt ${z > 0 ? "über" : "unter"} dem Üblichen ${where}.`;
-}
-
 // ---------- Vergleich zwischen Phasen (Verlauf und Muster-Karte)
 
 // Vier Phasen für Auswertungen und Charts (Sammelliste Punkt 10: Eisprung eigenständig)
@@ -359,16 +336,4 @@ export function projectedPhase(day: string, today: string, diary: Diary[]): { ph
   const length = cycleInfo(today, diary).length;
   const cd = (daysBetween(next, day) % length) + 1;
   return { phase: phaseFor(cd, length), predicted: true };
-}
-
-// Satz über dem Kalender: „Nächste Periode etwa 24.–29. Dez.“
-export function nextPeriodText(today: string, diary: Diary[]): string | null {
-  const fmt = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "short" });
-  const w = nextPeriodWindow(diary, today);
-  if (w && w.latest >= today) {
-    const a = w.earliest > today ? w.earliest : addDays(today, 1);
-    return a === w.latest ? `Nächste Periode etwa am ${fmt(a)}` : `Nächste Periode etwa ${fmt(a)} bis ${fmt(w.latest)}`;
-  }
-  const est = nextStartEstimate(today, diary);
-  return est ? `Nächste Periode etwa ab ${fmt(est)} (noch wenige Zyklen, grobe Schätzung)` : null;
 }

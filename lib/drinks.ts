@@ -7,16 +7,6 @@ export type DrinkRow = { id: string; at: string; day: string; kind: DrinkKind; a
 
 export const DRINK_LABEL: Record<DrinkKind, string> = { wasser: "Wasser", kaffee: "Kaffee", tee: "Tee", alkohol: "Alkohol" };
 
-// Schnelleinträge in der App: Art, Menge, Beschriftung
-export const DRINK_QUICK: { kind: DrinkKind; amount: number; label: string }[] = [
-  { kind: "wasser", amount: 0.25, label: "Wasser 0,25 L" },
-  { kind: "wasser", amount: 0.5, label: "Wasser 0,5 L" },
-  { kind: "wasser", amount: 1, label: "Wasser 1 L" },
-  { kind: "kaffee", amount: 1, label: "Kaffee" },
-  { kind: "tee", amount: 1, label: "Tee" },
-  { kind: "alkohol", amount: 1, label: "Alkohol" },
-];
-
 // Schnelltasten (Getränke-Tab und Heute): Glas, Flasche, Kaffee
 export const DRINK_PRESETS: { kind: DrinkKind; amount: number; label: string; sub: string }[] = [
   { kind: "wasser", amount: 0.25, label: "Glas", sub: "250 ml" },

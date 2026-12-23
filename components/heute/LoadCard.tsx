@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { HalfGauge } from "@/components/charts";
 import BelastungKurve from "@/components/heute/BelastungKurve";
 import WertKopf from "@/components/ui/WertKopf";

@@ -12,8 +12,6 @@ type P = [number, number];
 type Pose = MPose;
 type Figur = { name: string; a: Pose; b: Pose; la: string; lb: string; muskeln: string[]; halten?: boolean };
 type Art = "kb" | "kh" | "lh" | null;
-export const FIGUR_KEYS = () => Object.keys(FIGUREN);
-
 const STAND: Pose = { h: [56, 22], s: [56, 36], p: [56, 70], k: [56, 92], f: [56, 112] };
 
 const FIGUREN: Record<string, Figur> = {

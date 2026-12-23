@@ -68,17 +68,6 @@ export const istKettlebell = (voll: string) => {
   return m.length === 0 || m.some((k) => k.geraet === "kettlebell");
 };
 
-// Übungen zum Starten (nicht mehr genutzt, Startauswahl steht in uebungenKatalog.ts) (Name, Gerät, Paar als Voreinstellung). Eigene Übungen lassen sich in der Einheit ergänzen.
-export const START_UEBUNGEN: { name: string; kb: boolean; pair: boolean; sets: number; reps: number; kg: number }[] = [
-  { name: "Goblet Squat", kb: true, pair: false, sets: 3, reps: 10, kg: 16 },
-  { name: "Kettlebell Swing", kb: true, pair: false, sets: 3, reps: 15, kg: 16 },
-  { name: "Clean & Press", kb: true, pair: true, sets: 3, reps: 6, kg: 12 },
-  { name: "Rumänisches Kreuzheben", kb: true, pair: false, sets: 3, reps: 8, kg: 16 },
-  { name: "Ausfallschritt", kb: true, pair: false, sets: 3, reps: 10, kg: 12 },
-  { name: "Türkischer Aufstieg", kb: true, pair: false, sets: 3, reps: 3, kg: 8 },
-  { name: "Liegestütz", kb: false, pair: false, sets: 3, reps: 8, kg: 0 },
-];
-
 // Übliche Kettlebell-Stufen in kg
 export const KB_STUFEN = [4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32];
 export const naechsteStufe = (kg: number) => KB_STUFEN.find((s) => s > kg) ?? kg;

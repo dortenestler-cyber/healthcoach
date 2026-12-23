@@ -5,7 +5,7 @@ import TwoCol from "@/components/ui/TwoCol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { meldeEintrag } from "@/lib/coachEintrag";
-import { daysAgo, isoDay, longDate, shortDate } from "@/lib/dates";
+import { daysAgo, isoDay, shortDate } from "@/lib/dates";
 import { BLEEDING, PHASE_SYMPTOME, SIGNS, splitFrequent, SYMPTOMS, LEVELS } from "@/lib/catalog";
 import { cycleToday, estWord, PHASES } from "@/lib/cycle";
 import { symptomeUmTag } from "@/lib/zyklusAuswertung";

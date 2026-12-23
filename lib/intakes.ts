@@ -3,7 +3,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isoDay } from "@/lib/dates";
-import { isPaused, takenOn, type Intake, type Medication } from "@/lib/health";
+import { takenOn, type Intake, type Medication } from "@/lib/health";
 
 export type Item = { key: string; med: Medication; slot: string; done: boolean; intakeIds: string[] };
 export type Group = { key: string; title: string; slot: string; items: Item[]; bundled: boolean };

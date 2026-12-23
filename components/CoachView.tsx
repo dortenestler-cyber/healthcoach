@@ -91,7 +91,7 @@ export default function CoachView({ panel, onClose }: { panel?: boolean; onClose
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [prefilled, setPrefilled] = useState(false);
+  const [, setPrefilled] = useState(false);
   // chats: null = Tabelle coach_chats fehlt noch (alter Verlauf ohne Chats)
   const [chats, setChats] = useState<Chat[] | null>(null);
   const [chatId, setChatId] = useState<string | null>(null);

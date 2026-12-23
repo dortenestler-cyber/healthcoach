@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { DayBars, SleepStagesBar, ValueHeader } from "@/components/charts";
 import { metricBaseline } from "@/lib/baseline";
 import { daysAgo, isoDay } from "@/lib/dates";

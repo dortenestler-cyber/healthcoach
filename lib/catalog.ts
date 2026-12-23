@@ -118,16 +118,6 @@ export const CHECKIN_QUESTIONS: { key: "energy" | "sleep" | "mood"; label: strin
 
 export const CHECKIN_LEVELS = ["sehr niedrig", "niedrig", "mittel", "gut", "sehr gut"]; // 1 bis 5 (früher 3 Stufen, Migration rechnet 1/2/3 auf 1/3/5)
 
-// Zeilen im 4-Wochen-Raster
-export const GRID_ROWS: { key: string; label: string }[] = [
-  { key: "blut", label: "Blutung" },
-  { key: "hitze", label: "Hitzewallungen" },
-  { key: "nacht", label: "Nachtschweiß" },
-  { key: "schlaf", label: "Schlafprobleme" },
-  { key: "reiz", label: "Reizbarkeit" },
-  { key: "erschoepf", label: "Erschöpfung" },
-];
-
 // Häufig in dieser Zyklusphase (allgemein, keine Diagnose). Ergänzt im Tagebuch die eigenen Muster.
 export const PHASE_SYMPTOME: Record<"menstruation" | "follikel" | "eisprung" | "luteal-frueh" | "luteal-spaet", string[]> = {
   menstruation: ["kraempfe", "ruecken", "erschoepf", "kopf"],

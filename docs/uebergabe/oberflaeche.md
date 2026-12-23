@@ -1,6 +1,9 @@
 # Übergabe · Oberfläche (OF)
 Belegt: frei
 
+## Aufräumen (23.12., keine Migration)
+- Entfernt: vier ungenutzte Komponenten (`Placeholder`, `KrankRow`, `KarateStand`, `ZielStandKurz`), unbenutzte Importe und Variablen, 13 ungenutzte Exporte in `lib/` und `components/`, 131 CSS-Regeln in `globals.css`, die keine Klasse im Code mehr trifft. Aussehen unverändert (Seitenbilder vor und nach dem Aufräumen gleich).
+
 ## Journal ersetzt das Tagebuch (22.12., Pakete 2 und 3, keine Migration)
 - Konzept: Projektordner `journal-bevel/`. Route bleibt `/tagebuch` (Links, Mitteilungen, Uhr), Tab und Seitenleiste heißen „Journal“. `components/JournalView.tsx` ersetzt `TagebuchView`; Wochenleiste, Dreifach-Schalter, Alkohol-Blatt in `components/journal/`, Hilfen in `lib/journal.ts`.
 - Speichert `habit_answers` (Ja/Nein) und `influences` (nur Ja) zusammen. Gruppen: Morgens (Check-in, Gewicht, Medikamente), Tagsüber (Alkohol als Zahl, Getränke, Training, Gewohnheiten), Abends (Abschluss, Sauna), Körper (Periode, Krank, Prämenstruelle Symptome nur in der späten Lutealphase, Eisprung-Zeichen nur im Eisprung-Fenster, Symptome, Anzeichen, Hitzewallungen, Muskelkrämpfe). „Krank“ und „Prämenstruelle Symptome“ stehen nur in `habit_answers`.

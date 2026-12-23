@@ -20,10 +20,6 @@ export function bereichSeit(l: Lage, tage: number): string {
 }
 
 /** Liegt die Lage auf der ungünstigen Seite? (HRV: unter ist ungünstig, Ruhepuls: über) */
-export function unguenstig(l: Lage, higherIsBetter: boolean): boolean {
-  return higherIsBetter ? l === "unter" : l === "über";
-}
-
 /** Belastung zum Ziel: „unter dem Ziel“ · „im Ziel“ · „über dem Ziel“ · „Pause“ */
 export function zielWort(wert: number, ziel: { lo: number; hi: number; pause?: boolean }): string {
   if (ziel.pause) return "Pause";

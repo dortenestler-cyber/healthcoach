@@ -5,7 +5,6 @@ import EditSheet from "@/components/ui/EditSheet";
 import ChipWahl, { type Chip } from "@/components/ui/ChipWahl";
 import SegmentWahl from "@/components/ui/SegmentWahl";
 import { BLEEDING } from "@/lib/catalog";
-import { SAUNA_GAENGE, SAUNA_WANN, WANN_LABEL, type HabitDetails, type SaunaDetails } from "@/lib/habits";
 
 // Blätter fürs Tagebuch (Paket B): je Eintragsart ein Blatt mit genau einer Aufgabe. Jede Änderung speichert sofort
 // über das Tagebuch (Zustand dort, Speichern nach kurzer Pause).
@@ -67,37 +66,6 @@ export function StaerkeBlatt({ titel, open, onClose, jetzt, jetztLabel, haeufig,
           <SegmentWahl key={e.key} kompakt label={e.label} levels={STUFEN} value={werte[e.key]} onChange={(v) => onChange(e.key, v)} />
         ))}
       </div>
-    </EditSheet>
-  );
-}
-
-export function GewohnheitenBlatt({ open, onClose, optionen, weitere, gewaehlt, onToggle, details, onSauna, hinweis }: {
-  open: boolean; onClose: () => void; optionen: Chip[]; weitere: Chip[]; gewaehlt: string[]; onToggle: (key: string) => void;
-  details: HabitDetails; onSauna: (patch: Partial<SaunaDetails>) => void; hinweis?: string;
-}) {
-  const [mehr, setMehr] = useState(false);
-  const liste = [...optionen, ...(mehr ? weitere : [])];
-  return (
-    <EditSheet title="Gewohnheiten" open={open} onClose={onClose} instant>
-      <ChipWahl label="Gewohnheiten" mehrfach optionen={liste} gewaehlt={gewaehlt} onChange={(keys) => {
-        const diff = [...liste.map((c) => c.key)].filter((k) => keys.includes(k) !== gewaehlt.includes(k));
-        diff.forEach(onToggle);
-      }} />
-      {weitere.length > 0 && (
-        <button type="button" className="btn btn-link blatt-mehr" onClick={() => setMehr(!mehr)} aria-expanded={mehr}>
-          {mehr ? "Weniger anzeigen" : `Weitere anzeigen (${weitere.length})`}
-        </button>
-      )}
-      {gewaehlt.includes("sauna") && (
-        <>
-          <p className="blatt-label">Sauna · Gänge</p>
-          <ChipWahl label="Sauna Gänge" optionen={SAUNA_GAENGE.map((g) => ({ key: g, label: g }))} gewaehlt={details.sauna?.gaenge ? [details.sauna.gaenge] : []} onChange={(k) => onSauna({ gaenge: k[0] })} />
-          <p className="blatt-label">Sauna · Wann</p>
-          <ChipWahl label="Sauna Zeitpunkt" optionen={SAUNA_WANN.map((w) => ({ key: w, label: WANN_LABEL[w] }))} gewaehlt={details.sauna?.wann ? [details.sauna.wann] : []} onChange={(k) => onSauna({ wann: k[0] })} />
-          <ChipWahl label="Kältebecken" mehrfach optionen={[{ key: "kb", label: "Danach Kältebecken" }]} gewaehlt={details.sauna?.kaeltebecken ? ["kb"] : []} onChange={(k) => onSauna({ kaeltebecken: k.includes("kb") })} />
-        </>
-      )}
-      {hinweis && <p className="meta">{hinweis}</p>}
     </EditSheet>
   );
 }
