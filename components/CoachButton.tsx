@@ -8,7 +8,7 @@ import { coachPanel, useCoachPanel, useTablet, useWide } from "@/lib/layout";
 
 // Schwebender Knopf, auf jeder Seite sichtbar.
 // Öffnet den Coach; im Coach selbst wird er zum Schließen-Knopf.
-// Beim Scrollen nach unten weicht er aus, damit er keine Knöpfe verdeckt; beim Scrollen nach oben kommt er zurück.
+// Am Handy schrumpft die Zeile beim Scrollen nach unten zum runden Symbol und kommt oben und beim Hochscrollen zurück (ab 768 px blendet der Knopf aus).
 export default function CoachButton() {
   const pathname = usePathname();
   const router = useRouter();
@@ -49,8 +49,7 @@ export default function CoachButton() {
       className="coach-fab"
       data-open={open}
       data-hidden={hidden}
-      tabIndex={hidden ? -1 : undefined}
-      aria-label={open ? "Coach schließen" : offen ? `Coach öffnen, ${offen} offene Hinweise` : "Coach öffnen"}
+            aria-label={open ? "Coach schließen" : offen ? `Coach öffnen, ${offen} offene Hinweise` : "Coach öffnen"}
       onClick={onClick}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
