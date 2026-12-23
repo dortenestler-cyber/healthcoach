@@ -3512,6 +3512,8 @@ button.back-link { background: none; border: 0; padding: 0; color: var(--text); 
 .plus-kreis { position: absolute; left: 0; top: 0; margin: -26px 0 0 -26px; border: 0; border-radius: 50%; background: var(--card-2); color: var(--text); box-shadow: var(--shadow-card), 0 6px 16px rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; transform: translate(var(--x), var(--y)); animation: plus-kreis var(--dur-sheet) var(--ease-out) backwards; animation-delay: var(--d); }
 .plus-kreis:active { background: var(--fill); }
 .plus-kreis-alles { background: var(--fill); color: var(--text-2); }
+/* Bei offenem Plus-Menü verdeckt die Coach-Zeile nichts */
+body:has(.plus-wrap[data-offen="true"]) .coach-fab { opacity: 0; pointer-events: none; }
 @keyframes plus-ein { from { opacity: 0; } }
 @keyframes plus-kreis { from { transform: translate(0, 0) scale(0.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .plus-schleier, .plus-kreis { animation: none; } .plus-knopf { transition: none; } }

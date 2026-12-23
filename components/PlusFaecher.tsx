@@ -8,11 +8,12 @@ import { AKTIONEN, useSchnellaktionen, type Aktion } from "@/lib/schnellaktionen
 import { oeffneBlatt } from "@/lib/useBlatt";
 import { useDrinks } from "@/lib/useDrinks";
 
-// ＋ in der Mitte der Leiste (Paket D, Pitch „Erfassen ist eine Handlung“): öffnet einen Halbmond aus kleinen Kreisen über dem Knopf.
+// ＋ in der Mitte der Leiste (Paket D, Pitch „Erfassen ist eine Handlung“): öffnet eine Säule aus kleinen Kreisen genau über dem Knopf (frei von Leiste und Coach-Zeile).
 // Höchstens fünf Schnellaktionen, von dir gewählt (Einstellungen › Schnellaktionen), der letzte Kreis ist „Alles erfassen“.
 // Nur Symbole; der Name steht darüber, solange ein Kreis berührt oder fokussiert ist. Ein Tipp führt die Aktion aus.
-const R = 124; // Radius des Halbmonds in px
 const KREIS = 52;
+const ABSTAND = 64; // Mitte zu Mitte, Kreise berühren sich nie
+const START = 58; // Mitte des ersten Kreises über dem Knopf
 
 export default function PlusFaecher() {
   const pathname = usePathname();
@@ -65,12 +66,11 @@ export default function PlusFaecher() {
     <div className="plus-wrap" data-offen={offen}>
       {offen && <button type="button" className="plus-schleier" aria-label="Schließen" onClick={() => setOffen(false)} />}
       {offen && (
-        <div className="plus-faecher" role="menu" aria-label="Eintragen">
+        <div className="plus-faecher" role="menu" aria-label="Eintragen" style={{ ["--faecher-h" as string]: START + (n - 1) * ABSTAND + KREIS / 2 + "px" }}>
           <div className="plus-name" aria-live="polite">{aktiv ?? "Eintragen"}</div>
           {liste.map((a, i) => {
-            const winkel = ((178 - (n > 1 ? (i * 84) / (n - 1) : 42)) * Math.PI) / 180;
-            const x = Math.round(R * Math.cos(winkel));
-            const y = Math.round(-R * Math.sin(winkel));
+            const x = 0;
+            const y = -(START + i * ABSTAND);
             return (
               <button
                 key={a.key}
