@@ -51,6 +51,8 @@ async function garminToken(rawKey: string): Promise<string> {
   const res = await fetch(url, {
     method: "POST",
     headers: { Authorization: `ApiKey ${apiKey}`, Accept: "*/*", "User-Agent": "HealthCoach/1.0" },
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
   });
   const ms = Date.now() - t0;
   if (!res.ok) {
@@ -76,6 +78,8 @@ async function garminGet(token: string, path: string): Promise<Any> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await fetch(`${GARMIN}${path}`, {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
     });
     if (res.status === 204) return null;
     if (res.status === 429) {

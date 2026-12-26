@@ -126,3 +126,4 @@ Was schon in `CLAUDE.md` oder einem Konzept steht, gehört nicht hierher.
 2026-12-14 · OF/DA · Nutzerin: Kalender wird Vorausschau (feste Zeichen statt Chips, Als Nächstes, Hinweise, eigene Termine mit Migration, Periode im Abo, Periodenhinweis nur aus eigenen Daten, Rückblick nur im Tagesblatt) · Konzept `kalender-neu/`
 2026-12-22 · DA · Nutzerin: Journal ersetzt das Tagebuch, „Nein“ wird gespeichert (Migration habit_answers freigegeben) · Konzept journal-bevel, Paket 1
 2026-12-26 · OF · Nutzerin: Peri wird in Health Coach eingearbeitet; keine Seite „Für die Praxis“, keine Lebensphase, kein „Wissen“ · Zykluslängen mit Hinweis und Garmin-Abgleich gebaut (Konzept: Projektordner peri-kombination/)
+2026-12-26 · DA · Garmin-Abruf: Zeitlimit 15 s und keine Weiterleitungen (aus Peri übernommen) · wartet auf Freigabe, da Supabase-Funktion
