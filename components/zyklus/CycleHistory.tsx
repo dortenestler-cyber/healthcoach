@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { DayBars, Heatmap, LineBand, ValueHeader } from "@/components/charts";
 import type { Diary } from "@/lib/insights";
-import { avgBefore, cycleLengthView, flashesPerWeek, symptomHeat } from "@/lib/zyklusAuswertung";
+import { avgBefore, cycleLengthView, flashesPerWeek, symptomHeat, zyklusAbweichung } from "@/lib/zyklusAuswertung";
 import Icon from "@/components/ui/Icon";
 
 const days = (v: number) => `${Math.round(v)} T.`;
@@ -15,6 +15,7 @@ const de1 = (v: number) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 
 export default function CycleHistory({ today, diary, flashes, showFlashes, muscle, teil = "alle" }: { today: string; diary: Diary[]; flashes: string[]; showFlashes: boolean; muscle?: Map<string, number>; teil?: "alle" | "perioden" | "symptome" }) {
   const cl = cycleLengthView(diary, today);
   const last = cl.recent[cl.recent.length - 1];
+  const abw = zyklusAbweichung(diary, today);
   const y = cl.yearAgo;
   let sentence = "Die Zykluslängen erscheinen ab zwei eingetragenen Perioden.";
   if (last && !y) sentence = `Dein letzter Zyklus dauerte ${last.length} Tage. Der Vergleich mit dem Vorjahr kommt ab 3 Zyklen von damals.`;
@@ -62,6 +63,12 @@ export default function CycleHistory({ today, diary, flashes, showFlashes, muscl
             />
           )}
         </ValueHeader>
+        {abw && (
+          <div className="suggest suggest-warn" role="alert">
+            <span className="row-strong">{abw.titel}</span>
+            <span>Sprich das bei deiner Frauenärztin an.</span>
+          </div>
+        )}
         <Link href="#perioden" className="settings-link">Vergangene Perioden nachtragen <Icon name="weiter" size={14} /></Link>
       </section>
       )}

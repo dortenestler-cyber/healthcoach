@@ -35,6 +35,17 @@ export function cycleLengthView(diary: Diary[], today: string): { recent: Cycle[
   return { recent: all.slice(-12), yearAgo: middleHalf(old.map((c) => c.length), 3), yearAgoN: old.length };
 }
 
+// Hinweis zur Ärztin, wenn die letzten drei Zyklen um mindestens 7 Tage schwanken oder die letzte Periode über 60 Tage zurückliegt.
+// Kein Befund, nur der Verweis auf ärztliche Abklärung.
+export function zyklusAbweichung(diary: Diary[], today: string): { titel: string } | null {
+  const starts = periodStarts(diary).filter((s) => s <= today);
+  const last = starts[starts.length - 1];
+  if (last && between(last, today) > 60) return { titel: `Seit ${between(last, today)} Tagen keine Periode eingetragen.` };
+  const l = cycles(diary).slice(-3).map((c) => c.length);
+  if (l.length === 3 && Math.max(...l) - Math.min(...l) >= 7) return { titel: `Deine letzten drei Zyklen schwanken um ${Math.max(...l) - Math.min(...l)} Tage.` };
+  return null;
+}
+
 // Hitzewallungen pro Woche (Montag bis Sonntag), älteste zuerst. Die laufende Woche zählt bis heute.
 export function flashesPerWeek(times: string[], today: string, weeks = 12): { monday: string; count: number }[] {
   const mon = addDays(today, -((new Date(today + "T12:00:00").getDay() + 6) % 7));
