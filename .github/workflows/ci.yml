@@ -45,7 +45,7 @@ jobs:
           npm install --no-save --package-lock=false pg@8 jpeg-js@0.4.4
           supabase status -o env > /tmp/stack.env
           set -a; . /tmp/stack.env; set +a
-          node tests/pilot/stack.mjs
+          PILOT_LOCAL_ONLY=1 node tests/pilot/stack.mjs
       - name: Stack stoppen
         if: always()
         run: supabase stop --no-backup

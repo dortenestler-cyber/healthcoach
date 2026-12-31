@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { daysAgo, isoDay } from "@/lib/dates";
+import { daysAgo, isoDay, shiftDay } from "@/lib/dates";
+import { aktivitaet } from "@/lib/essenAktivitaet";
+import { pilotEnabled } from "@/lib/pilot";
 import styles from "./page.module.css";
 import Access from "./Access";
 
@@ -123,7 +125,15 @@ export default function Food() {
   const [flags, setFlags] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [photoOk, setPhotoOk] = useState(false);
   const sb = supabase();
+  const pilot = pilotEnabled();
+  useEffect(() => {
+    if (!sb || !pilot) return;
+    void sb
+      .rpc("pilot_status")
+      .then(({ data }) => setPhotoOk(data?.photo === true));
+  }, [sb, pilot]);
   useEffect(() => {
     const refresh = () => setDay(isoDay());
     refresh();
@@ -143,21 +153,15 @@ export default function Food() {
       sb.from("food_goals").select("kcal,protein").limit(1),
       sb
         .from("body_measurements")
-        .select("day,weight_kg,pilot:day")
+        .select("day,weight_kg")
         .gte("day", isoDay(daysAgo(13))),
-      sb
-        .from("planned_sessions")
-        .select("sport,status,pilot:day")
-        .eq("day", day),
+      sb.from("planned_sessions").select("sport,status").eq("day", day),
       sb
         .from("garmin_activities")
-        .select("name,type_key,duration_s,pilot:day")
+        .select("name,type_key,duration_s")
         .gte("start_local", day + "T00:00:00")
-        .lt("start_local", day + "T23:59:59"),
-      sb
-        .from("garmin_daily")
-        .select("sleep_seconds,bb_max,pilot:day")
-        .eq("day", day),
+        .lt("start_local", shiftDay(day, 1) + "T00:00:00"),
+      sb.from("garmin_daily").select("sleep_seconds,bb_max").eq("day", day),
     ]).then(([e, g, w, t, ga, s]) => {
       if (!active) return;
       if (e.error || g.error) {
@@ -165,30 +169,36 @@ export default function Food() {
         return;
       }
       setEntries(e.data);
+      try {
+        const open = JSON.parse(
+          sessionStorage.getItem("essen-offen") ?? "null",
+        );
+        if (open?.day === day && !e.data.some((x: Entry) => x.id === open.id)) {
+          setId(open.id);
+          setSource(open.source);
+          setText(open.portion ?? "");
+          setDraft({ kcal: open.kcal, protein: open.protein });
+          setMessage(
+            "Unbestätigte Mahlzeit wiederhergestellt. Bitte erneut speichern.",
+          );
+        } else sessionStorage.removeItem("essen-offen");
+      } catch {
+        sessionStorage.removeItem("essen-offen");
+      }
       setGoals(g.data[0] ?? null);
       setWeights(w.data ?? []);
       const sleep = s.data?.[0];
-      const sessions = t.data ?? [];
-      const list = (status: string) =>
-        sessions
-          .filter((r) => r.status === status)
-          .map((r) => r.sport)
-          .join(", ");
-      const done = [
-        list("erledigt"),
-        ...(ga.data ?? []).map(
-          (r) =>
-            (r.name || r.type_key) +
-            (r.duration_s ? " " + Math.round(r.duration_s / 60) + " min" : ""),
-        ),
-      ]
-        .filter(Boolean)
-        .join(", ");
+      const act = aktivitaet(t.data ?? [], ga.data ?? []);
+      if (w.error || t.error || ga.error || s.error)
+        setMessage(
+          "Gewicht, Training oder Erholung konnten nicht geladen werden.",
+        );
       setActivity(
         [
-          list("geplant") && "Geplant: " + list("geplant"),
-          done && "Absolviert: " + done,
-          list("ausgelassen") && "Ausgelassen: " + list("ausgelassen"),
+          act.geplant.length && "Geplant: " + act.geplant.join(", "),
+          act.absolviert.length && "Absolviert: " + act.absolviert.join(", "),
+          act.ausgelassen.length &&
+            "Ausgelassen: " + act.ausgelassen.join(", "),
           sleep?.sleep_seconds &&
             "Schlaf " + (sleep.sleep_seconds / 3600).toFixed(1) + " h",
           sleep?.bb_max != null && "Body Battery max. " + sleep.bb_max,
@@ -266,27 +276,37 @@ export default function Food() {
       String(values.get("portion") ?? "")
         .trim()
         .slice(0, 60) || null;
+    if (!goal)
+      sessionStorage.setItem(
+        "essen-offen",
+        JSON.stringify({
+          day,
+          id: uid,
+          ...m,
+          portion,
+          source: edited ? "manuell" : source,
+        }),
+      );
     setBusy(true);
     const { error } = goal
       ? await sb.from("food_goals").upsert(m, { onConflict: "user_id" })
-      : await sb
-          .from("food_log")
-          .upsert(
-            {
-              ...m,
-              day,
-              id: uid,
-              source: edited ? "manuell" : source,
-              portion,
-            },
-            { onConflict: "user_id,id" },
-          );
+      : await sb.from("food_log").upsert(
+          {
+            ...m,
+            day,
+            id: uid,
+            source: edited ? "manuell" : source,
+            portion,
+          },
+          { onConflict: "user_id,id" },
+        );
     setBusy(false);
     if (error) {
       setMessage("Speichern unbestätigt. Bitte erneut versuchen.");
       return;
     }
     if (!goal) {
+      sessionStorage.removeItem("essen-offen");
       setId("");
       setDraft(null);
       setPhoto("");
@@ -454,46 +474,70 @@ export default function Food() {
             Werte selbst eintragen
           </button>
         )}
-        <details>
-          <summary>Foto aufnehmen</summary>
-          <p>
-            Nur Essen fotografieren. Die App speichert das Bild nicht. Erst auf
-            Knopfdruck geht es zur Schätzung an Anthropic.
-          </p>
-          <input
-            aria-label="Essensfoto"
-            type="file"
-            accept="image/*"
-            capture="environment"
-            disabled={busy}
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              setPhoto("");
-              if (file) {
-                setBusy(true);
-                try {
-                  setPhoto(await resize(file));
-                } catch {
-                  setMessage("Foto nicht lesbar.");
-                } finally {
+        {pilot && (
+          <details>
+            <summary>Foto aufnehmen</summary>
+            <label>
+              <input
+                type="checkbox"
+                checked={photoOk}
+                disabled={busy}
+                onChange={async (e) => {
+                  const allow = e.target.checked;
+                  if (!sb) return;
+                  setBusy(true);
+                  const { error } = await sb.rpc("pilot_photo_optin", {
+                    allow,
+                  });
                   setBusy(false);
+                  if (!error) setPhotoOk(allow);
+                  else
+                    setMessage(
+                      "Zustimmung unbestätigt. Bitte erneut versuchen.",
+                    );
+                }}
+              />{" "}
+              Foto-Analyse erlauben (getrennt vom Zugang für Carlo)
+            </label>
+            <p>
+              Nur Essen fotografieren. Die App speichert das Bild nicht. Erst
+              auf Knopfdruck geht es zur Schätzung an Anthropic.
+            </p>
+            <input
+              aria-label="Essensfoto"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={busy || !photoOk}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                setPhoto("");
+                if (file) {
+                  setBusy(true);
+                  try {
+                    setPhoto(await resize(file));
+                  } catch {
+                    setMessage("Foto nicht lesbar.");
+                  } finally {
+                    setBusy(false);
+                  }
                 }
-              }
-            }}
-          />
-          {photo && (
-            <>
-              <img src={photo} alt="Lokale Vorschau" width="160" />
-              <button className="btn" disabled={busy} onClick={analyse}>
-                Dieses Foto einmal an Anthropic senden
-              </button>
-              <button className="btn" onClick={() => setPhoto("")}>
-                Verwerfen
-              </button>
-            </>
-          )}
-        </details>
+              }}
+            />
+            {photo && (
+              <>
+                <img src={photo} alt="Lokale Vorschau" width="160" />
+                <button className="btn" disabled={busy} onClick={analyse}>
+                  Dieses Foto einmal an Anthropic senden
+                </button>
+                <button className="btn" onClick={() => setPhoto("")}>
+                  Verwerfen
+                </button>
+              </>
+            )}
+          </details>
+        )}
         <div role="status">{message}</div>
         {draft && fields(draft)}
       </section>
@@ -550,7 +594,7 @@ export default function Food() {
                   : "Portionen und Einträge prüfen. Erst nach mehreren Wochen neu entscheiden."}
         </p>
       </section>
-      <Access />
+      {pilot && <Access />}
     </div>
   );
 }

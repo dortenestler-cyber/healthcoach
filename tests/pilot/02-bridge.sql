@@ -42,6 +42,7 @@ declare
  d date;
  signature bytea:=sha256(convert_to(command::text,'UTF8'));
  prior bytea;
+ changed int;
  result jsonb;
  denied constant jsonb:='{"status":"denied"}';
 begin
@@ -78,7 +79,9 @@ begin
  elsif op='weight.write' and command-array['op','id','day','kg']::text[]='{}'
  and jsonb_typeof(command->'kg')='number' and (command->>'kg')::numeric between 1 and 999 then
  insert into public.body_measurements(user_id,day,weight_kg) values(a.owner_id,d,(command->>'kg')::numeric)
- on conflict(user_id,day) do update set weight_kg=excluded.weight_kg;
+ on conflict(user_id,day) do update set weight_kg=excluded.weight_kg where public.body_measurements.weight_kg is null;
+ get diagnostics changed=row_count;
+ if changed=0 then return denied; end if; -- a weight already exists for that day: never overwritten by Carlo
  elsif op='training.write' and command-array['op','id','day','sport']::text[]='{}'
  and command->>'sport' in ('karate','kettlebell','klettern','ausdauer','sonstiges') then
  insert into public.planned_sessions(user_id,day,sport) values(a.owner_id,d,command->>'sport');
@@ -92,6 +95,33 @@ end $$;
 revoke all on function public.pilot_command from public,anon,authenticated;
 grant usage on schema public to pilot_gateway;
 grant execute on function public.pilot_command to pilot_gateway;
+
+-- Photo opt-in (separate from Carlo access) and atomic daily quota. Owner always auth.uid().
+create table pilot_private.photo_optin (owner_id uuid primary key references auth.users on delete cascade, enabled boolean not null);
+create table pilot_private.photo_quota (owner_id uuid references auth.users on delete cascade, day date, n int not null default 0, primary key(owner_id,day));
+create function public.pilot_photo_optin(allow boolean) returns void language plpgsql security definer set search_path='' as $f$
+begin
+ if auth.uid() is null or allow is null then raise exception 'denied'; end if;
+ insert into pilot_private.photo_optin values(auth.uid(),allow) on conflict(owner_id) do update set enabled=excluded.enabled;
+end $f$;
+create function public.pilot_photo_charge() returns boolean language plpgsql security definer set search_path='' as $f$
+declare used int;
+begin
+ if auth.uid() is null or not coalesce((select enabled from pilot_private.photo_optin where owner_id=auth.uid()),false) then return false; end if;
+ insert into pilot_private.photo_quota values(auth.uid(),current_date,1) on conflict(owner_id,day) do update set n=pilot_private.photo_quota.n+1 returning n into used;
+ delete from pilot_private.photo_quota where day<current_date-7;
+ return used<=20;
+end $f$;
+-- Status for the owner's UI after reload: scopes and expiry only, never the verifier.
+create function public.pilot_status() returns jsonb language sql security definer set search_path='' as $f$
+ select jsonb_build_object(
+  'photo',coalesce((select enabled from pilot_private.photo_optin where owner_id=auth.uid()),false),
+  'scopes',(select to_jsonb(permissions) from pilot_private.access where owner_id=auth.uid() and expires>now()),
+  'expires',(select expires from pilot_private.access where owner_id=auth.uid() and expires>now()))
+ where auth.uid() is not null
+$f$;
+revoke all on function public.pilot_photo_optin, public.pilot_photo_charge, public.pilot_status from public,anon;
+grant execute on function public.pilot_photo_optin, public.pilot_photo_charge, public.pilot_status to authenticated;
 
 -- After any restore or incident: invalidate every token, keep data and receipts.
 create function pilot_private.after_restore() returns void language sql security definer set search_path='' as $f$

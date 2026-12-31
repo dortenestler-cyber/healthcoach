@@ -1,0 +1,8 @@
+{
+  "food_log": "id,kcal,protein,source,portion",
+  "food_goals": "kcal,protein",
+  "body_measurements": "day,weight_kg",
+  "planned_sessions": "sport,status",
+  "garmin_activities": "name,type_key,duration_s",
+  "garmin_daily": "sleep_seconds,bb_max"
+}

@@ -1,5 +1,17 @@
 // Isolated handler. Inject trusted origin, JWT verification + per-account quota,
 // metadata-stripping JPEG decoder with pixel limit, and server-only credentials.
+import { readBounded } from "./bounded.mjs";
+
+// Echte Prüfung gegen Supabase: Token muss von Auth anerkannt sein, danach atomare Zustimmung+Tagesquote per RPC.
+export const supabaseAuth = ({ apiUrl, anonKey, fetchFn = fetch }) => async (authorization) => {
+  if (!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(authorization ?? "")) return false;
+  const headers = { apikey: anonKey, authorization, "content-type": "application/json" };
+  const user = await fetchFn(apiUrl + "/auth/v1/user", { headers, redirect: "error", signal: AbortSignal.timeout(5000) });
+  if (!user.ok) return false;
+  const charge = await fetchFn(apiUrl + "/rest/v1/rpc/pilot_photo_charge", { method: "POST", headers, body: "{}", redirect: "error", signal: AbortSignal.timeout(5000) });
+  return charge.ok && (await charge.json()) === true;
+};
+
 export function mealPhoto({
   origin,
   authorizeAndCharge,
@@ -7,6 +19,8 @@ export function mealPhoto({
   key,
   model,
   send = fetch,
+  upstream = "https://api.anthropic.com/v1/messages",
+  readMs = 5000,
 }) {
   return async (req) => {
     const headers = {
@@ -30,7 +44,9 @@ export function mealPhoto({
         return fail();
       const size = Number(req.headers.get("content-length"));
       if (!size || size > 1200000) return fail();
-      const body = await req.json();
+      const text = await readBounded(req, size, readMs);
+      if (text === null || Buffer.byteLength(text) !== size) return fail();
+      const body = JSON.parse(text);
       if (
         body?.consent !== true ||
         typeof body.jpeg !== "string" ||
@@ -40,7 +56,7 @@ export function mealPhoto({
         return fail();
       const data = await cleanJPEG(body.jpeg);
       if (!data) return fail();
-      const res = await send("https://api.anthropic.com/v1/messages", {
+      const res = await send(upstream, {
         method: "POST",
         redirect: "error",
         signal: AbortSignal.timeout(15000),

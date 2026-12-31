@@ -46,3 +46,22 @@ Carlo ist kein Supabase-Konto und soll keine Sitzung der Nutzerin erhalten. Ein 
 ## Entfallene Offline-Funktion
 
 Der Service Worker hielt bisher Supabase-Lesezugriffe (Tabellen) für den Offline-Betrieb vor. Das entfällt: Ohne Netz zeigt die App ihre Hülle, aber keine zuletzt geladenen Werte mehr (z. B. Garmin-Verläufe, Tagebuch, Gesundheit).
+
+## Dritte Runde: Schalter, Foto-Handler, Zugang, Parallelität
+
+- **Staging-Schalter:** Foto-Analyse, Foto-Zustimmung und Carlo-Zugang erscheinen nur, wenn NEXT_PUBLIC_PILOT_STAGING genau dem Host der Supabase-Adresse entspricht (lib/pilot.ts, getestet in flag.mjs). Ohne Wert, also in Produktion und im normalen Build von ci.yml, ist alles aus. Der Design-Test und test:design setzen 127.0.0.1.
+- **Lokaler Test ist gesperrt:** stack.mjs bricht ab, wenn API_URL oder DB_URL nicht auf localhost zeigen oder PILOT_LOCAL_ONLY=1 fehlt. Admin-SQL geht nur an diese lokale Datenbank.
+- **Foto-Handler (meal-photo.mjs, edge/meal-photo.ts):** Herkunft fest, Konto über Supabase Auth (/auth/v1/user), serverseitige Foto-Zustimmung und atomare Tagesquote (20) per RPC pilot_photo_charge, Eingangsgrenze und begrenzter Strom, Decodieren und Neukodieren, Antwort nur kcal, protein und unsicher. Kein Konto- oder Gesundheitskontext geht an den Anbieter (getestet). Der Handler läuft im Test in Node gegen den lokalen Stack mit nachgebildetem Anbieter. **In der Deno-Edge-Runtime selbst wurde er nicht gestartet**, edge/meal-photo.ts ist nur der Einstieg und bewusst nicht unter supabase/functions, damit ein Merge ihn nicht hochlädt.
+- **Zugang für Carlo:** Das Geheimnis liegt nur im Arbeitsspeicher, nie im DOM, wird einmal per Knopf in die Zwischenablage kopiert und nach 60 Sekunden oder beim Schließen verworfen. Aktive Bereiche und Ablauf kommen nach dem Neuladen vom Server (pilot_status, ohne Prüfwert). Senderbindung gibt es nicht auf Netzebene: Der Schutz besteht aus dem Token-Hash, der eigenen Datenbankrolle pilot_gateway, 30 Anfragen je Minute und der Quote vor dem Gateway, die noch zu bauen ist.
+- **Training:** Geplant, absolviert und ausgelassen getrennt, Garmin und erledigte Pläne derselben Sportart zählen einmal. Garmin-Abfrage ohne Alias, Tagesende exklusiv 00:00 des Folgetags. Die Seite fragt mit den Feldlisten aus selects.json. Dieselben Abfragen laufen im Stack-Test gegen echtes PostgREST, die Browser-Tests prüfen, dass die Seite dieselben Felder sendet.
+- **Gewicht:** Carlo überschreibt nie einen vorhandenen Wert desselben Tages (abgelehnt), Taille bleibt unberührt.
+- **Mahlzeit nach Neuladen:** Unbestätigte Mahlzeit samt ID liegt bis zur Bestätigung im sessionStorage des Tabs und wird mit gleicher ID erneut gesendet.
+- **Parallelität:** Acht unabhängige Datenbankverbindungen: gleiche ID gleichzeitig ergibt eine Buchung, Widerruf gegen gleichzeitiges Schreiben ohne Phantomzeilen, nach Widerruf geht nichts mehr durch.
+
+## Grenzen, ehrlich
+
+- **Verschlüsselung:** Keine eigene Verschlüsselung der Daten in der Anwendung. Es gilt die Verschlüsselung im Ruhezustand und bei der Übertragung des Hosters. Eine Verschlüsselung einzelner Felder ist nicht gebaut.
+- **Restore:** Geprobt nur mit PGlite (Sicherung, Wiederherstellung, Tokens verworfen). Eine Probe auf dem lokalen Stack oder gehosteten Projekt (Point-in-Time, getrennte Schlüssel) steht aus.
+- **Aufbewahrung:** Empfangshashes 30 Tage, Foto-Quote 7 Tage, Bilder werden nicht gespeichert. Löschfristen für Mahlzeiten legt Dodo fest.
+- **Offline:** Nur die statische Hülle. Vor einem Merge entscheidet Dodo, ob ein sicheres Offline-Modell nötig ist.
+- Satz weiter oben, die Fotovorlage brauche noch Decoder und Quote, ist durch diese Runde überholt: Decoder, Quote und Zustimmung sind im Test umgesetzt, Betrieb mit Secrets und Anbieter-Vertrag nicht.

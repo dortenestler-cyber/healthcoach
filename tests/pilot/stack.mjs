@@ -5,16 +5,22 @@ import { createHmac, createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { gateway } from "./gateway.mjs";
+import { mealPhoto, supabaseAuth } from "./meal-photo.mjs";
+import { cleanJPEG } from "./jpeg.mjs";
+import jpegjs from "jpeg-js";
 const env = process.env;
 for (const k of ["API_URL", "ANON_KEY", "SERVICE_ROLE_KEY", "JWT_SECRET", "DB_URL"]) assert.ok(env[k], k + " fehlt");
-assert.match(env.API_URL, /^http:\/\/(127\.0\.0\.1|localhost)/, "nur lokaler Stack");
+const local = (u) => ["127.0.0.1", "localhost", "::1", "[::1]"].includes(new URL(u).hostname);
+assert.ok(local(env.API_URL) && local(env.DB_URL), "nur lokaler Stack: API_URL und DB_URL müssen auf localhost zeigen");
+assert.equal(env.PILOT_LOCAL_ONLY, "1", "PILOT_LOCAL_ONLY=1 fehlt (Sperre gegen fremde Datenbanken)");
 const sql = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const admin = new pg.Client({ connectionString: env.DB_URL });
 await admin.connect();
 for (const f of ["01-food.sql", "02-bridge.sql"]) await admin.query(sql(f));
 const pw = randomBytes(12).toString("hex");
 await admin.query(`alter role pilot_gateway login password '${pw}'`);
-const gw = new pg.Client({ connectionString: env.DB_URL.replace(/\/\/[^@]*@/, "//pilot_gateway:" + pw + "@") });
+const gwUrl = env.DB_URL.replace(/\/\/[^@]*@/, "//pilot_gateway:" + pw + "@");
+const gw = new pg.Client({ connectionString: gwUrl });
 await gw.connect();
 
 const api = (path, { method = "GET", jwt, body, key = env.ANON_KEY } = {}) =>
@@ -87,5 +93,81 @@ assert.equal(Number((await admin.query("select count(*) c from pilot_private.acc
 await rpc(A, ["food.read"], hash(raw));
 await admin.query("select pilot_private.after_restore()");
 assert.equal((await send(cmd("food.read"))).status, 403);
+
+// --- Parallele, voneinander unabhängige Verbindungen: Widerruf gegen Schreiben, gleiche Vorgangs-ID
+const pool = [];
+for (let i = 0; i < 8; i++) { const c = new pg.Client({ connectionString: gwUrl }); await c.connect(); pool.push(c); }
+const raw3 = randomBytes(32).toString("hex");
+assert.equal((await rpc(A, ["food.write", "food.read"], hash(raw3))).status, 204);
+const sendOn = (c, body) => { const text = JSON.stringify(body); return gateway(c, async () => true)(new Request("https://x.invalid", { method: "POST", body: text, headers: { "content-type": "application/json", "content-length": String(Buffer.byteLength(text)), authorization: "Bearer hc1_" + raw3 } })); };
+const same = cmd("food.write", { kcal: 111, protein: 1 });
+const rs = await Promise.all(pool.map((c, i) => sendOn(c, i % 2 ? same : { ...same, kcal: 112 })));
+assert.equal(rs.filter((r) => r.status === 200).length >= 1, true);
+assert.equal(Number((await admin.query("select count(*) c from public.food_log where kcal in (111,112)")).rows[0].c), 1); // genau eine Buchung
+const before = Number((await admin.query("select count(*) c from public.food_log")).rows[0].c);
+const writes = Promise.all(pool.flatMap((c) => [1, 2, 3].map(() => sendOn(c, cmd("food.write", { kcal: 200, protein: 2 })))));
+const revoke = rpc(A, [], null);
+const [wr, rv] = await Promise.all([writes, revoke]);
+assert.equal(rv.status, 204);
+const accepted = wr.filter((r) => r.status === 200).length;
+assert.equal(Number((await admin.query("select count(*) c from public.food_log")).rows[0].c), before + accepted); // keine Phantomzeilen
+const after = await Promise.all(pool.map((c) => sendOn(c, cmd("food.write", { kcal: 300, protein: 3 }))));
+assert.ok(after.every((r) => r.status === 403)); // nach Widerruf geht nichts mehr durch
+assert.equal(Number((await admin.query("select count(*) c from public.food_log where kcal=300")).rows[0].c), 0);
+await Promise.all(pool.map((c) => c.end()));
+
+// --- Dieselben Abfragen wie die Seite gegen echtes PostgREST (Feldnamen, Zeitgrenzen)
+const sel = JSON.parse(readFileSync(new URL("selects.json", import.meta.url), "utf8"));
+const next = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+await admin.query("insert into public.garmin_activities(user_id,activity_id,type_key,name,start_local,duration_s) values($1,1,'strength_training','Kraft',$2,3600),($1,2,'running','Nacht',$3,600)", [A.id, day + " 23:59:30", next + " 00:00:00"]);
+await admin.query("insert into public.garmin_daily(user_id,day,sleep_seconds,bb_max) values($1,$2,25200,80)", [A.id, day]);
+const get = async (path) => { const r = await api(path, { jwt: A.jwt }); assert.equal(r.status, 200, path + " " + (await r.clone().text())); return r.json(); };
+await get(`/rest/v1/food_log?select=${sel.food_log}&day=eq.${day}&order=id`);
+await get(`/rest/v1/food_goals?select=${sel.food_goals}&limit=1`);
+await get(`/rest/v1/body_measurements?select=${sel.body_measurements}&day=gte.${day}`);
+await get(`/rest/v1/planned_sessions?select=${sel.planned_sessions}&day=eq.${day}`);
+assert.ok((await api(`/rest/v1/garmin_activities?select=name,type_key,duration_s,pilot:day`, { jwt: A.jwt })).status >= 400); // alter Alias bleibt abgelehnt
+const act = await get(`/rest/v1/garmin_activities?select=${sel.garmin_activities}&start_local=gte.${day}T00:00:00&start_local=lt.${next}T00:00:00`);
+assert.deepEqual(act.map((x) => x.name), ["Kraft"]); // 23:59:30 zählt, 00:00:00 des Folgetags nicht
+assert.equal((await get(`/rest/v1/garmin_daily?select=${sel.garmin_daily}&day=eq.${day}`))[0].bb_max, 80);
+
+// --- Fotoschätzung: echte Auth, Zustimmung, Quote, begrenzter Strom, Decoder
+const origin = "https://staging.invalid";
+let upstream = 0, seen = "";
+const photo = mealPhoto({
+  origin, key: "synthetischer-schluessel", model: "mock", readMs: 500,
+  authorizeAndCharge: supabaseAuth({ apiUrl: env.API_URL, anonKey: env.ANON_KEY }),
+  cleanJPEG,
+  send: async (_u, o) => { upstream++; seen = o.body; return Response.json({ content: [{ text: JSON.stringify({ kcal: 420, protein: 20, uncertain: false, extra: 1 }) }] }); },
+});
+const px = Buffer.alloc(32 * 32 * 4, 200);
+const img = jpegjs.encode({ data: px, width: 32, height: 32 }, 90).data;
+const exif = Buffer.concat([img.subarray(0, 2), Buffer.from([0xff, 0xe1, 0, 20]), Buffer.from("Exif\0\0GPSLat=48.1xx"), img.subarray(2)]);
+const ph = (jwt, body, headers = {}) => { const t = typeof body === "string" ? body : JSON.stringify(body); return photo(new Request(origin, { method: "POST", body: t, headers: { origin, authorization: jwt ? "Bearer " + jwt : "", "content-length": String(Buffer.byteLength(t)), ...headers } })); };
+const good = { consent: true, jpeg: exif.toString("base64") };
+assert.equal((await ph(A.jwt, good)).status, 403); // ohne serverseitige Zustimmung
+assert.equal((await rpc(A, [], null)).status, 204);
+assert.equal((await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: A.jwt, body: { allow: true } })).status, 204);
+assert.equal((await ph(null, good)).status, 403);
+assert.equal((await ph("a.b.c", good)).status, 403);
+assert.equal((await ph(forge({ sub: A.id, role: "authenticated", aud: "authenticated", exp: now + 600 }, "falsch-falsch-falsch-falsch-falsch!!"), good)).status, 403);
+assert.equal((await ph(A.jwt, { ...good, extra: 1 })).status, 403);
+assert.equal((await ph(A.jwt, { ...good, jpeg: Buffer.from("kein bild").toString("base64") })).status, 403);
+assert.equal(upstream, 0);
+const res = await ph(A.jwt, good);
+assert.equal(res.status, 200);
+assert.deepEqual(await res.json(), { kcal: 420, protein: 20, uncertain: false });
+assert.equal(upstream, 1);
+assert.ok(!Buffer.from(JSON.parse(seen).messages[0].content[0].source.data, "base64").includes("GPSLat")); // Metadaten entfernt
+assert.ok(!seen.includes(A.id) && !seen.toLowerCase().includes("weight")); // kein Konto-/Gesundheitskontext nach außen
+// Strom: riesiger Körper wird abgebrochen
+assert.equal((await ph(A.jwt, "x".repeat(1_300_000))).status, 403);
+// Quote 20 am Tag (4 schon verbraucht, auch fehlerhafte Anfragen zählen)
+let okc = 0; for (let i = 0; i < 25; i++) okc += (await ph(A.jwt, good)).status === 200 ? 1 : 0;
+assert.equal(okc, 16);
+assert.equal((await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: A.jwt, body: { allow: false } })).status, 204);
+assert.equal((await ph(A.jwt, good)).status, 403);
+const status = await (await api("/rest/v1/rpc/pilot_status", { method: "POST", jwt: A.jwt, body: {} })).json();
+assert.equal(status.photo, false);
 await gw.end(); await admin.end();
 console.log("Local Supabase stack passed");

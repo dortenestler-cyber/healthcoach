@@ -88,6 +88,8 @@ assert.equal((await send({ ...command("weight.write"), kg: 3 })).status, 200);
 const weights = (await (await send(command("weight.read"))).json()).data;
 assert.equal(weights.length, 1);
 assert.equal(weights[0].kg, 3);
+assert.equal((await send({ ...command("weight.write"), kg: 4 })).status, 403); // gleicher Tag: kein Überschreiben
+assert.equal((await (await send(command("weight.read"))).json()).data[0].kg, 3);
 assert.equal(
   (await send({ ...command("training.write"), sport: "karate" })).status,
   200,
@@ -121,6 +123,21 @@ assert.equal(
   ),
   1,
 );
+// Photo opt-in and quota
+await db.exec(`reset role; set role authenticated; set test.uid='${a}'`);
+assert.equal((await db.query("select pilot_photo_charge() r")).rows[0].r, false); // ohne Zustimmung
+await db.query("select pilot_photo_optin(true)");
+let okCharges = 0;
+for (let i = 0; i < 22; i++) okCharges += (await db.query("select pilot_photo_charge() r")).rows[0].r ? 1 : 0;
+assert.equal(okCharges, 20);
+await db.query("select pilot_photo_optin(false)");
+assert.equal((await db.query("select pilot_photo_charge() r")).rows[0].r, false);
+const st = (await db.query("select pilot_status() s")).rows[0].s;
+assert.equal(st.photo, false);
+assert.ok(!JSON.stringify(st).includes("fingerprint"));
+await db.exec(`set test.uid='${b}'`);
+assert.equal((await db.query("select pilot_photo_charge() r")).rows[0].r, false); // anderes Konto
+await db.exec("reset role");
 // Race: parallel identical and conflicting retries create exactly one write
 await grant(["food.write", "food.read"]);
 const raceCmd = { ...command("food.write"), kcal: 50, protein: 5 };

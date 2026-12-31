@@ -1,28 +1,6 @@
 import { createHash } from "node:crypto";
 // Inject a dedicated pg client and an atomic trusted-ingress rate limiter.
-// Liest höchstens max Bytes und höchstens ms Millisekunden, danach Abbruch (kein Puffern über das Limit hinaus).
-async function readBounded(request, max, ms) {
-  if (!request.body) return "";
-  const reader = request.body.getReader();
-  const chunks = [];
-  let size = 0;
-  const timer = setTimeout(() => reader.cancel().catch(() => {}), ms);
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > max) {
-        await reader.cancel().catch(() => {});
-        return null;
-      }
-      chunks.push(value);
-    }
-  } finally {
-    clearTimeout(timer);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
+import { readBounded } from "./bounded.mjs";
 export function gateway(db, allow, { readMs = 3000 } = {}) {
   return async (request) => {
     const reply = (status, data = { status: "denied" }) =>
