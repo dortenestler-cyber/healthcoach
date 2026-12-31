@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 // Isolated handler. Inject trusted origin, JWT verification + per-account quota,
 // metadata-stripping JPEG decoder with pixel limit, and server-only credentials.
 import { readBounded } from "./bounded.mjs";

@@ -40,12 +40,29 @@ jobs:
         run: |
           supabase init --force --with-intellij-settings=false --with-vscode-settings=false || supabase init --force
           supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,mailpit,supavisor
-      - name: Stack-Test mit echten Tokens
+      - name: Foto-Funktion in der lokalen Edge Runtime bereitstellen (nur in dieser Prüfung, nie im Repo-Pfad)
+        run: |
+          d=supabase/functions/meal-photo
+          mkdir -p $d
+          cp tests/pilot/meal-photo.mjs tests/pilot/jpeg.mjs tests/pilot/bounded.mjs $d/
+          sed 's#\.\./meal-photo\.mjs#./meal-photo.mjs#; s#\.\./jpeg\.mjs#./jpeg.mjs#' tests/pilot/edge/meal-photo.ts > $d/index.ts
+          echo '{"imports":{"jpeg-js":"npm:jpeg-js@0.4.4"}}' > $d/deno.json
+          printf 'PILOT_ORIGIN=https://staging.invalid\nANTHROPIC_API_KEY=synthetischer-schluessel\nPILOT_MODEL=mock\nPILOT_UPSTREAM=http://host.docker.internal:8788/v1/messages\n' > /tmp/pilot.env
+          (supabase functions serve meal-photo --no-verify-jwt --env-file /tmp/pilot.env > /tmp/edge.log 2>&1 &)
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/meal-photo -d '{}' || true)
+            [ "$code" = "403" ] && break
+            sleep 3
+          done
+          echo "Edge-Antwort: $code"
+          [ "$code" = "403" ] || { cat /tmp/edge.log; exit 1; }
+      - name: Stack-Test mit echten Tokens, Edge Runtime und Wiederherstellung
         run: |
           npm install --no-save --package-lock=false pg@8 jpeg-js@0.4.4
           supabase status -o env > /tmp/stack.env
           set -a; . /tmp/stack.env; set +a
-          PILOT_LOCAL_ONLY=1 node tests/pilot/stack.mjs
+          export RESTORE_CONTAINER=$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -1)
+          EDGE_URL=http://127.0.0.1:54321/functions/v1/meal-photo PILOT_LOCAL_ONLY=1 node tests/pilot/stack.mjs || { cat /tmp/edge.log | tail -40; exit 1; }
       - name: Stack stoppen
         if: always()
         run: supabase stop --no-backup

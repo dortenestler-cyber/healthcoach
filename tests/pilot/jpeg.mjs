@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 // Serverseitiger JPEG-Bereiniger: 1) Kopf-Prüfung (Aufbau, Pixelgrenze vor dem Decodieren, genau ein Bild ohne
 // Anhang), 2) echtes Decodieren mit Speichergrenze, 3) Neukodierung aus den Pixeln. Metadaten (EXIF, XMP, ICC,
 // Kommentare, angehängte Daten) überleben nicht, weil nur Pixel in die neue Datei gehen. Beschädigte oder

@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 // Liest höchstens max Bytes in höchstens ms Millisekunden; sonst Abbruch ohne weiteres Puffern.
 export async function readBounded(request, max, ms) {
   if (!request.body) return "";

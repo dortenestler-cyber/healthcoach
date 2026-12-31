@@ -8,11 +8,18 @@ import { gateway } from "./gateway.mjs";
 import { mealPhoto, supabaseAuth } from "./meal-photo.mjs";
 import { cleanJPEG } from "./jpeg.mjs";
 import jpegjs from "jpeg-js";
+import { execSync } from "node:child_process";
+import { createServer } from "node:http";
 const env = process.env;
 for (const k of ["API_URL", "ANON_KEY", "SERVICE_ROLE_KEY", "JWT_SECRET", "DB_URL"]) assert.ok(env[k], k + " fehlt");
 const local = (u) => ["127.0.0.1", "localhost", "::1", "[::1]"].includes(new URL(u).hostname);
 assert.ok(local(env.API_URL) && local(env.DB_URL), "nur lokaler Stack: API_URL und DB_URL müssen auf localhost zeigen");
 assert.equal(env.PILOT_LOCAL_ONLY, "1", "PILOT_LOCAL_ONLY=1 fehlt (Sperre gegen fremde Datenbanken)");
+const edgeUpstream = [];
+if (env.EDGE_URL) {
+  const mock = createServer((req, res) => { let b = ""; req.on("data", (d) => (b += d)); req.on("end", () => { edgeUpstream.push({ key: req.headers["x-api-key"], body: b }); res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ content: [{ text: JSON.stringify({ kcal: 333, protein: 22, uncertain: false }) }] })); }); });
+  await new Promise((r) => mock.listen(8788, "0.0.0.0", r));
+}
 const sql = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const admin = new pg.Client({ connectionString: env.DB_URL });
 await admin.connect();
@@ -170,5 +177,82 @@ assert.equal((await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt:
 assert.equal((await ph(A.jwt, good)).status, 403);
 const status = await (await api("/rest/v1/rpc/pilot_status", { method: "POST", jwt: A.jwt, body: {} })).json();
 assert.equal(status.photo, false);
+
+// --- Rate-Limit mit realer Gateway-Rolle (30 je Minute je Zugang)
+const raw4 = randomBytes(32).toString("hex");
+const C = await user();
+assert.equal((await rpc(C, ["food.read"], hash(raw4))).status, 204);
+const limited = [];
+for (let i = 0; i < 32; i++) {
+  const t = JSON.stringify(cmd("food.read"));
+  limited.push((await gateway(gw, async () => true)(new Request("https://x.invalid", { method: "POST", body: t, headers: { "content-type": "application/json", "content-length": String(Buffer.byteLength(t)), authorization: "Bearer hc1_" + raw4 } }))).status);
+}
+assert.equal(limited.filter((x) => x === 200).length, 30);
+assert.deepEqual(limited.slice(30), [403, 403]);
+// Wer darf pilot_command ausführen? Nur die Gateway-Rolle (Senderklasse), nicht anon und nicht authenticated
+const roles = (await admin.query("select r.rolname from pg_roles r where has_function_privilege(r.rolname,'public.pilot_command(text,jsonb)','execute') and not r.rolsuper and r.rolname not in ('supabase_admin','postgres') order by 1")).rows.map((x) => x.rolname);
+assert.ok(roles.includes("pilot_gateway") && !roles.includes("anon") && !roles.includes("authenticated"), JSON.stringify(roles));
+await rpc(C, [], null);
+
+// --- Foto-Handler in der lokalen Edge Runtime (nur wenn EDGE_URL gesetzt ist)
+if (env.EDGE_URL) {
+  assert.ok(local(env.EDGE_URL));
+  const edgeOrigin = "https://staging.invalid";
+  const e = (jwt, body, o = edgeOrigin) => fetch(env.EDGE_URL, { method: "POST", headers: { origin: o, ...(jwt ? { authorization: "Bearer " + jwt } : {}), "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) });
+  await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: A.jwt, body: { allow: false } });
+  assert.equal((await e(A.jwt, good)).status, 403); // Zustimmung aus
+  await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: A.jwt, body: { allow: true } });
+  assert.equal((await e(null, good)).status, 403);
+  assert.equal((await e(A.jwt.slice(0, -3) + "AAA", good)).status, 403);
+  assert.equal((await e(A.jwt, good, "https://evil.invalid")).status, 403);
+  assert.equal((await e(A.jwt, { ...good, extra: 1 })).status, 403);
+  assert.equal((await e(A.jwt, "x".repeat(1_300_000))).status, 403);
+  assert.equal((await e(A.jwt, { consent: true, jpeg: Buffer.from("kein bild").toString("base64") })).status, 403);
+  assert.equal(edgeUpstream.length, 0);
+  const er = await e(A.jwt, good);
+  assert.equal(er.status, 200);
+  assert.deepEqual(await er.json(), { kcal: 333, protein: 22, uncertain: false });
+  assert.equal(edgeUpstream.length, 1);
+  assert.equal(edgeUpstream[0].key, "synthetischer-schluessel");
+  const sentImg = Buffer.from(JSON.parse(edgeUpstream[0].body).messages[0].content[0].source.data, "base64");
+  assert.ok(!sentImg.includes("GPSLat") && jpegjs.decode(sentImg).width === 32);
+  assert.ok(!edgeUpstream[0].body.includes(A.id));
+  console.log("Edge runtime photo handler passed");
+}
+
+// --- Wiederherstellungsprobe im lokalen Stack: Dump der laufenden Datenbank in eine frische Datenbank
+if (env.RESTORE_CONTAINER) {
+  assert.match(env.RESTORE_CONTAINER, /^supabase_db_[\w-]+$/);
+  const sh = (c) => execSync(c, { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" });
+  await rpc(A, ["food.read"], hash(raw));
+  const meals = Number((await admin.query("select count(*) c from public.food_log")).rows[0].c);
+  const sum = Number((await admin.query("select coalesce(sum(kcal),0) s from public.food_log")).rows[0].s);
+  const receipts = Number((await admin.query("select count(*) c from pilot_private.receipts")).rows[0].c);
+  assert.ok(meals > 0 && receipts > 0);
+  const c = env.RESTORE_CONTAINER;
+  sh(`docker exec ${c} pg_dump -U postgres -Fc -f /tmp/probe.dump postgres`);
+  await admin.query("drop database if exists restore_probe");
+  await admin.query("create database restore_probe template template0");
+  try { sh(`docker exec ${c} pg_restore -U postgres -d restore_probe /tmp/probe.dump 2>&1`); } catch (err) { console.log("pg_restore Hinweise (erwartet bei Supabase-eigenen Objekten):", String(err.stdout || err.message).split("\n").slice(0, 3).join(" | ")); }
+  const r = new pg.Client({ connectionString: env.DB_URL.replace(/\/postgres$/, "/restore_probe") });
+  await r.connect();
+  assert.equal(Number((await r.query("select count(*) c from public.food_log")).rows[0].c), meals);
+  assert.equal(Number((await r.query("select coalesce(sum(kcal),0) s from public.food_log")).rows[0].s), sum);
+  assert.equal(Number((await r.query("select count(*) c from pilot_private.receipts")).rows[0].c), receipts);
+  assert.equal((await r.query("select relrowsecurity from pg_class where oid='public.food_log'::regclass")).rows[0].relrowsecurity, true); // RLS bleibt
+  assert.ok((await r.query("select count(*) c from pg_policies where tablename='food_log'")).rows[0].c > 0);
+  assert.equal(Number((await r.query("select count(*) c from pilot_private.access")).rows[0].c) > 0, true); // vor der Bereinigung noch Freigaben
+  await r.query("select pilot_private.after_restore()");
+  assert.equal(Number((await r.query("select count(*) c from pilot_private.access")).rows[0].c), 0);
+  await r.end();
+  const g2 = new pg.Client({ connectionString: gwUrl.replace(/\/postgres$/, "/restore_probe") });
+  await g2.connect();
+  const t = JSON.stringify(cmd("food.read"));
+  assert.equal((await gateway(g2, async () => true)(new Request("https://x.invalid", { method: "POST", body: t, headers: { "content-type": "application/json", "content-length": String(Buffer.byteLength(t)), authorization: "Bearer hc1_" + raw } }))).status, 403); // alte Tokens tot
+  await g2.end();
+  await admin.query("drop database restore_probe");
+  console.log("Restore probe in local stack passed");
+}
 await gw.end(); await admin.end();
 console.log("Local Supabase stack passed");
+process.exit(0);
