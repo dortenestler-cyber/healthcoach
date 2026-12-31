@@ -6,7 +6,8 @@
 const VERSION = "hc-v2";
 const PAGES = VERSION + "-seiten";
 const STATIC = VERSION + "-dateien";
-const DATA = "hc-daten"; // wird beim Abmelden geleert
+const DATA = "hc-daten"; // je Konto ein eigener Speicher (hc-daten-<Konto>), wird beim Abmelden und bei Kontowechsel geleert
+const SENSITIVE = /^\/rest\/v1\/food_/;
 const START = ["/", "/tagebuch", "/training", "/muster", "/gesundheit", "/einstellungen", "/begriffe", "/icons/icon.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -22,14 +23,46 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== PAGES && k !== STATIC && k !== DATA).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== PAGES && k !== STATIC && !k.startsWith(DATA + "-")).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("message", (e) => {
-  if (e.data === "abgemeldet") e.waitUntil(caches.delete(DATA));
+  if (e.data === "abgemeldet") e.waitUntil(clearData());
 });
+
+async function clearData(except) {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => k.startsWith(DATA) && k !== except).map((k) => caches.delete(k)));
+}
+
+// Konto aus dem Zugriffstoken der Anfrage (nur Anmeldetoken, nie der öffentliche Schlüssel)
+function ownerOf(req) {
+  const m = /^Bearer [\w-]+\.([\w-]+)\.[\w-]+$/.exec(req.headers.get("authorization") || "");
+  if (!m) return null;
+  try {
+    const p = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return p.role === "authenticated" && /^[0-9a-f-]{36}$/.test(p.sub) ? p.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+async function ownerData(req, owner) {
+  const name = DATA + "-" + owner;
+  await clearData(name); // anderes Konto: alte Daten verwerfen
+  const cache = await caches.open(name);
+  try {
+    const res = await fetch(req);
+    if (res.ok && res.headers.get("cache-control") !== "no-store") cache.put(req.url, res.clone());
+    return res;
+  } catch (err) {
+    const hit = await cache.match(req.url);
+    if (hit) return hit;
+    throw err;
+  }
+}
 
 async function networkFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
@@ -61,7 +94,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.searchParams.get("select")?.includes("pilot:day") || url.pathname.startsWith("/rest/v1/food_")) return;
+  if (url.searchParams.get("select")?.includes("pilot:day") || SENSITIVE.test(url.pathname)) return;
 
   if (url.origin === self.location.origin) {
     if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
@@ -74,7 +107,8 @@ self.addEventListener("fetch", (e) => {
 
   // Supabase: nur Lesezugriffe auf Tabellen (REST), keine Anmeldung, keine Funktionen
   if (url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/rest/v1/")) {
-    e.respondWith(networkFirst(req, DATA));
+    const owner = ownerOf(req);
+    if (owner) e.respondWith(ownerData(req, owner)); // ohne Anmeldung nichts zwischenspeichern
   }
 });
 

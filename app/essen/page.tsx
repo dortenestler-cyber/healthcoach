@@ -6,7 +6,51 @@ import styles from "./page.module.css";
 import Access from "./Access";
 
 type Macros = { kcal: number; protein: number };
-type Entry = Macros & { id: string };
+type Source = "tabelle" | "foto" | "manuell";
+type Entry = Macros & {
+  id: string;
+  source: Source | null;
+  portion: string | null;
+};
+const sourceLabel: Record<Source, string> = {
+  tabelle: "Schätzung aus Gramm-Tabelle",
+  foto: "Fotoschätzung (KI)",
+  manuell: "selbst eingetragen",
+};
+const MAX_FILE = 12_000_000;
+const MAX_PIXELS = 40_000_000;
+const TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/heic",
+  "image/heif",
+  "image/webp",
+];
+/** Zielwerte: harte Grenzen (Fehler) und weiche Hinweise (Warnung). */
+function checkGoal(m: Macros, previous: Macros | null) {
+  if (!Number.isInteger(m.kcal) || !Number.isInteger(m.protein))
+    return { error: "Bitte ganze Zahlen eintragen.", warning: "" };
+  if (m.kcal < 1200)
+    return {
+      error:
+        "Unter 1200 kcal am Tag nur mit ärztlicher Begleitung. Bitte einen höheren Wert wählen.",
+      warning: "",
+    };
+  if (m.kcal > 6000 || m.protein < 40 || m.protein > 300)
+    return {
+      error:
+        "Werte außerhalb des üblichen Bereichs (Protein 40–300 g, Kalorien 1200–6000).",
+      warning: "",
+    };
+  const warnings = [];
+  if (previous && m.kcal < previous.kcal * 0.8)
+    warnings.push(
+      "Das senkt dein Ziel um über 20 %. Besser in kleineren Schritten anpassen.",
+    );
+  if (m.protein * 4 > m.kcal * 0.4)
+    warnings.push("Protein liegt über 40 % der Kalorien.");
+  return { error: "", warning: warnings.join(" ") };
+}
 type Weight = { day: string; weight_kg: number | null };
 const foods: Record<string, [number, number]> = {
   skyr: [63, 11],
@@ -47,7 +91,13 @@ function mean(rows: Weight[], start: number, end: number) {
     : null;
 }
 async function resize(file: File) {
+  if (file.size > MAX_FILE || (file.type && !TYPES.includes(file.type)))
+    throw Error();
   const image = await createImageBitmap(file);
+  if (image.width * image.height > MAX_PIXELS) {
+    image.close();
+    throw Error();
+  }
   const canvas = document.createElement("canvas");
   const scale = Math.min(1, 768 / Math.max(image.width, image.height));
   canvas.width = image.width * scale;
@@ -68,6 +118,8 @@ export default function Food() {
   const [id, setId] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [source, setSource] = useState<Source>("manuell");
+  const [pendingDelete, setPendingDelete] = useState("");
   const [flags, setFlags] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -83,7 +135,11 @@ export default function Food() {
     let active = true;
     setReady(false);
     Promise.all([
-      sb.from("food_log").select("id,kcal,protein").eq("day", day),
+      sb
+        .from("food_log")
+        .select("id,kcal,protein,source,portion")
+        .eq("day", day)
+        .order("id"),
       sb.from("food_goals").select("kcal,protein").limit(1),
       sb
         .from("body_measurements")
@@ -94,10 +150,15 @@ export default function Food() {
         .select("sport,status,pilot:day")
         .eq("day", day),
       sb
+        .from("garmin_activities")
+        .select("name,type_key,duration_s,pilot:day")
+        .gte("start_local", day + "T00:00:00")
+        .lt("start_local", day + "T23:59:59"),
+      sb
         .from("garmin_daily")
         .select("sleep_seconds,bb_max,pilot:day")
         .eq("day", day),
-    ]).then(([e, g, w, t, s]) => {
+    ]).then(([e, g, w, t, ga, s]) => {
       if (!active) return;
       if (e.error || g.error) {
         setMessage("Tagesdaten fehlen. Verbindung und Testdatenbank prüfen.");
@@ -107,9 +168,27 @@ export default function Food() {
       setGoals(g.data[0] ?? null);
       setWeights(w.data ?? []);
       const sleep = s.data?.[0];
+      const sessions = t.data ?? [];
+      const list = (status: string) =>
+        sessions
+          .filter((r) => r.status === status)
+          .map((r) => r.sport)
+          .join(", ");
+      const done = [
+        list("erledigt"),
+        ...(ga.data ?? []).map(
+          (r) =>
+            (r.name || r.type_key) +
+            (r.duration_s ? " " + Math.round(r.duration_s / 60) + " min" : ""),
+        ),
+      ]
+        .filter(Boolean)
+        .join(", ");
       setActivity(
         [
-          ...(t.data ?? []).map((r) => r.sport + " · " + r.status),
+          list("geplant") && "Geplant: " + list("geplant"),
+          done && "Absolviert: " + done,
+          list("ausgelassen") && "Ausgelassen: " + list("ausgelassen"),
           sleep?.sleep_seconds &&
             "Schlaf " + (sleep.sleep_seconds / 3600).toFixed(1) + " h",
           sleep?.bb_max != null && "Body Battery max. " + sleep.bb_max,
@@ -133,6 +212,7 @@ export default function Food() {
   );
   function propose(m: Macros | null) {
     setDraft(m ?? { kcal: 0, protein: 0 });
+    if (!m) setSource("manuell");
     setMessage(
       m
         ? "Grobe Schätzung · bitte prüfen"
@@ -153,6 +233,7 @@ export default function Food() {
       )
         throw Error();
       propose({ kcal: data.kcal, protein: data.protein });
+      setSource("foto");
       if (data.uncertain)
         setMessage("Portion unklar. Stimmen Menge und Werte?");
       setPhoto("");
@@ -169,14 +250,37 @@ export default function Food() {
       kcal: Number(values.get("kcal")),
       protein: Number(values.get("protein")),
     };
+    if (goal) {
+      const check = checkGoal(m, goals);
+      if (check.error) {
+        setMessage(check.error);
+        return;
+      }
+      if (check.warning) setMessage(check.warning);
+    }
     const uid = id || crypto.randomUUID();
     if (!goal) setId(uid);
+    const edited =
+      draft && (draft.kcal !== m.kcal || draft.protein !== m.protein);
+    const portion =
+      String(values.get("portion") ?? "")
+        .trim()
+        .slice(0, 60) || null;
     setBusy(true);
     const { error } = goal
       ? await sb.from("food_goals").upsert(m, { onConflict: "user_id" })
       : await sb
           .from("food_log")
-          .upsert({ ...m, day, id: uid }, { onConflict: "user_id,id" });
+          .upsert(
+            {
+              ...m,
+              day,
+              id: uid,
+              source: edited ? "manuell" : source,
+              portion,
+            },
+            { onConflict: "user_id,id" },
+          );
     setBusy(false);
     if (error) {
       setMessage("Speichern unbestätigt. Bitte erneut versuchen.");
@@ -188,12 +292,44 @@ export default function Food() {
       setPhoto("");
       setText("");
     }
-    setMessage(goal ? "Ziele gespeichert" : "Mahlzeit gespeichert");
+    setMessage(
+      goal
+        ? "Ziele gespeichert" +
+            (checkGoal(m, goals).warning
+              ? ". " + checkGoal(m, goals).warning
+              : "")
+        : "Mahlzeit gespeichert",
+    );
     setRevision((v) => v + 1);
+  }
+  async function remove(entry: string) {
+    if (!sb || busy || !ready) return;
+    if (pendingDelete !== entry) {
+      setPendingDelete(entry);
+      return;
+    }
+    setBusy(true);
+    const { error } = await sb.from("food_log").delete().eq("id", entry);
+    setBusy(false);
+    setPendingDelete("");
+    setMessage(
+      error
+        ? "Löschen unbestätigt. Bitte erneut versuchen."
+        : "Mahlzeit gelöscht",
+    );
+    if (!error) setRevision((v) => v + 1);
+  }
+  function edit(e: Entry) {
+    setId(e.id);
+    setSource(e.source ?? "manuell");
+    setText(e.portion ?? "");
+    setDraft({ kcal: e.kcal, protein: e.protein });
+    setMessage("Mahlzeit wird bearbeitet");
   }
   function fields(m: Macros | null, goal = false) {
     return (
       <form
+        noValidate={goal}
         key={JSON.stringify(m)}
         onSubmit={(e) => {
           e.preventDefault();
@@ -208,14 +344,28 @@ export default function Food() {
                 name={k}
                 type="number"
                 inputMode="numeric"
-                min={goal || k === "kcal" ? 1 : 0}
-                max={k === "kcal" ? 9999 : 999}
+                min={goal ? (k === "kcal" ? 1200 : 40) : k === "kcal" ? 1 : 0}
+                max={
+                  goal ? (k === "kcal" ? 6000 : 300) : k === "kcal" ? 9999 : 999
+                }
                 required
                 defaultValue={m?.kcal ? m[k] : ""}
               />
             </label>
           ))}
         </div>
+        {!goal && (
+          <label>
+            Bezeichnung (optional)
+            <input
+              name="portion"
+              maxLength={60}
+              defaultValue={text}
+              autoComplete="off"
+            />
+          </label>
+        )}
+        {!goal && <small>Quelle: {sourceLabel[source]}</small>}
         <button className="btn btn-primary" disabled={busy || !ready}>
           {goal ? "Ziele speichern" : "Mahlzeit speichern"}
         </button>
@@ -239,11 +389,35 @@ export default function Food() {
               {goals && " / " + goals.protein} g Protein
             </strong>
           </div>
+          {entries.length > 0 && (
+            <ul className={styles.list}>
+              {entries.map((e) => (
+                <li key={e.id}>
+                  {e.portion || "Mahlzeit"} · {e.kcal} kcal · {e.protein} g ·{" "}
+                  {e.source ? sourceLabel[e.source] : "unbekannte Quelle"}{" "}
+                  <button
+                    className="btn"
+                    disabled={busy}
+                    onClick={() => edit(e)}
+                  >
+                    Bearbeiten
+                  </button>{" "}
+                  <button
+                    className="btn"
+                    disabled={busy}
+                    onClick={() => void remove(e.id)}
+                  >
+                    {pendingDelete === e.id ? "Wirklich löschen" : "Löschen"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <details>
             <summary>Tagesziele einstellen</summary>
             <p>
-              Wähle gut versorgende, individuell abgestimmte Ziele. Es gibt
-              keine automatische Kürzung.
+              Wähle gut versorgende Ziele, mindestens 1200 kcal und 40 g
+              Protein. Es gibt keine automatische Kürzung.
             </p>
             {fields(goals, true)}
           </details>
@@ -266,6 +440,7 @@ export default function Food() {
               setText(value);
               const suggestion = estimate(value);
               setDraft(suggestion);
+              if (suggestion) setSource("tabelle");
               setMessage(suggestion ? "Grobe Schätzung · bitte prüfen" : "");
             }}
           />

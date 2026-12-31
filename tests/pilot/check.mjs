@@ -121,6 +121,35 @@ assert.equal(
   ),
   1,
 );
+// Race: parallel identical and conflicting retries create exactly one write
+await grant(["food.write", "food.read"]);
+const raceCmd = { ...command("food.write"), kcal: 50, protein: 5 };
+const raced = await Promise.all([send(raceCmd), send(raceCmd), send({ ...raceCmd, kcal: 51 })]);
+assert.equal(raced.filter((r) => r.status === 200).length, 2);
+await db.exec("reset role");
+assert.equal(Number((await db.query("select count(*) c from food_log where kcal in (50,51)")).rows[0].c), 1);
+// Retention: old receipts are purged on the next command
+await db.exec("update pilot_private.receipts set created_at=now()-interval '40 days'");
+await db.exec("set role pilot_gateway");
+assert.equal((await send(command("food.read"))).status, 200);
+await db.exec("reset role");
+assert.equal(Number((await db.query("select count(*) c from pilot_private.receipts where created_at<now()-interval '31 days'")).rows[0].c), 0);
+// Per-meal correction/delete by owner only, upsert is idempotent, goal floors enforced
+await db.exec(`set role authenticated; set test.uid='${a}'`);
+const mealId = randomUUID();
+for (let i = 0; i < 2; i++)
+  await db.query("insert into food_log(id,day,kcal,protein,source) values($1,current_date,300,10,'foto') on conflict(user_id,id) do update set kcal=excluded.kcal", [mealId]);
+assert.equal((await db.query("select * from food_log where id=$1", [mealId])).rows.length, 1);
+await assert.rejects(db.query("insert into food_log(day,kcal,protein,source) values(current_date,1,1,'x')"));
+await assert.rejects(db.query("insert into food_goals(kcal,protein) values(900,100)"));
+await assert.rejects(db.query("insert into food_goals(kcal,protein) values(1800,20)"));
+await db.exec(`set test.uid='${b}'`);
+await db.query("delete from food_log where id=$1", [mealId]);
+await db.exec(`set test.uid='${a}'`);
+assert.equal((await db.query("select * from food_log where id=$1", [mealId])).rows.length, 1);
+await db.query("delete from food_log where id=$1", [mealId]);
+assert.equal((await db.query("select * from food_log where id=$1", [mealId])).rows.length, 0);
+await db.exec("reset role");
 console.log("Pilot isolation and commands passed");
 await db.close();
 import { mealPhoto } from "./meal-photo.mjs";
@@ -164,6 +193,7 @@ const sample = { consent: true, jpeg: "original" };
 assert.equal((await photoRequest({ ...sample, consent: false })).status, 403);
 assert.equal((await photoRequest({ ...sample, context: "x" })).status, 403);
 assert.equal((await photoRequest(sample, "")).status, 403);
+assert.equal((await photoRequest({ ...sample, jpeg: "x".repeat(1100001) })).status, 403);
 assert.equal(sent, 0);
 assert.deepEqual(await (await photoRequest(sample)).json(), {
   kcal: 1,

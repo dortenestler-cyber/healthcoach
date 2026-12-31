@@ -4,13 +4,15 @@ create table public.food_log (
  id uuid default gen_random_uuid(), day date not null,
  kcal integer not null check(kcal between 1 and 9999),
  protein integer not null check(protein between 0 and 999),
+ source text check(source in ('tabelle','foto','manuell')),
+ portion text check(char_length(portion)<=60),
  primary key(user_id,id)
 );
 create index on public.food_log(user_id,day);
 create table public.food_goals (
  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
- kcal integer not null check(kcal between 1 and 9999),
- protein integer not null check(protein between 1 and 999)
+ kcal integer not null check(kcal between 1200 and 6000),
+ protein integer not null check(protein between 40 and 300)
 );
 alter table public.food_log enable row level security;
 alter table public.food_goals enable row level security;

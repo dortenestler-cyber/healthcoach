@@ -18,14 +18,29 @@ test("Heute · lokal schätzen, korrigieren und nach Verbindungsfehler speichern
   await page.getByText("Mahlzeit speichern").click();
   await expect(page.getByText(/Speichern unbestätigt/)).toBeVisible();
   await page.getByText("Mahlzeit speichern").click();
-  await expect(page.getByText("240 kcal")).toBeVisible();
+  await expect(page.getByText("240 kcal", { exact: true })).toBeVisible();
   expect(db.rows("food_log")).toHaveLength(1);
   expect(Object.keys(db.rows("food_log")[0]).sort()).toEqual([
     "day",
     "id",
     "kcal",
+    "portion",
     "protein",
+    "source",
   ]);
+  expect(db.rows("food_log")[0].source).toBe("manuell"); // Wert korrigiert
+  await expect(page.getByText(/selbst eingetragen/).first()).toBeVisible();
+  const before = db.rows("food_log")[0].id;
+  await page.getByRole("button", { name: "Bearbeiten" }).click();
+  await page.getByLabel("Protein (g)").last().fill("30");
+  await page.getByLabel("Protein (g)").last().press("Enter");
+  await expect(page.getByText("30 g Protein")).toBeVisible();
+  expect(db.rows("food_log")).toHaveLength(1);
+  expect(db.rows("food_log")[0].id).toBe(before);
+  await page.getByRole("button", { name: "Löschen" }).click();
+  await page.getByRole("button", { name: "Wirklich löschen" }).click();
+  await expect(page.getByText("Mahlzeit gelöscht")).toBeVisible();
+  expect(db.rows("food_log")).toHaveLength(0);
   await page.getByText("Kraft sinkt").click();
   await expect(page.getByText(/Etwas mehr essen/)).toBeVisible();
   expect(
@@ -88,8 +103,14 @@ test("Wochenvergleich, Tagesziele und minimale Freigabe", async ({ page }) => {
   });
   await page.goto("/essen");
   await expect(page.getByText(/Zur Vorwoche -1.00 kg/)).toBeVisible();
-  await expect(page.getByText(/karate · geplant/)).toBeVisible();
+  await expect(page.getByText(/Geplant: karate/)).toBeVisible();
+  await expect(page.getByText(/Absolviert/)).toHaveCount(0);
   await page.getByText("Tagesziele einstellen").click();
+  await page.getByLabel("Kalorien (kcal)").fill("900");
+  await page.getByLabel("Protein (g)").fill("123");
+  await page.getByText("Ziele speichern").click();
+  await expect(page.getByText(/Unter 1200 kcal/)).toBeVisible();
+  expect(db.rows("food_goals")).toHaveLength(0);
   await page.getByLabel("Kalorien (kcal)").fill("1234");
   await page.getByLabel("Protein (g)").fill("123");
   await page.getByText("Ziele speichern").click();
@@ -106,4 +127,29 @@ test("Wochenvergleich, Tagesziele und minimale Freigabe", async ({ page }) => {
     page.getByText("Zugang widerrufen.", { exact: true }),
   ).toBeVisible();
   expect(changes).toBe(2);
+});
+
+test("Zu großes oder falsches Foto wird lokal abgelehnt", async ({ page }) => {
+  await vorbereiten(page);
+  let calls = 0;
+  await page.route("**/functions/v1/meal-photo", (r) => {
+    calls++;
+    return r.abort();
+  });
+  await page.goto("/essen");
+  await page.getByText("Foto aufnehmen").click();
+  await page.getByLabel("Essensfoto").setInputFiles({
+    name: "doc.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF"),
+  });
+  await expect(page.getByText("Foto nicht lesbar.")).toBeVisible();
+  await page.getByLabel("Essensfoto").setInputFiles({
+    name: "big.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.alloc(12_000_001),
+  });
+  await expect(page.getByText("Foto nicht lesbar.")).toBeVisible();
+  await expect(page.getByAltText("Lokale Vorschau")).toHaveCount(0);
+  expect(calls).toBe(0);
 });

@@ -19,3 +19,7 @@ jobs:
         run: npm run typecheck
       - name: App bauen
         run: npm run build
+      - name: Sicherheitsprüfungen (PGlite, Service Worker, synthetische Konten)
+        run: |
+          npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4
+          npm run test:pilot

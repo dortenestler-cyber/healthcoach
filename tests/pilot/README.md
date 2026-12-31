@@ -5,7 +5,7 @@ Nur synthetische Tests. Kein Deployment, keine automatische Verbindung. Die beid
 ## Lokal prüfen
 
 - npm ci, dann npm run typecheck und npm run test:design mit Playwright Chromium. Die Design-Suite baut mit der lokalen REST-Attrappe. Die neuen Tests liegen in tests/design/essen.spec.ts.
-- Für den isolierten PostgreSQL-Test zusätzlich npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4 und node tests/pilot/check.mjs. Der Test erzeugt flüchtige Nutzer, Rollen und vereinfachte Bestandstabellen im Arbeitsspeicher. Er lädt beide SQL-Dateien und prüft RLS, Rollen, Kontoisolation, Injection, fehlende Authentisierung, Scope, Replay, Konflikt, Rotation, Ablauf, Widerruf, Limit, Feldschutz und die Foto-Grenze. Er ersetzt keinen Abgleich mit vollständigen Supabase-Migrationen, PostgREST und parallelen Transaktionen.
+- Für den isolierten PostgreSQL-Test zusätzlich npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4 und npm run test:pilot (check.mjs und sw.mjs, läuft auch in der Pflicht-Prüfung ci.yml). Der Test erzeugt flüchtige Nutzer, Rollen und vereinfachte Bestandstabellen im Arbeitsspeicher. Er lädt beide SQL-Dateien und prüft RLS, Rollen, Kontoisolation, Injection, fehlende Authentisierung, Scope, Replay, Konflikt, Rotation, Ablauf, Widerruf, Limit, Feldschutz und die Foto-Grenze. Er ersetzt keinen Abgleich mit vollständigen Supabase-Migrationen, PostgREST und parallelen Transaktionen.
 
 ## Vertrauensgrenzen
 
@@ -19,3 +19,9 @@ Nur synthetische Tests. Kein Deployment, keine automatische Verbindung. Die beid
 ## Wiederherstellung und Freigabe
 
 Verschlüsselte konsistente Sicherung von Nahrung, Zielen, Bestandstabellen und Empfangsstatus mit getrennt verwalteten Schlüsseln, minimalem Zugriff, Löschfristen und Point-in-Time-Recovery vorsehen. Restore isoliert ohne Netz und ohne aktive Freigaben durchführen. Alle Tokens verwerfen, ausstehende Vorgänge vor erneutem Versand abgleichen, Fremdschlüssel, Summen, RLS und Replay testen. Erst nach dokumentierter Wiederherstellungsprobe, bestätigten Wiederanlaufzielen und unabhängiger Sicherheitsprüfung neu autorisieren. Bei Vorfällen Gateway und Fotozugriff sperren, Freigaben widerrufen, Daten erhalten und Auswirkung prüfen. Keine automatische Rückmigration.
+
+## Stand der Nachprüfung (Übergabe Carlo)
+
+Neu abgesichert und getestet: einzelne Mahlzeiten bearbeiten und löschen (Eigentümer-Isolation per RLS, wiederholtes Speichern derselben ID bleibt eine Zeile), sichtbare Quelle (Gramm-Tabelle, Foto, selbst eingetragen) und Bezeichnung, Zielgrenzen (Kalorien 1200–6000, Protein 40–300, Warnung bei Senkung über 20 % oder Protein über 40 % der Kalorien, auch in der Datenbank erzwungen), geplant, absolviert und ausgelassen getrennt (absolviert auch aus Garmin-Aktivitäten), Foto vor dem Senden lokal begrenzt (Typ, 12 MB, 40 Megapixel), Parallel-Wiederholung mit einer Schreibung, Empfangshashes werden nach 30 Tagen gelöscht, Service Worker speichert Kontodaten nur je Konto (Token-Subjekt), verwirft sie bei Kontowechsel und Abmelden und speichert ohne Anmeldung oder für Essens-Tabellen nichts.
+
+Nicht live geprüft: echte Supabase-Instanz, PostgREST, parallele Transaktionen über getrennte Verbindungen, echtes iPhone Safari, Edge Function meal-photo (nur Vorlage), Quote vor dem Gateway, sendergebundene Token, Sicherung und Wiederherstellung. Gewichtsschreiben ändert nur weight_kg, Taillenwerte bleiben (getestet). Raw-Garmin, Medikamente, Symptome, Verletzungen und Coach-Kontext sind nicht freigebbar (Bereichsliste im SQL fest).

@@ -65,7 +65,8 @@ export class Db {
       // Upsert: vorhandene Zeile (gleicher Schlüssel, bei Einstellungen die erste) ersetzen
       const schluessel = params.get("on_conflict");
       const neu = (body as Zeile);
-      const alt = alle.find((z) => (schluessel && schluessel in z ? z[schluessel] === neu[schluessel] : tabelle === "settings"));
+      const felder = (schluessel ?? "").split(",").filter((k) => k in neu); // Konto-Spalte gibt es in der Attrappe nicht
+      const alt = alle.find((z) => (felder.length ? felder.every((k) => z[k] === neu[k]) : tabelle === "settings"));
       if (alt) Object.assign(alt, neu);
       else alle.push({ id: this.nextId++, ...neu });
       return zurueck ? { ...fertig([alt ?? alle[alle.length - 1]]), status: 201 } : { status: 201, headers: {}, body: "" };

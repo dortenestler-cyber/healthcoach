@@ -8,7 +8,7 @@ create table pilot_private.access (
 );
 create table pilot_private.receipts (
  owner_id uuid references auth.users on delete cascade,
- request_id uuid, payload_hash bytea not null, primary key(owner_id,request_id)
+ request_id uuid, payload_hash bytea not null, created_at timestamptz not null default now(), primary key(owner_id,request_id)
 );
 
 -- Client generates 32 random bytes, sends only SHA-256 hex. Empty array revokes.
@@ -59,6 +59,7 @@ begin
  rid:=(command->>'id')::uuid;
  d:=(command->>'day')::date;
  if rid is null or d is null or d::text<>command->>'day' or d not between current_date-14 and current_date+1 then return denied; end if;
+ delete from pilot_private.receipts where created_at<now()-interval '30 days';
  select payload_hash into prior from pilot_private.receipts where owner_id=a.owner_id and request_id=rid;
  if found then
    if prior=signature then return '{"status":"received"}'; end if;
@@ -83,7 +84,7 @@ begin
  insert into public.planned_sessions(user_id,day,sport) values(a.owner_id,d,command->>'sport');
  else return denied;
  end if;
- insert into pilot_private.receipts values(a.owner_id,rid,signature);
+ insert into pilot_private.receipts(owner_id,request_id,payload_hash) values(a.owner_id,rid,signature);
  return jsonb_build_object('status','received','data',result);
  exception when others then return denied;
  end;
