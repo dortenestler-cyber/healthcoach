@@ -21,5 +21,31 @@ jobs:
         run: npm run build
       - name: Sicherheitsprüfungen (PGlite, Service Worker, synthetische Konten)
         run: |
-          npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4
+          npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4 jpeg-js@0.4.4
           npm run test:pilot
+
+  stack:
+    # Lokaler Supabase-Stack in Docker mit allen Migrationen, synthetischen Konten und echten JWTs.
+    # Keine Secrets, kein Zugriff auf das gehostete Projekt.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Lokalen Stack starten
+        run: |
+          supabase init --force --with-intellij-settings=false --with-vscode-settings=false || supabase init --force
+          supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,mailpit,supavisor
+      - name: Stack-Test mit echten Tokens
+        run: |
+          npm install --no-save --package-lock=false pg@8 jpeg-js@0.4.4
+          supabase status -o env > /tmp/stack.env
+          set -a; . /tmp/stack.env; set +a
+          node tests/pilot/stack.mjs
+      - name: Stack stoppen
+        if: always()
+        run: supabase stop --no-backup

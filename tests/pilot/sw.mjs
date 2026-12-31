@@ -1,4 +1,4 @@
-// Service-Worker-Negativtests: Kontowechsel, Abmelden, Offline, keine Anmeldung, Pilot-Tabellen.
+// Service-Worker-Negativtests: Daten werden nie gespeichert, egal welches Token (gültig, manipuliert, abgelaufen).
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
@@ -9,58 +9,44 @@ const caches = {
   open: async (k) => {
     if (!store.has(k)) store.set(k, new Map());
     const m = store.get(k);
-    return { put: async (u, r) => void m.set(u, r), match: async (u) => m.get(u), add: async () => {} };
+    return { put: async (u, r) => void m.set(u?.url ?? u, r), match: async (u) => m.get(u?.url ?? u), add: async () => {} };
   },
 };
-let status = 200, online = true, handler, listeners = {};
-let exp = () => Math.floor(Date.now() / 1000) + 3600;
-const jwt = (sub, role = "authenticated", extra = {}) =>
-  "x." + Buffer.from(JSON.stringify({ sub, role, exp: exp(), session_id: "s1", ...extra })).toString("base64url") + ".y";
+const listeners = {};
 const self = { location: { origin: "https://app.test" }, addEventListener: (t, f) => (listeners[t] = f), clients: { claim() {} }, skipWaiting() {} };
+let online = true;
 vm.runInNewContext(readFileSync(new URL("../../public/sw.js", import.meta.url), "utf8"), {
-  self, caches, URL, fetch: async () => { if (!online) throw Error("offline"); return { ok: true, status, headers: new Headers(), clone() { return this; }, tag: "net" }; },
-  console, Promise, atob, JSON, RegExp, Response, Date, Number, String,
+  self, caches, URL, console, Promise, Response,
+  fetch: async () => { if (!online) throw Error("offline"); return { ok: true, status: 200, headers: new Headers(), clone() { return this; } }; },
 });
-const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222-2222-222222222222";
-async function get(path, auth, extra = "") {
-  let out;
-  const req = { method: "GET", url: "https://p.supabase.co/rest/v1/" + path + extra, mode: "cors", headers: new Headers(auth ? { authorization: "Bearer " + auth } : {}) };
-  listeners.fetch({ request: req, respondWith: (p) => (out = p) });
-  return out && (await out.then((r) => r, (e) => "error"));
+const jwt = (claims) => "x." + Buffer.from(JSON.stringify(claims)).toString("base64url") + ".y";
+const now = Math.floor(Date.now() / 1000);
+function fetchEvent(url, auth, mode = "cors", origin = "https://p.supabase.co") {
+  let handled = false;
+  const request = { method: "GET", url: origin + url, mode, headers: new Headers(auth ? { authorization: "Bearer " + auth } : {}) };
+  listeners.fetch({ request, respondWith: () => (handled = true) });
+  return handled;
 }
-const url = (p) => new URL("https://p.supabase.co/rest/v1/" + p);
-const g = (p, a) => get(p, a);
-// Patch URL global usage: sw uses new URL(req.url).hostname — fine in node.
-assert.equal((await g("body_measurements?x=1", jwt(A))).tag, "net");
-online = false;
-assert.equal((await g("body_measurements?x=1", jwt(A))).tag, "net"); // eigener Treffer
-assert.equal(await g("body_measurements?x=1", jwt(B)), "error"); // Kontowechsel: kein fremder Treffer
-assert.equal(await g("body_measurements?x=1", jwt(A)), "error"); // Daten von A wurden beim Wechsel verworfen
-online = true;
-assert.equal(await g("body_measurements?x=1", jwt("x", "anon")), undefined); // öffentlicher Schlüssel: nie speichern
-assert.equal(await g("body_measurements?x=1", null), undefined);
-assert.equal(await g("food_log?x=1", jwt(A)), undefined); // Pilot-Tabelle: Netz, nie Cache
-assert.equal(await g("body_measurements?select=day,pilot:day", jwt(A)), undefined);
-await g("body_measurements?y=2", jwt(A));
-// Manipulierte/abgelaufene Token offline
-online = true;
-await g("weights?z", jwt(A));
-online = false;
-assert.equal((await g("weights?z", jwt(A))).tag, "net"); // gültig: Treffer
-assert.equal(await g("weights?z", jwt(A, "authenticated", { session_id: "other" })), "error"); // andere Sitzung
-assert.equal(await g("weights?z", jwt(A, "authenticated", { exp: Math.floor(Date.now() / 1000) - 10 })), "error"); // abgelaufen
-assert.equal(await g("weights?z", jwt(A, "authenticated", { exp: undefined })), undefined); // ohne Ablauf ignoriert
-assert.equal(await g("weights?z", "a.b"), undefined); // keine gültige Form
-assert.equal(await g("weights?z", "x." + Buffer.from('{"sub":"' + A + '","role":"service_role","exp":9999999999}').toString("base64url") + ".y"), undefined);
-online = true;
-status = 401; // Server lehnt Token ab: Speicher wird geleert
-await g("weights?z", jwt(A));
-status = 200;
-online = false;
-assert.equal(await g("weights?z", jwt(A)), "error");
-online = true;
-await g("body_measurements?y=2", jwt(A));
+// Alle Datenanfragen gehen am Service Worker vorbei, mit jedem Token
+const A = "11111111-1111-1111-1111-111111111111";
+for (const t of [
+  jwt({ sub: A, role: "authenticated", exp: now + 3600 }),
+  jwt({ sub: A, role: "authenticated", exp: now - 3600 }),
+  jwt({ sub: A, role: "service_role", exp: now + 3600 }),
+  "kaputt", "a.b.c", null,
+])
+  for (const p of ["/rest/v1/body_measurements?x=1", "/rest/v1/food_log", "/rest/v1/garmin_daily?select=*", "/functions/v1/coach", "/auth/v1/user"])
+    assert.equal(fetchEvent(p, t), false, p);
+assert.deepEqual([...store.keys()].filter((k) => k.startsWith("hc-daten")), []);
+// Statische Hülle bleibt offline lesbar
+assert.equal(fetchEvent("/_next/static/a.js", null, "no-cors", "https://app.test"), true);
+assert.equal(fetchEvent("/gesundheit", null, "navigate", "https://app.test"), true);
+// Alte Datenablage aus früheren Versionen wird beim Aktivieren und Abmelden gelöscht
+store.set("hc-daten", new Map([["x", 1]])); store.set("hc-daten-" + A, new Map([["x", 1]])); store.set("hc-v2-seiten", new Map());
+await new Promise((r) => listeners.activate({ waitUntil: (p) => p.then(r) }));
+assert.deepEqual([...store.keys()].filter((k) => k.startsWith("hc-daten")), []);
+store.set("hc-daten", new Map());
 await listeners.message({ data: "abgemeldet", waitUntil: (p) => p });
 await new Promise((r) => setTimeout(r));
-assert.deepEqual([...store.keys()].filter((k) => k.startsWith("hc-daten")), []);
+assert.equal(store.has("hc-daten"), false);
 console.log("Service worker isolation passed");

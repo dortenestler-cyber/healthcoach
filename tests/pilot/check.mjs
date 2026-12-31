@@ -202,18 +202,28 @@ assert.deepEqual(await (await photoRequest(sample)).json(), {
 });
 assert.equal(sent, 1);
 import { cleanJPEG } from "./jpeg.mjs";
+import jpegjs from "jpeg-js";
+const pixels = (w, h) => { const d = Buffer.alloc(w * h * 4); for (let k = 0; k < d.length; k += 4) { d[k] = (k / 4) % 251; d[k + 1] = (k / 8) % 241; d[k + 2] = 90; d[k + 3] = 255; } return d; };
+const real = (w, h) => jpegjs.encode({ data: pixels(w, h), width: w, height: h }, 90).data;
 const seg = (m, d) => Buffer.concat([Buffer.from([0xff, m, (d.length + 2) >> 8, (d.length + 2) & 255]), d]);
-const jpeg = (w, h, extra = []) => Buffer.concat([Buffer.from([0xff, 0xd8]), ...extra, seg(0xdb, Buffer.alloc(65)), seg(0xc0, Buffer.from([8, h >> 8, h & 255, w >> 8, w & 255, 1, 1, 0x11, 0])), seg(0xda, Buffer.from([1, 1, 0, 0, 63, 0])), Buffer.from([1, 2, 3, 0xff, 0x00, 4]), Buffer.from([0xff, 0xd9])]);
-const gps = seg(0xe1, Buffer.from("Exif\0\0GPSLatitude=48.1 Make=Phone"));
-const dirty = jpeg(100, 100, [seg(0xe0, Buffer.from("JFIF\0")), gps, seg(0xfe, Buffer.from("comment secret")), seg(0xe2, Buffer.from("ICC_PROFILE"))]);
-const cleaned = Buffer.from(cleanJPEG(dirty.toString("base64")), "base64");
-assert.ok(!cleaned.includes("GPSLatitude") && !cleaned.includes("secret") && !cleaned.includes("ICC") && !cleaned.includes("JFIF"));
-assert.ok(cleaned.includes(Buffer.from([1, 2, 3, 0xff, 0x00, 4])));
-assert.equal(cleaned.at(-1), 0xd9);
-assert.equal(cleanJPEG(jpeg(3000, 3000).toString("base64")), null); // Pixelgrenze
+const withMeta = (b, ...segs) => Buffer.concat([b.subarray(0, 2), ...segs, b.subarray(2)]);
+const dirty = withMeta(real(64, 48), seg(0xe1, Buffer.from("Exif\0\0GPSLatitude=48.1 Make=Phone")), seg(0xfe, Buffer.from("comment secret")), seg(0xe2, Buffer.from("ICC_PROFILE")));
+assert.ok(dirty.includes("GPSLatitude"));
+const cleanedB64 = cleanJPEG(dirty.toString("base64"));
+const cleaned = Buffer.from(cleanedB64, "base64");
+assert.ok(!cleaned.includes("GPSLatitude") && !cleaned.includes("secret") && !cleaned.includes("ICC_PROFILE") && !cleaned.includes("Phone"));
+const back = jpegjs.decode(cleaned); // Ergebnis ist ein gültiges, decodierbares Bild gleicher Größe
+assert.equal(back.width, 64); assert.equal(back.height, 48);
+assert.equal(cleanJPEG(real(3000, 3000).toString("base64")), null); // Pixelgrenze vor dem Decodieren
 assert.equal(cleanJPEG(Buffer.alloc(900000, 1).toString("base64")), null);
 assert.equal(cleanJPEG(Buffer.from("GIF89a....").toString("base64")), null);
-assert.equal(cleanJPEG(dirty.subarray(0, dirty.length - 2).toString("base64")), null); // abgeschnitten
+const ok = real(64, 48);
+assert.equal(cleanJPEG(ok.subarray(0, ok.length - 2).toString("base64")), null); // abgeschnitten
+assert.equal(cleanJPEG(Buffer.concat([ok, Buffer.from("<script>trailing</script>")]).toString("base64")), null); // Anhang (Polyglot)
+assert.equal(cleanJPEG(Buffer.concat([ok, ok]).toString("base64")), null); // zwei Bilder
+const damaged = Buffer.from(ok); damaged.fill(0x13, 400, 600);
+const dres = cleanJPEG(damaged.toString("base64"));
+assert.ok(dres === null || jpegjs.decode(Buffer.from(dres, "base64")).width === 64); // nie ein kaputtes Ergebnis
 assert.equal(cleanJPEG("not base64!"), null);
-assert.equal(cleanJPEG(Buffer.concat([Buffer.from([0xff, 0xd8]), seg(0xc2, Buffer.from([8, 0, 1, 0, 1, 1, 1, 0x11, 0])), Buffer.from([0xff, 0xd9])]).toString("base64")) !== null, true);
+assert.equal(cleanJPEG(""), null);
 console.log("Photo boundary passed");

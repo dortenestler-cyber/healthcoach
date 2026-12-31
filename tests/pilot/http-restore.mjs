@@ -1,6 +1,7 @@
 // Echter HTTP-Server mit Gateway (Sockets), und Sicherung/Wiederherstellung mit PGlite.
 import { PGlite } from "@electric-sql/pglite";
 import { createServer, request as httpRequest } from "node:http";
+import { Readable } from "node:stream";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -21,16 +22,19 @@ await db.exec(`set role authenticated; set test.uid='${a}'`);
 await db.query("select pilot_access($1,$2)", [["food.write", "food.read"], createHash("sha256").update(raw).digest("hex")]);
 await db.exec("reset role; set role pilot_gateway");
 let allowed = 0;
-const handlerFor = (database) => gateway(database, async () => ++allowed <= 12);
+const handlerFor = (database) => gateway(database, async () => ++allowed <= 40, { readMs: 400 });
+let consumed = 0;
 function serve(handle) {
   return new Promise((res) => {
     const srv = createServer(async (req, rsp) => {
-      const chunks = [];
-      for await (const c of req) chunks.push(c);
-      const r = await handle(new Request("http://x.invalid/", { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks) }));
-      rsp.writeHead(r.status, Object.fromEntries(r.headers));
+      // Adapter ohne Puffern: der Körper wird als Strom an das Gateway gereicht
+      const body = ["GET", "HEAD"].includes(req.method) ? undefined : Readable.toWeb(req.pipe(new (await import("node:stream")).Transform({ transform(c, _e, cb) { consumed += c.length; cb(null, c); } })));
+      const r = await handle(new Request("http://x.invalid/", { method: req.method, headers: req.headers, body, duplex: "half" }));
+      rsp.writeHead(r.status, { ...Object.fromEntries(r.headers), connection: "close" });
       rsp.end(await r.text());
-    }).listen(0, "127.0.0.1", () => res(srv));
+    });
+    srv.headersTimeout = 2000; srv.requestTimeout = 5000;
+    srv.listen(0, "127.0.0.1", () => res(srv));
   });
 }
 const post = (port, body, headers = {}, chunked = false) =>
@@ -61,7 +65,25 @@ assert.equal((await post(port, cmd({}), {}, true)).status, 400); // ohne Content
 assert.equal((await post(port, cmd({}), { "content-type": "text/plain" })).status, 403);
 assert.equal((await post(port, cmd({}), { origin: "https://evil.invalid" })).status, 403);
 assert.equal((await post(port, "{not json")).status, 400);
-for (let i = 0; i < 10; i++) await post(port, cmd({})); // Eingangs-Quote greift (12)
+// Riesiger Körper ohne Content-Length: Gateway antwortet, bevor mehr als ein Bruchteil gelesen wurde
+consumed = 0;
+const big = await new Promise((resolve) => {
+  const q = httpRequest({ port, host: "127.0.0.1", method: "POST", headers: { "content-type": "application/json", authorization: "Bearer hc1_" + raw, "transfer-encoding": "chunked" } }, (r) => { r.resume(); resolve(r.statusCode); });
+  q.on("error", () => resolve(0));
+  q.write(Buffer.alloc(64 * 1024, 120));
+  setTimeout(() => { q.write(Buffer.alloc(5 * 1024 * 1024, 120)); q.end(); }, 100);
+});
+assert.ok(big === 400 || big === 0);
+assert.ok(consumed < 1024 * 1024, "gelesen: " + consumed);
+// Langsamer Sender (Content-Length 500, nur 10 Bytes): Zeitlimit
+const slow = await new Promise((resolve) => {
+  const q = httpRequest({ port, host: "127.0.0.1", method: "POST", headers: { "content-type": "application/json", authorization: "Bearer hc1_" + raw, "content-length": "500" } }, (r) => { r.resume(); resolve(r.statusCode); });
+  q.on("error", () => resolve(0));
+  q.write("0123456789");
+});
+assert.equal(slow, 400);
+allowed = 11;
+for (let i = 0; i < 29; i++) await post(port, cmd({})); // Eingangs-Quote greift (40)
 assert.equal((await post(port, cmd({}))).status, 403);
 const q = async (database) => Number((await database.query("select coalesce(sum(kcal),0) s from food_log")).rows[0].s);
 await db.exec("reset role");

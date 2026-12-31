@@ -22,15 +22,13 @@ Verschlüsselte konsistente Sicherung von Nahrung, Zielen, Bestandstabellen und 
 
 ## Stand der Nachprüfung (Übergabe Carlo)
 
-Neu abgesichert und getestet: einzelne Mahlzeiten bearbeiten und löschen (Eigentümer-Isolation per RLS, wiederholtes Speichern derselben ID bleibt eine Zeile), sichtbare Quelle (Gramm-Tabelle, Foto, selbst eingetragen) und Bezeichnung, Zielgrenzen (Kalorien 1200–6000, Protein 40–300, Warnung bei Senkung über 20 % oder Protein über 40 % der Kalorien, auch in der Datenbank erzwungen), geplant, absolviert und ausgelassen getrennt (absolviert auch aus Garmin-Aktivitäten), Foto vor dem Senden lokal begrenzt (Typ, 12 MB, 40 Megapixel), Parallel-Wiederholung mit einer Schreibung, Empfangshashes werden nach 30 Tagen gelöscht, Service Worker speichert Kontodaten nur je Konto (Token-Subjekt), verwirft sie bei Kontowechsel und Abmelden und speichert ohne Anmeldung oder für Essens-Tabellen nichts.
-
-Nicht live geprüft: echte Supabase-Instanz, PostgREST, parallele Transaktionen über getrennte Verbindungen, echtes iPhone Safari, Edge Function meal-photo (nur Vorlage), Quote vor dem Gateway, sendergebundene Token, Sicherung und Wiederherstellung. Gewichtsschreiben ändert nur weight_kg, Taillenwerte bleiben (getestet). Raw-Garmin, Medikamente, Symptome, Verletzungen und Coach-Kontext sind nicht freigebbar (Bereichsliste im SQL fest).
+Neu abgesichert und getestet: einzelne Mahlzeiten bearbeiten und löschen (Eigentümer-Isolation per RLS, wiederholtes Speichern derselben ID bleibt eine Zeile), sichtbare Quelle (Gramm-Tabelle, Foto, selbst eingetragen) und Bezeichnung, Zielgrenzen (Kalorien 1200–6000, Protein 40–300, Warnung bei Senkung über 20 % oder Protein über 40 % der Kalorien, auch in der Datenbank erzwungen), geplant, absolviert und ausgelassen getrennt (absolviert auch aus Garmin-Aktivitäten), Foto vor dem Senden lokal begrenzt (Typ, 12 MB, 40 Megapixel), Parallel-Wiederholung mit einer Schreibung, Empfangshashes werden nach 30 Tagen gelöscht, Service Worker speichert keine Daten mehr (nur statische Hülle), alte Datenablagen werden beim Aktivieren und Abmelden gelöscht. Gewichtsschreiben ändert nur weight_kg, Taillenwerte bleiben (getestet). Raw-Garmin, Medikamente, Symptome, Verletzungen und Coach-Kontext sind nicht freigebbar (Bereichsliste im SQL fest).
 
 ## Staging-Vorbereitung (zweite Runde)
 
-- jpeg.mjs: serverseitiger JPEG-Bereiniger als Eingabe für meal-photo (cleanJPEG). Prüft Aufbau, Dateigröße und Pixelgrenze, verwirft EXIF, XMP, ICC, Kommentare und alle APP-Segmente, lässt nur Bildsegmente durch. Getestet mit synthetischem Bild mit GPS-Marker.
-- http-restore.mjs: Gateway hinter echtem HTTP-Server (Sockets): Schema, Größe, fehlende Content-Length, Origin, Eingangsquote, Wiederholung nach verlorener Antwort. Sicherung und Wiederherstellung per PGlite-Datenverzeichnis: Summen gleich, pilot_private.after_restore() verwirft alle Tokens, bekannte Vorgänge werden nicht doppelt gebucht, RLS bleibt.
-- Service Worker: Offline-Lesen nur mit passendem Konto und Sitzung, gültiger Ablaufzeit, Stand unter 24 Stunden. Abgelehnte Token (401/403) leeren den Speicher. Die Signatur kann der Service Worker nicht prüfen. Ein Angreifer mit Zugriff auf das entsperrte Gerät liegt außerhalb dieses Schutzes.
+- jpeg.mjs: serverseitiges Prüfen, echtes Decodieren (jpeg-js, Pixel- und Speichergrenze, vorher Kopfprüfung) und Neukodieren aus den Pixeln. Metadaten und Anhänge überleben nicht. Beschädigte, abgeschnittene, doppelte oder mit Anhang versehene Dateien werden abgelehnt. Getestet mit echten, decodierbaren Bildern mit GPS-Marker.
+- http-restore.mjs: Gateway hinter echtem HTTP-Server (Sockets, Strom ohne Puffern, hartes Byte- und Zeitlimit im Gateway): Schema, Größe, fehlende Content-Length, Origin, Eingangsquote, Wiederholung nach verlorener Antwort. Sicherung und Wiederherstellung per PGlite-Datenverzeichnis: Summen gleich, pilot_private.after_restore() verwirft alle Tokens, bekannte Vorgänge werden nicht doppelt gebucht, RLS bleibt.
+- Service Worker: Keine persistente Ablage von Datenabfragen, weder im Klartext noch verschlüsselt (ungeprüfte Token-Claims ließen sich sonst nicht sicher binden). Nur die statische Hülle bleibt offline. Test mit gültigem, abgelaufenem, manipuliertem und fehlendem Token.
 - Das Gateway selbst authentifiziert über Token-Hash und Konto-Bindung in der Datenbank, nicht über Supabase-JWT. Die Anbindung an ein Staging-Supabase (lokaler Stack) und eine echte Prüfung von Rollen, PostgREST und Verbindungspools steht aus.
 
 ## Noch zu tun vor Live (Freigabebedarf)
@@ -40,3 +38,11 @@ Nicht live geprüft: echte Supabase-Instanz, PostgREST, parallele Transaktionen 
 3. meal-photo als Supabase-Function mit eigener JWT-Prüfung, atomarer Quote, cleanJPEG (jpeg.mjs) und Anbieter-Vertrag zur Aufbewahrung. Brauchen: Secret (Dodo), Freigabe.
 4. Sicherung und Wiederherstellung auf dem gehosteten Projekt einmal proben (Dodo).
 5. Unabhängige Sicherheitsprüfung vor Live.
+
+## Warum das Gateway mit Token-Hash statt Supabase-JWT arbeitet
+
+Carlo ist kein Supabase-Konto und soll keine Sitzung der Nutzerin erhalten. Ein JWT der Nutzerin wäre ein Vollzugriff auf alle ihre Tabellen. Stattdessen erteilt die Nutzerin mit ihrem echten JWT (RPC pilot_access, nur für Rolle authenticated, Konto aus auth.uid()) einen eigenen, begrenzten Zugang: nur der SHA-256-Hash des Geheimnisses liegt in der Datenbank, mit festen Bereichen, 24 Stunden Laufzeit, Mengengrenze und Widerruf. Das Gateway verbindet sich als eigene Rolle pilot_gateway, die nur pilot_command ausführen darf. Die JWT-Bindung wird deshalb dort geprüft, wo ein Konto freigibt oder widerruft (stack.mjs: echte Tokens, abgelaufen, falsche Signatur, manipuliert, fremdes Konto).
+
+## Entfallene Offline-Funktion
+
+Der Service Worker hielt bisher Supabase-Lesezugriffe (Tabellen) für den Offline-Betrieb vor. Das entfällt: Ohne Netz zeigt die App ihre Hülle, aber keine zuletzt geladenen Werte mehr (z. B. Garmin-Verläufe, Tagebuch, Gesundheit).
