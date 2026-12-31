@@ -80,6 +80,7 @@ export function clearOfflineData(): void {
   try {
     navigator.serviceWorker?.controller?.postMessage("abgemeldet");
     caches?.delete("hc-daten");
+    sessionStorage.removeItem("essen-offen"); // unbestätigter Mahlzeit-Entwurf
   } catch {
     // nichts zu tun
   }

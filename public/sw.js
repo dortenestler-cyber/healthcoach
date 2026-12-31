@@ -1,12 +1,13 @@
 // Health Coach · Offline-Cache
-// Seiten und Daten: erst aus dem Netz, ohne Netz aus dem Cache (zuletzt geladener Stand).
+// Nur die statische Hülle (Seiten, Skripte, Symbole): erst aus dem Netz, ohne Netz aus dem Cache.
+// Daten (Supabase-Abfragen, Gesundheitswerte) werden nie zwischengespeichert, auch nicht verschlüsselt.
 // Feste Dateien von Next.js (/_next/static): aus dem Cache, weil sich ihr Name bei jeder Änderung ändert.
 // Funktionen (Coach, Garmin-Abruf, Uhr) und alles außer GET werden nie zwischengespeichert.
 
 const VERSION = "hc-v2";
 const PAGES = VERSION + "-seiten";
 const STATIC = VERSION + "-dateien";
-const DATA = "hc-daten"; // wird beim Abmelden geleert
+const OLD_DATA = "hc-daten"; // frühere Datenablage, wird beim Aktivieren und Abmelden gelöscht
 const START = ["/", "/tagebuch", "/training", "/muster", "/gesundheit", "/einstellungen", "/begriffe", "/icons/icon.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -22,14 +23,19 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== PAGES && k !== STATIC && k !== DATA).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== PAGES && k !== STATIC).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("message", (e) => {
-  if (e.data === "abgemeldet") e.waitUntil(caches.delete(DATA));
+  if (e.data === "abgemeldet") e.waitUntil(clearData());
 });
+
+async function clearData() {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => k.startsWith(OLD_DATA)).map((k) => caches.delete(k)));
+}
 
 async function networkFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
@@ -61,7 +67,6 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-
   if (url.origin === self.location.origin) {
     if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
       e.respondWith(cacheFirst(req));
@@ -70,11 +75,7 @@ self.addEventListener("fetch", (e) => {
     }
     return;
   }
-
-  // Supabase: nur Lesezugriffe auf Tabellen (REST), keine Anmeldung, keine Funktionen
-  if (url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/rest/v1/")) {
-    e.respondWith(networkFirst(req, DATA));
-  }
+  // Alles andere (Supabase, Funktionen, fremde Hosts): direkt ins Netz, nie in den Speicher
 });
 
 // Push-Mitteilungen (Erinnerung an den Check-in, Testmitteilung)

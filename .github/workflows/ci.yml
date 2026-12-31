@@ -19,3 +19,50 @@ jobs:
         run: npm run typecheck
       - name: App bauen
         run: npm run build
+      - name: Sicherheitsprüfungen (PGlite, Service Worker, synthetische Konten)
+        run: |
+          npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4 jpeg-js@0.4.4
+          npm run test:pilot
+
+  stack:
+    # Lokaler Supabase-Stack in Docker mit allen Migrationen, synthetischen Konten und echten JWTs.
+    # Keine Secrets, kein Zugriff auf das gehostete Projekt.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0 # fest: "latest" scheitert gelegentlich am Abfragelimit von GitHub
+      - name: Lokalen Stack starten
+        run: |
+          supabase init --force --with-intellij-settings=false --with-vscode-settings=false || supabase init --force
+          supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,mailpit,supavisor
+      - name: Foto-Funktion in der lokalen Edge Runtime bereitstellen (nur in dieser Prüfung, nie im Repo-Pfad)
+        run: |
+          d=supabase/functions/meal-photo
+          mkdir -p $d
+          cp tests/pilot/meal-photo.mjs tests/pilot/jpeg.mjs tests/pilot/bounded.mjs $d/
+          sed 's#\.\./meal-photo\.mjs#./meal-photo.mjs#; s#\.\./jpeg\.mjs#./jpeg.mjs#' tests/pilot/edge/meal-photo.ts > $d/index.ts
+          echo '{"imports":{"jpeg-js":"npm:jpeg-js@0.4.4"}}' > $d/deno.json
+          printf 'PILOT_ORIGIN=https://staging.invalid\nANTHROPIC_API_KEY=synthetischer-schluessel\nPILOT_MODEL=mock\nPILOT_UPSTREAM=http://host.docker.internal:8788/v1/messages\n' > /tmp/pilot.env
+          (supabase functions serve meal-photo --no-verify-jwt --env-file /tmp/pilot.env > /tmp/edge.log 2>&1 &)
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/meal-photo -d '{}' || true)
+            [ "$code" = "403" ] && break
+            sleep 3
+          done
+          echo "Edge-Antwort: $code"
+          [ "$code" = "403" ] || { cat /tmp/edge.log; exit 1; }
+      - name: Stack-Test mit echten Tokens, Edge Runtime und Wiederherstellung
+        run: |
+          npm install --no-save --package-lock=false pg@8 jpeg-js@0.4.4
+          supabase status -o env > /tmp/stack.env
+          set -a; . /tmp/stack.env; set +a
+          export RESTORE_CONTAINER=$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -1)
+          EDGE_URL=http://127.0.0.1:54321/functions/v1/meal-photo PILOT_LOCAL_ONLY=1 node tests/pilot/stack.mjs || { cat /tmp/edge.log | tail -40; exit 1; }
+      - name: Stack stoppen
+        if: always()
+        run: supabase stop --no-backup
