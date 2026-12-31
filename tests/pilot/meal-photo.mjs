@@ -6,11 +6,14 @@ import { readBounded } from "./bounded.mjs";
 // Echte Prüfung gegen Supabase: Token muss von Auth anerkannt sein, danach atomare Zustimmung+Tagesquote per RPC.
 export const supabaseAuth = ({ apiUrl, anonKey, fetchFn = fetch }) => async (authorization) => {
   if (!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(authorization ?? "")) return false;
+  if (!apiUrl || !anonKey) { console.error("meal-photo auth: Konfiguration fehlt", !!apiUrl, !!anonKey); return false; }
   const headers = { apikey: anonKey, authorization, "content-type": "application/json" };
   const user = await fetchFn(apiUrl + "/auth/v1/user", { headers, redirect: "error", signal: AbortSignal.timeout(5000) });
-  if (!user.ok) return false;
+  if (!user.ok) { console.error("meal-photo auth: user", user.status); return false; }
   const charge = await fetchFn(apiUrl + "/rest/v1/rpc/pilot_photo_charge", { method: "POST", headers, body: "{}", redirect: "error", signal: AbortSignal.timeout(5000) });
-  return charge.ok && (await charge.json()) === true;
+  const ok = charge.ok && (await charge.json()) === true;
+  if (!ok) console.error("meal-photo auth: charge", charge.status);
+  return ok;
 };
 
 export function mealPhoto({
