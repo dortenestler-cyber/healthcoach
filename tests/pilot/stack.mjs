@@ -142,7 +142,8 @@ const photo = mealPhoto({
 });
 const px = Buffer.alloc(32 * 32 * 4, 200);
 const img = jpegjs.encode({ data: px, width: 32, height: 32 }, 90).data;
-const exif = Buffer.concat([img.subarray(0, 2), Buffer.from([0xff, 0xe1, 0, 20]), Buffer.from("Exif\0\0GPSLat=48.1xx"), img.subarray(2)]);
+const meta = Buffer.from("Exif\0\0GPSLat=48.1xx");
+const exif = Buffer.concat([img.subarray(0, 2), Buffer.from([0xff, 0xe1, (meta.length + 2) >> 8, (meta.length + 2) & 255]), meta, img.subarray(2)]);
 const ph = (jwt, body, headers = {}) => { const t = typeof body === "string" ? body : JSON.stringify(body); return photo(new Request(origin, { method: "POST", body: t, headers: { origin, authorization: jwt ? "Bearer " + jwt : "", "content-length": String(Buffer.byteLength(t)), ...headers } })); };
 const good = { consent: true, jpeg: exif.toString("base64") };
 assert.equal((await ph(A.jwt, good)).status, 403); // ohne serverseitige Zustimmung
