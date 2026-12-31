@@ -197,26 +197,27 @@ await rpc(C, [], null);
 // --- Foto-Handler in der lokalen Edge Runtime (nur wenn EDGE_URL gesetzt ist)
 if (env.EDGE_URL) {
   assert.ok(local(env.EDGE_URL));
+  const D = await user(); // frisches Konto: Tagesquote von A ist verbraucht
   const edgeOrigin = "https://staging.invalid";
   const e = (jwt, body, o = edgeOrigin) => fetch(env.EDGE_URL, { method: "POST", headers: { origin: o, ...(jwt ? { authorization: "Bearer " + jwt } : {}), "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) });
-  await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: A.jwt, body: { allow: false } });
-  assert.equal((await e(A.jwt, good)).status, 403); // Zustimmung aus
-  await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: A.jwt, body: { allow: true } });
+  await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: D.jwt, body: { allow: false } });
+  assert.equal((await e(D.jwt, good)).status, 403); // Zustimmung aus
+  await api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: D.jwt, body: { allow: true } });
   assert.equal((await e(null, good)).status, 403);
-  assert.equal((await e(A.jwt.slice(0, -3) + "AAA", good)).status, 403);
-  assert.equal((await e(A.jwt, good, "https://evil.invalid")).status, 403);
-  assert.equal((await e(A.jwt, { ...good, extra: 1 })).status, 403);
-  assert.equal((await e(A.jwt, "x".repeat(1_300_000))).status, 403);
-  assert.equal((await e(A.jwt, { consent: true, jpeg: Buffer.from("kein bild").toString("base64") })).status, 403);
+  assert.equal((await e(D.jwt.slice(0, -3) + "AAA", good)).status, 403);
+  assert.equal((await e(D.jwt, good, "https://evil.invalid")).status, 403);
+  assert.equal((await e(D.jwt, { ...good, extra: 1 })).status, 403);
+  assert.equal((await e(D.jwt, "x".repeat(1_300_000))).status, 403);
+  assert.equal((await e(D.jwt, { consent: true, jpeg: Buffer.from("kein bild").toString("base64") })).status, 403);
   assert.equal(edgeUpstream.length, 0);
-  const er = await e(A.jwt, good);
+  const er = await e(D.jwt, good);
   assert.equal(er.status, 200);
   assert.deepEqual(await er.json(), { kcal: 333, protein: 22, uncertain: false });
   assert.equal(edgeUpstream.length, 1);
   assert.equal(edgeUpstream[0].key, "synthetischer-schluessel");
   const sentImg = Buffer.from(JSON.parse(edgeUpstream[0].body).messages[0].content[0].source.data, "base64");
   assert.ok(!sentImg.includes("GPSLat") && jpegjs.decode(sentImg).width === 32);
-  assert.ok(!edgeUpstream[0].body.includes(A.id));
+  assert.ok(!edgeUpstream[0].body.includes(D.id));
   console.log("Edge runtime photo handler passed");
 }
 
