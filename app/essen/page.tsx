@@ -262,18 +262,23 @@ export default function Food() {
             placeholder="200 g Skyr und 30 g Haferflocken"
             value={text}
             onChange={(e) => {
-              setText(e.target.value);
-              setDraft(null);
+              const value = e.target.value;
+              setText(value);
+              const suggestion = estimate(value);
+              setDraft(suggestion);
+              setMessage(suggestion ? "Grobe Schätzung · bitte prüfen" : "");
             }}
           />
         </label>
-        <button
-          className="btn btn-primary"
-          disabled={busy}
-          onClick={() => propose(estimate(text))}
-        >
-          Werte vorschlagen
-        </button>
+        {!draft && (
+          <button
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() => propose(null)}
+          >
+            Werte selbst eintragen
+          </button>
+        )}
         <details>
           <summary>Foto aufnehmen</summary>
           <p>

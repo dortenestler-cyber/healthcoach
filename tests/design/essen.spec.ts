@@ -10,7 +10,6 @@ test("Heute · lokal schätzen, korrigieren und nach Verbindungsfehler speichern
   await page.getByText("Essen & Wochencheck").click();
   await expect(page.getByText("Tagesziele einstellen")).toBeVisible();
   await page.getByPlaceholder(/Skyr/).fill("200 g Skyr und 30 g Haferflocken");
-  await page.getByText("Werte vorschlagen").click();
   await expect(page.getByText(/Grobe Schätzung/)).toBeVisible();
   const kcal = page.getByLabel("Kalorien (kcal)").last();
   await expect(kcal).toHaveValue("237");
