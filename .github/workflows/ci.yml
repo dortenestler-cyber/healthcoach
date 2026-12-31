@@ -35,7 +35,7 @@ jobs:
           node-version: 22
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.2.0 # fest: "latest" scheitert gelegentlich am Abfragelimit von GitHub
       - name: Lokalen Stack starten
         run: |
           supabase init --force --with-intellij-settings=false --with-vscode-settings=false || supabase init --force
