@@ -31,8 +31,11 @@ export function mealPhoto({
       "access-control-allow-headers":
         "authorization,apikey,content-type,x-client-info",
     };
-    const fail = () => new Response(null, { status: 403, headers });
-    if (!origin || req.headers.get("origin") !== origin) return fail();
+    const fail = (stage = "unknown") => {
+      console.error("meal-photo abgelehnt:", stage); // nur Phasenname, nie Inhalte
+      return new Response(null, { status: 403, headers });
+    };
+    if (!origin || req.headers.get("origin") !== origin) return fail("origin");
     if (req.method === "OPTIONS")
       return new Response(null, { status: 204, headers });
     try {
@@ -42,11 +45,11 @@ export function mealPhoto({
         !model ||
         !(await authorizeAndCharge(req.headers.get("authorization")))
       )
-        return fail();
+        return fail("auth");
       const size = Number(req.headers.get("content-length"));
-      if (!size || size > 1200000) return fail();
+      if (!size || size > 1200000) return fail("size");
       const text = await readBounded(req, size, readMs);
-      if (text === null || Buffer.byteLength(text) !== size) return fail();
+      if (text === null || Buffer.byteLength(text) !== size) return fail("read");
       const body = JSON.parse(text);
       if (
         body?.consent !== true ||
@@ -54,9 +57,9 @@ export function mealPhoto({
         body.jpeg.length > 1100000 ||
         Object.keys(body).length !== 2
       )
-        return fail();
+        return fail("body");
       const data = await cleanJPEG(body.jpeg);
-      if (!data) return fail();
+      if (!data) return fail("jpeg");
       const res = await send(upstream, {
         method: "POST",
         redirect: "error",
@@ -86,7 +89,7 @@ export function mealPhoto({
           ],
         }),
       });
-      if (!res.ok) return fail();
+      if (!res.ok) return fail("upstream-status");
       const { kcal, protein, uncertain } = JSON.parse(
         (await res.json()).content[0].text,
       );
@@ -99,10 +102,10 @@ export function mealPhoto({
         protein > 999 ||
         typeof uncertain !== "boolean"
       )
-        return fail();
+        return fail("upstream-values");
       return Response.json({ kcal, protein, uncertain }, { headers });
-    } catch {
-      return fail();
+    } catch (err) {
+      return fail("exception " + (err?.name ?? "?"));
     }
   };
 }
