@@ -4,6 +4,12 @@ import { supabase } from "@/lib/supabase";
 import { daysAgo, isoDay, shiftDay } from "@/lib/dates";
 import { aktivitaet } from "@/lib/essenAktivitaet";
 import { pilotEnabled } from "@/lib/pilot";
+import {
+  clearEntwurf,
+  loadEntwurf,
+  saveEntwurf,
+  type Basis,
+} from "@/lib/essenEntwurf";
 import styles from "./page.module.css";
 import Access from "./Access";
 
@@ -126,8 +132,25 @@ export default function Food() {
   const [ready, setReady] = useState(false);
   const [revision, setRevision] = useState(0);
   const [photoOk, setPhotoOk] = useState(false);
+  const [base, setBase] = useState<Basis | null>(null);
   const sb = supabase();
   const pilot = pilotEnabled();
+  useEffect(() => {
+    if (!sb) return;
+    const { data } = sb.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        clearEntwurf();
+        setDraft(null);
+        setId("");
+        setText("");
+        setBase(null);
+        setPhoto("");
+        setEntries([]);
+        setGoals(null);
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [sb]);
   useEffect(() => {
     if (!sb || !pilot) return;
     void sb
@@ -162,28 +185,35 @@ export default function Food() {
         .gte("start_local", day + "T00:00:00")
         .lt("start_local", shiftDay(day, 1) + "T00:00:00"),
       sb.from("garmin_daily").select("sleep_seconds,bb_max").eq("day", day),
-    ]).then(([e, g, w, t, ga, s]) => {
+    ]).then(async ([e, g, w, t, ga, s]) => {
+      const owner = (await sb.auth.getSession()).data.session?.user.id ?? "";
       if (!active) return;
       if (e.error || g.error) {
         setMessage("Tagesdaten fehlen. Verbindung und Testdatenbank prüfen.");
         return;
       }
       setEntries(e.data);
-      try {
-        const open = JSON.parse(
-          sessionStorage.getItem("essen-offen") ?? "null",
-        );
-        if (open?.day === day && !e.data.some((x: Entry) => x.id === open.id)) {
+      const open = owner ? loadEntwurf(owner, day) : null;
+      if (open) {
+        const same = e.data.find((x: Entry) => x.id === open.id);
+        const applied =
+          same &&
+          same.kcal === open.kcal &&
+          same.protein === open.protein &&
+          (same.portion ?? null) === open.portion &&
+          same.source === open.source;
+        if (applied)
+          clearEntwurf(); // Server hat genau diese Fassung: gespeichert
+        else {
           setId(open.id);
           setSource(open.source);
           setText(open.portion ?? "");
+          setBase(same ? open.base : null);
           setDraft({ kcal: open.kcal, protein: open.protein });
           setMessage(
             "Unbestätigte Mahlzeit wiederhergestellt. Bitte erneut speichern.",
           );
-        } else sessionStorage.removeItem("essen-offen");
-      } catch {
-        sessionStorage.removeItem("essen-offen");
+        }
       }
       setGoals(g.data[0] ?? null);
       setWeights(w.data ?? []);
@@ -230,7 +260,7 @@ export default function Food() {
     );
   }
   async function analyse() {
-    if (!sb || !photo) return;
+    if (!sb || !photo || !photoOk) return;
     setBusy(true);
     try {
       const { data, error } = await sb.functions.invoke("meal-photo", {
@@ -276,38 +306,68 @@ export default function Food() {
       String(values.get("portion") ?? "")
         .trim()
         .slice(0, 60) || null;
+    const owner = (await sb.auth.getSession()).data.session?.user.id;
+    if (!owner) {
+      setMessage("Nicht angemeldet.");
+      return;
+    }
+    const src = edited ? "manuell" : source;
     if (!goal)
-      sessionStorage.setItem(
-        "essen-offen",
-        JSON.stringify({
-          day,
-          id: uid,
-          ...m,
-          portion,
-          source: edited ? "manuell" : source,
-        }),
-      );
+      saveEntwurf({ owner, day, id: uid, ...m, portion, source: src, base });
     setBusy(true);
-    const { error } = goal
-      ? await sb.from("food_goals").upsert(m, { onConflict: "user_id" })
-      : await sb.from("food_log").upsert(
-          {
-            ...m,
-            day,
-            id: uid,
-            source: edited ? "manuell" : source,
-            portion,
-          },
+    let error: unknown = null;
+    if (goal)
+      ({ error } = await sb
+        .from("food_goals")
+        .upsert(m, { onConflict: "user_id" }));
+    else if (base) {
+      // Bearbeiten: nur auf dem Stand, den ich gesehen habe. Sonst Konflikt, außer die Fassung steht schon dort.
+      const payload = { ...m, source: src, portion };
+      const res = await sb
+        .from("food_log")
+        .update(payload)
+        .eq("id", uid)
+        .eq("kcal", base.kcal)
+        .eq("protein", base.protein)
+        .select("id");
+      error = res.error;
+      if (!error && !res.data?.length) {
+        const now = await sb
+          .from("food_log")
+          .select("kcal,protein,portion,source")
+          .eq("id", uid);
+        const cur = now.data?.[0];
+        const applied =
+          cur &&
+          cur.kcal === m.kcal &&
+          cur.protein === m.protein &&
+          (cur.portion ?? null) === portion &&
+          cur.source === src;
+        if (now.error) error = now.error;
+        else if (!applied) {
+          setBusy(false);
+          setMessage(
+            "Die Mahlzeit wurde inzwischen geändert. Bitte neu laden und erneut bearbeiten.",
+          );
+          return;
+        }
+      }
+    } else
+      ({ error } = await sb
+        .from("food_log")
+        .upsert(
+          { ...m, day, id: uid, source: src, portion },
           { onConflict: "user_id,id" },
-        );
+        ));
     setBusy(false);
     if (error) {
       setMessage("Speichern unbestätigt. Bitte erneut versuchen.");
       return;
     }
     if (!goal) {
-      sessionStorage.removeItem("essen-offen");
+      clearEntwurf();
       setId("");
+      setBase(null);
       setDraft(null);
       setPhoto("");
       setText("");
@@ -341,6 +401,7 @@ export default function Food() {
   }
   function edit(e: Entry) {
     setId(e.id);
+    setBase({ kcal: e.kcal, protein: e.protein });
     setSource(e.source ?? "manuell");
     setText(e.portion ?? "");
     setDraft({ kcal: e.kcal, protein: e.protein });
@@ -490,8 +551,10 @@ export default function Food() {
                     allow,
                   });
                   setBusy(false);
-                  if (!error) setPhotoOk(allow);
-                  else
+                  if (!error) {
+                    setPhotoOk(allow);
+                    if (!allow) setPhoto(""); // Zustimmung zurückgenommen: Bild und Vorschau weg
+                  } else
                     setMessage(
                       "Zustimmung unbestätigt. Bitte erneut versuchen.",
                     );

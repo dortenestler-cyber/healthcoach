@@ -20,6 +20,8 @@ for (const f of ["01-food.sql", "02-bridge.sql"]) await db.exec(sql(f));
 const raw = randomBytes(32).toString("hex");
 await db.exec(`set role authenticated; set test.uid='${a}'`);
 await db.query("select pilot_access($1,$2)", [["food.write", "food.read"], createHash("sha256").update(raw).digest("hex")]);
+await db.query("select pilot_photo_optin(true)");
+assert.equal((await db.query("select pilot_photo_charge() r")).rows[0].r, true);
 await db.exec("reset role; set role pilot_gateway");
 let allowed = 0;
 const handlerFor = (database) => gateway(database, async () => ++allowed <= 40, { readMs: 400 });
@@ -99,6 +101,10 @@ assert.equal(await q(restored), before); // Summen identisch
 assert.equal(Number((await restored.query("select count(*) c from pilot_private.receipts")).rows[0].c) > 0, true);
 await restored.exec("select pilot_private.after_restore()");
 assert.equal(Number((await restored.query("select count(*) c from pilot_private.access")).rows[0].c), 0); // alle Tokens verworfen
+assert.equal(Number((await restored.query("select count(*) c from pilot_private.photo_optin")).rows[0].c), 0); // Foto-Einwilligungen verworfen
+await restored.exec(`set role authenticated; set test.uid='${a}'`);
+assert.equal((await restored.query("select pilot_photo_charge() r")).rows[0].r, false); // neue Zustimmung nötig
+await restored.exec("reset role");
 allowed = 0;
 await restored.exec("set role pilot_gateway");
 srv = await serve(handlerFor(restored)); port = srv.address().port;

@@ -123,9 +123,12 @@ $f$;
 revoke all on function public.pilot_photo_optin, public.pilot_photo_charge, public.pilot_status from public,anon;
 grant execute on function public.pilot_photo_optin, public.pilot_photo_charge, public.pilot_status to authenticated;
 
--- After any restore or incident: invalidate every token, keep data and receipts.
+-- After any restore or incident: invalidate every token and every photo consent (a backup must never revive a
+-- consent withdrawn later), keep data and receipts. New consent is required afterwards.
 create function pilot_private.after_restore() returns void language sql security definer set search_path='' as $f$
  delete from pilot_private.access;
+ delete from pilot_private.photo_optin;
+ delete from pilot_private.photo_quota;
 $f$;
 revoke all on function pilot_private.after_restore from public,anon,authenticated;
 commit;

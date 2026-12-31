@@ -8,7 +8,7 @@ import { gateway } from "./gateway.mjs";
 import { mealPhoto, supabaseAuth } from "./meal-photo.mjs";
 import { cleanJPEG } from "./jpeg.mjs";
 import jpegjs from "jpeg-js";
-import { execSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 const env = process.env;
 for (const k of ["API_URL", "ANON_KEY", "SERVICE_ROLE_KEY", "JWT_SECRET", "DB_URL"]) assert.ok(env[k], k + " fehlt");
@@ -221,6 +221,21 @@ if (env.EDGE_URL) {
   console.log("Edge runtime photo handler passed");
 }
 
+// --- Foto-Widerruf gegen parallele Abbuchungen: nach dem Widerruf geht nichts mehr durch
+{
+  const E = await user();
+  const optin = (allow) => api("/rest/v1/rpc/pilot_photo_optin", { method: "POST", jwt: E.jwt, body: { allow } });
+  const charge = async () => (await (await api("/rest/v1/rpc/pilot_photo_charge", { method: "POST", jwt: E.jwt, body: {} })).json()) === true;
+  assert.equal((await optin(true)).status, 204);
+  const [, ...inflight] = await Promise.all([optin(false), ...Array.from({ length: 10 }, charge)]);
+  assert.ok(inflight.length === 10); // laufende Anfragen dürfen noch durchgehen (Egress, der schon begann), dokumentiert
+  for (let i = 0; i < 5; i++) assert.equal(await charge(), false);
+  assert.equal((await optin(true)).status, 204);
+  assert.equal(await charge(), true);
+  await admin.query("insert into pilot_private.photo_optin values($1,true) on conflict(owner_id) do update set enabled=true", [E.id]);
+  globalThis.photoUser = E;
+}
+
 // --- Wiederherstellungsprobe im lokalen Stack: Dump der laufenden Datenbank in eine frische Datenbank
 if (env.RESTORE_CONTAINER) {
   assert.match(env.RESTORE_CONTAINER, /^supabase_db_[\w-]+$/);
@@ -234,9 +249,32 @@ if (env.RESTORE_CONTAINER) {
   sh(`docker exec ${c} pg_dump -U postgres -Fc -f /tmp/probe.dump postgres`);
   await admin.query("drop database if exists restore_probe");
   await admin.query("create database restore_probe template template0");
-  try { sh(`docker exec ${c} pg_restore -U postgres -d restore_probe /tmp/probe.dump 2>&1`); } catch (err) { console.log("pg_restore Hinweise (erwartet bei Supabase-eigenen Objekten):", String(err.stdout || err.message).split("\n").slice(0, 3).join(" | ")); }
+  const res = spawnSync("docker", ["exec", c, "pg_restore", "-U", "postgres", "-d", "restore_probe", "/tmp/probe.dump"], { encoding: "utf8" });
+  // Erlaubt sind ausschließlich Fehler, weil der Stack-Benutzer die Supabase-Eigentümerrolle nicht annehmen darf
+  const blocks = (res.stderr ?? "").split(/\npg_restore: /).map((x) => x.trim()).filter((x) => x.startsWith("error:"));
+  const unexpected = blocks.filter((x) => !(/must be able to SET ROLE "supabase_\w+"/.test(x) && /OWNER TO|ALTER DEFAULT PRIVILEGES|SET ROLE/.test(x)) && !/OWNER TO "?supabase_\w+/.test(x));
+  assert.deepEqual(unexpected.map((x) => x.slice(0, 300)), [], "unerwartete pg_restore-Fehler");
+  console.log("pg_restore: " + blocks.length + " erwartete Eigentümer-Fehler, 0 unerwartete");
   const r = new pg.Client({ connectionString: env.DB_URL.replace(/\/postgres$/, "/restore_probe") });
   await r.connect();
+  // Vollständiger Abgleich: Tabellen, Zeilen, RLS, Richtlinien, Rechte der Gateway-Rolle, Konten
+  const inventory = async (client) => {
+    const tables = (await client.query("select n.nspname s, c.relname t, c.relrowsecurity rls from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and n.nspname in ('public','pilot_private','auth') order by 1,2")).rows;
+    const counts = {};
+    for (const x of tables) counts[x.s + "." + x.t] = Number((await client.query(`select count(*) c from "${x.s}"."${x.t}"`)).rows[0].c);
+    const policies = (await client.query("select schemaname,tablename,policyname,cmd,roles::text r from pg_policies where schemaname in ('public','pilot_private') order by 1,2,3")).rows;
+    const fn = (await client.query("select p.proname, has_function_privilege('pilot_gateway',p.oid,'execute') g, has_function_privilege('authenticated',p.oid,'execute') a, has_function_privilege('anon',p.oid,'execute') n from pg_proc p join pg_namespace s on s.oid=p.pronamespace where s.nspname in ('public','pilot_private') and p.proname like 'pilot\\_%' order by 1")).rows;
+    const tbl = (await client.query("select table_name, privilege_type from information_schema.role_table_grants where grantee='pilot_gateway' order by 1,2")).rows;
+    return { tables, counts, policies, fn, tbl };
+  };
+  const src = await inventory(admin), dst = await inventory(r);
+  assert.ok(Object.keys(src.counts).length > 20);
+  assert.deepEqual(dst.tables, src.tables);
+  assert.deepEqual(dst.counts, src.counts);
+  assert.deepEqual(dst.policies, src.policies);
+  assert.deepEqual(dst.fn, src.fn);
+  assert.deepEqual(dst.tbl, src.tbl);
+  assert.equal(Number((await r.query("select count(*) c from pilot_private.photo_optin")).rows[0].c) > 0, true);
   assert.equal(Number((await r.query("select count(*) c from public.food_log")).rows[0].c), meals);
   assert.equal(Number((await r.query("select coalesce(sum(kcal),0) s from public.food_log")).rows[0].s), sum);
   assert.equal(Number((await r.query("select count(*) c from pilot_private.receipts")).rows[0].c), receipts);
@@ -245,6 +283,11 @@ if (env.RESTORE_CONTAINER) {
   assert.equal(Number((await r.query("select count(*) c from pilot_private.access")).rows[0].c) > 0, true); // vor der Bereinigung noch Freigaben
   await r.query("select pilot_private.after_restore()");
   assert.equal(Number((await r.query("select count(*) c from pilot_private.access")).rows[0].c), 0);
+  assert.equal(Number((await r.query("select count(*) c from pilot_private.photo_optin")).rows[0].c), 0); // Einwilligungen verworfen
+  await r.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({ sub: globalThis.photoUser.id, role: "authenticated" })]);
+  await r.query("set role authenticated");
+  assert.equal((await r.query("select public.pilot_photo_charge() r")).rows[0].r, false); // neue Zustimmung nötig
+  await r.query("reset role");
   await r.end();
   const g2 = new pg.Client({ connectionString: gwUrl.replace(/\/postgres$/, "/restore_probe") });
   await g2.connect();
