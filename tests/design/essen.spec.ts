@@ -8,8 +8,10 @@ test("Heute · lokal schätzen, korrigieren und nach Verbindungsfehler speichern
   await vorbereiten(page, db);
   await page.goto("/");
   await page.getByText("Essen & Wochencheck").click();
+  await expect(page.getByText("Tagesziele einstellen")).toBeVisible();
   await page.getByPlaceholder(/Skyr/).fill("200 g Skyr und 30 g Haferflocken");
   await page.getByText("Werte vorschlagen").click();
+  await expect(page.getByText(/Grobe Schätzung/)).toBeVisible();
   const kcal = page.getByLabel("Kalorien (kcal)").last();
   await expect(kcal).toHaveValue("237");
   await kcal.fill("240");
@@ -49,16 +51,60 @@ test("Foto bleibt bis zur Zustimmung lokal", async ({ page }) => {
   const image = await page.evaluate(
     () => document.createElement("canvas").toDataURL().split(",")[1],
   );
-  await page
-    .getByLabel("Essensfoto")
-    .setInputFiles({
-      name: "sample.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(image, "base64"),
-    });
+  await page.getByLabel("Essensfoto").setInputFiles({
+    name: "sample.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(image, "base64"),
+  });
   await expect(page.getByAltText("Lokale Vorschau")).toBeVisible();
   expect(calls).toBe(0);
   await page.getByText(/Dieses Foto einmal/).click();
   await expect(page.getByText(/Portion unklar/)).toBeVisible();
   expect(calls).toBe(1);
+});
+
+test("Wochenvergleich, Tagesziele und minimale Freigabe", async ({ page }) => {
+  const db = new Db({
+    body_measurements: Array.from({ length: 12 }, (_, i) => ({
+      day: "2026-12-" + String(i + 1).padStart(2, "0"),
+      weight_kg: i < 5 ? 2 : 1,
+    })),
+    planned_sessions: [
+      { day: "2026-12-12", sport: "karate", status: "geplant" },
+    ],
+  });
+  await vorbereiten(page, db);
+  let changes = 0;
+  await page.route("**/rpc/pilot_access", (route) => {
+    const data = route.request().postDataJSON();
+    expect(Object.keys(data).sort()).toEqual(["scopes", "verifier"]);
+    expect(data.scopes).toEqual(changes === 0 ? ["food.read"] : []);
+    expect(
+      changes === 0
+        ? /^[a-f0-9]{64}$/.test(data.verifier)
+        : data.verifier === null,
+    ).toBe(true);
+    changes++;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/essen");
+  await expect(page.getByText(/Zur Vorwoche -1.00 kg/)).toBeVisible();
+  await expect(page.getByText(/karate · geplant/)).toBeVisible();
+  await page.getByText("Tagesziele einstellen").click();
+  await page.getByLabel("Kalorien (kcal)").fill("1234");
+  await page.getByLabel("Protein (g)").fill("123");
+  await page.getByText("Ziele speichern").click();
+  await expect(page.getByText("0 / 1234 kcal")).toBeVisible();
+  await page.getByText("Carlo · Testzugang").click();
+  const create = page.getByText("Zugang erstellen oder ersetzen");
+  await expect(create).toBeDisabled();
+  await page.getByLabel("Ernährung lesen").check();
+  await create.click();
+  await expect(page.getByText(/24 Stunden gültig/)).toBeVisible();
+  await page.getByRole("button", { name: "Ausblenden", exact: true }).click();
+  await page.getByRole("button", { name: "Zugang widerrufen" }).click();
+  await expect(
+    page.getByText("Zugang widerrufen.", { exact: true }),
+  ).toBeVisible();
+  expect(changes).toBe(2);
 });
