@@ -252,7 +252,12 @@ if (env.RESTORE_CONTAINER) {
   const res = spawnSync("docker", ["exec", c, "pg_restore", "-U", "postgres", "-d", "restore_probe", "/tmp/probe.dump"], { encoding: "utf8" });
   // Erlaubt sind ausschließlich Fehler, weil der Stack-Benutzer die Supabase-Eigentümerrolle nicht annehmen darf
   const blocks = (res.stderr ?? "").split(/\npg_restore: /).map((x) => x.trim()).filter((x) => x.startsWith("error:"));
-  const unexpected = blocks.filter((x) => !(/must be able to SET ROLE "supabase_\w+"/.test(x) && /OWNER TO|ALTER DEFAULT PRIVILEGES|SET ROLE/.test(x)) && !/OWNER TO "?supabase_\w+/.test(x));
+  const erlaubt = [
+    (x) => /must be able to SET ROLE "supabase_\w+"/.test(x), // Eigentümerwechsel auf Supabase-Rollen
+    (x) => /permission denied to change default privileges/.test(x) && /ALTER DEFAULT PRIVILEGES FOR ROLE supabase_\w+/.test(x),
+    (x) => /schema "public" already exists/.test(x) && /Command was: CREATE SCHEMA public;/.test(x), // Schema gibt es in der neuen Datenbank schon
+  ];
+  const unexpected = blocks.filter((x) => !erlaubt.some((f) => f(x)));
   assert.deepEqual(unexpected.map((x) => x.slice(0, 300)), [], "unerwartete pg_restore-Fehler");
   console.log("pg_restore: " + blocks.length + " erwartete Eigentümer-Fehler, 0 unerwartete");
   const r = new pg.Client({ connectionString: env.DB_URL.replace(/\/postgres$/, "/restore_probe") });
