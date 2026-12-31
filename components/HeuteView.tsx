@@ -138,6 +138,7 @@ export default function HeuteView() {
         </>
       )}
 
+      {isToday && <a className="btn btn-primary" href="/essen">Essen & Wochencheck</a>}
     </PullToRefresh>
   );
 }

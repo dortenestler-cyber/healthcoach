@@ -61,6 +61,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.searchParams.get("select")?.includes("pilot:day") || url.pathname.startsWith("/rest/v1/food_")) return;
 
   if (url.origin === self.location.origin) {
     if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
