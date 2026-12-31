@@ -246,7 +246,7 @@ if (env.RESTORE_CONTAINER) {
   const receipts = Number((await admin.query("select count(*) c from pilot_private.receipts")).rows[0].c);
   assert.ok(meals > 0 && receipts > 0);
   const c = env.RESTORE_CONTAINER;
-  sh(`docker exec ${c} pg_dump -U postgres -Fc -f /tmp/probe.dump postgres`);
+  sh(`docker exec ${c} pg_dump -U postgres -Fc -n public -n pilot_private -n auth -f /tmp/probe.dump postgres`);
   await admin.query("drop database if exists restore_probe");
   await admin.query("create database restore_probe template template0");
   const res = spawnSync("docker", ["exec", c, "pg_restore", "-U", "postgres", "-d", "restore_probe", "/tmp/probe.dump"], { encoding: "utf8" });
