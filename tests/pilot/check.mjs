@@ -201,4 +201,19 @@ assert.deepEqual(await (await photoRequest(sample)).json(), {
   uncertain: true,
 });
 assert.equal(sent, 1);
+import { cleanJPEG } from "./jpeg.mjs";
+const seg = (m, d) => Buffer.concat([Buffer.from([0xff, m, (d.length + 2) >> 8, (d.length + 2) & 255]), d]);
+const jpeg = (w, h, extra = []) => Buffer.concat([Buffer.from([0xff, 0xd8]), ...extra, seg(0xdb, Buffer.alloc(65)), seg(0xc0, Buffer.from([8, h >> 8, h & 255, w >> 8, w & 255, 1, 1, 0x11, 0])), seg(0xda, Buffer.from([1, 1, 0, 0, 63, 0])), Buffer.from([1, 2, 3, 0xff, 0x00, 4]), Buffer.from([0xff, 0xd9])]);
+const gps = seg(0xe1, Buffer.from("Exif\0\0GPSLatitude=48.1 Make=Phone"));
+const dirty = jpeg(100, 100, [seg(0xe0, Buffer.from("JFIF\0")), gps, seg(0xfe, Buffer.from("comment secret")), seg(0xe2, Buffer.from("ICC_PROFILE"))]);
+const cleaned = Buffer.from(cleanJPEG(dirty.toString("base64")), "base64");
+assert.ok(!cleaned.includes("GPSLatitude") && !cleaned.includes("secret") && !cleaned.includes("ICC") && !cleaned.includes("JFIF"));
+assert.ok(cleaned.includes(Buffer.from([1, 2, 3, 0xff, 0x00, 4])));
+assert.equal(cleaned.at(-1), 0xd9);
+assert.equal(cleanJPEG(jpeg(3000, 3000).toString("base64")), null); // Pixelgrenze
+assert.equal(cleanJPEG(Buffer.alloc(900000, 1).toString("base64")), null);
+assert.equal(cleanJPEG(Buffer.from("GIF89a....").toString("base64")), null);
+assert.equal(cleanJPEG(dirty.subarray(0, dirty.length - 2).toString("base64")), null); // abgeschnitten
+assert.equal(cleanJPEG("not base64!"), null);
+assert.equal(cleanJPEG(Buffer.concat([Buffer.from([0xff, 0xd8]), seg(0xc2, Buffer.from([8, 0, 1, 0, 1, 1, 1, 0x11, 0])), Buffer.from([0xff, 0xd9])]).toString("base64")) !== null, true);
 console.log("Photo boundary passed");

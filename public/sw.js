@@ -37,29 +37,42 @@ async function clearData(except) {
   await Promise.all(keys.filter((k) => k.startsWith(DATA) && k !== except).map((k) => caches.delete(k)));
 }
 
-// Konto aus dem Zugriffstoken der Anfrage (nur Anmeldetoken, nie der öffentliche Schlüssel)
+// Konto aus dem Zugriffstoken der Anfrage (nur Anmeldetoken, nie der öffentliche Schlüssel).
+// Die Signatur kann der Service Worker nicht prüfen. Darum gilt Offline-Lesen nur, wenn Konto UND Sitzung
+// zum Stand passen, den der Server zuletzt mit Erfolg beantwortet hat, das Token nicht abgelaufen ist
+// und der Stand jünger als 24 Stunden ist. Ein Token ohne gültige Form oder Ablaufzeit wird ignoriert.
+const MAX_AGE_MS = 24 * 3600 * 1000;
 function ownerOf(req) {
   const m = /^Bearer [\w-]+\.([\w-]+)\.[\w-]+$/.exec(req.headers.get("authorization") || "");
   if (!m) return null;
   try {
     const p = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return p.role === "authenticated" && /^[0-9a-f-]{36}$/.test(p.sub) ? p.sub : null;
+    if (p.role !== "authenticated" || !/^[0-9a-f-]{36}$/.test(p.sub) || !Number.isFinite(p.exp)) return null;
+    return { sub: p.sub, sid: String(p.session_id || ""), exp: p.exp };
   } catch {
     return null;
   }
 }
 
 async function ownerData(req, owner) {
-  const name = DATA + "-" + owner;
+  const name = DATA + "-" + owner.sub;
   await clearData(name); // anderes Konto: alte Daten verwerfen
   const cache = await caches.open(name);
   try {
     const res = await fetch(req);
-    if (res.ok && res.headers.get("cache-control") !== "no-store") cache.put(req.url, res.clone());
+    if (res.status === 401 || res.status === 403) await clearData(); // Token abgelehnt oder widerrufen
+    else if (res.ok && res.headers.get("cache-control") !== "no-store") {
+      cache.put(req.url, res.clone());
+      cache.put("meta:" + req.url, new Response(JSON.stringify({ sid: owner.sid, at: Date.now() })));
+    }
     return res;
   } catch (err) {
-    const hit = await cache.match(req.url);
-    if (hit) return hit;
+    const meta = await cache.match("meta:" + req.url);
+    const hit = meta && (await cache.match(req.url));
+    if (hit && owner.exp * 1000 > Date.now()) {
+      const m = await meta.json();
+      if (m.sid === owner.sid && Date.now() - m.at < MAX_AGE_MS) return hit;
+    }
     throw err;
   }
 }

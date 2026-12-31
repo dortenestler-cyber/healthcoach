@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:pilot": "node tests/pilot/check.mjs && node tests/pilot/sw.mjs",
+    "test:pilot": "node tests/pilot/check.mjs && node tests/pilot/sw.mjs && node tests/pilot/http-restore.mjs",
     "test:design": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3100/__sb NEXT_PUBLIC_SUPABASE_ANON_KEY=test-key next build && playwright test",
     "test:design:neu": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3100/__sb NEXT_PUBLIC_SUPABASE_ANON_KEY=test-key next build && playwright test --update-snapshots"
   },

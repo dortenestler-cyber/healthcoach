@@ -25,3 +25,18 @@ Verschlüsselte konsistente Sicherung von Nahrung, Zielen, Bestandstabellen und 
 Neu abgesichert und getestet: einzelne Mahlzeiten bearbeiten und löschen (Eigentümer-Isolation per RLS, wiederholtes Speichern derselben ID bleibt eine Zeile), sichtbare Quelle (Gramm-Tabelle, Foto, selbst eingetragen) und Bezeichnung, Zielgrenzen (Kalorien 1200–6000, Protein 40–300, Warnung bei Senkung über 20 % oder Protein über 40 % der Kalorien, auch in der Datenbank erzwungen), geplant, absolviert und ausgelassen getrennt (absolviert auch aus Garmin-Aktivitäten), Foto vor dem Senden lokal begrenzt (Typ, 12 MB, 40 Megapixel), Parallel-Wiederholung mit einer Schreibung, Empfangshashes werden nach 30 Tagen gelöscht, Service Worker speichert Kontodaten nur je Konto (Token-Subjekt), verwirft sie bei Kontowechsel und Abmelden und speichert ohne Anmeldung oder für Essens-Tabellen nichts.
 
 Nicht live geprüft: echte Supabase-Instanz, PostgREST, parallele Transaktionen über getrennte Verbindungen, echtes iPhone Safari, Edge Function meal-photo (nur Vorlage), Quote vor dem Gateway, sendergebundene Token, Sicherung und Wiederherstellung. Gewichtsschreiben ändert nur weight_kg, Taillenwerte bleiben (getestet). Raw-Garmin, Medikamente, Symptome, Verletzungen und Coach-Kontext sind nicht freigebbar (Bereichsliste im SQL fest).
+
+## Staging-Vorbereitung (zweite Runde)
+
+- jpeg.mjs: serverseitiger JPEG-Bereiniger als Eingabe für meal-photo (cleanJPEG). Prüft Aufbau, Dateigröße und Pixelgrenze, verwirft EXIF, XMP, ICC, Kommentare und alle APP-Segmente, lässt nur Bildsegmente durch. Getestet mit synthetischem Bild mit GPS-Marker.
+- http-restore.mjs: Gateway hinter echtem HTTP-Server (Sockets): Schema, Größe, fehlende Content-Length, Origin, Eingangsquote, Wiederholung nach verlorener Antwort. Sicherung und Wiederherstellung per PGlite-Datenverzeichnis: Summen gleich, pilot_private.after_restore() verwirft alle Tokens, bekannte Vorgänge werden nicht doppelt gebucht, RLS bleibt.
+- Service Worker: Offline-Lesen nur mit passendem Konto und Sitzung, gültiger Ablaufzeit, Stand unter 24 Stunden. Abgelehnte Token (401/403) leeren den Speicher. Die Signatur kann der Service Worker nicht prüfen. Ein Angreifer mit Zugriff auf das entsperrte Gerät liegt außerhalb dieses Schutzes.
+- Das Gateway selbst authentifiziert über Token-Hash und Konto-Bindung in der Datenbank, nicht über Supabase-JWT. Die Anbindung an ein Staging-Supabase (lokaler Stack) und eine echte Prüfung von Rollen, PostgREST und Verbindungspools steht aus.
+
+## Noch zu tun vor Live (Freigabebedarf)
+
+1. Lokaler Supabase-Stack in CI (Docker) mit den vollständigen Migrationen plus beiden Vorlagen-SQL, Wiederholung der Tests über echte Verbindungen. Kostenfrei, braucht nur Dodos Ja zum CI-Job.
+2. Eigene Datenbankrolle und Verbindung für pilot_gateway, Quote vor Tokenprüfung, Zusage zu Hosting und Region des Gateways. Betrifft ein Hosting-Projekt, daher Dodos Zustimmung.
+3. meal-photo als Supabase-Function mit eigener JWT-Prüfung, atomarer Quote, cleanJPEG (jpeg.mjs) und Anbieter-Vertrag zur Aufbewahrung. Brauchen: Secret (Dodo), Freigabe.
+4. Sicherung und Wiederherstellung auf dem gehosteten Projekt einmal proben (Dodo).
+5. Unabhängige Sicherheitsprüfung vor Live.

@@ -92,4 +92,10 @@ end $$;
 revoke all on function public.pilot_command from public,anon,authenticated;
 grant usage on schema public to pilot_gateway;
 grant execute on function public.pilot_command to pilot_gateway;
+
+-- After any restore or incident: invalidate every token, keep data and receipts.
+create function pilot_private.after_restore() returns void language sql security definer set search_path='' as $f$
+ delete from pilot_private.access;
+$f$;
+revoke all on function pilot_private.after_restore from public,anon,authenticated;
 commit;
